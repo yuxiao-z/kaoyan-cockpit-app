@@ -3885,8 +3885,11 @@
           </div>
         </div>
         <div class="field">
-          <label>Fine-Grained Token（需 Contents: Read and write）</label>
-          <input class="input" type="password" id="ghTokenInput" placeholder="github_pat_..." autocomplete="off" />
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>GitHub Token（推荐点右侧一键生成 ghp_ 令牌）</span>
+            <a href="https://github.com/settings/tokens/new?description=kaoyan-sync&amp;scopes=repo" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;text-decoration:underline;">🔑 点此一键生成（已自动勾好权限）</a>
+          </label>
+          <input class="input" type="password" id="ghTokenInput" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
         </div>
         <div id="ghQueueBanner" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.35);border-radius:10px;padding:10px 12px;font-size:12.5px;">
           <span id="ghQueueText">🟠 离线待同步：0 个文件</span>
@@ -5276,6 +5279,12 @@
           `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/branches/${encodeURIComponent(cfg.branch)}`
         );
         if (!brRes.ok) {
+          if (brRes.status === 404) {
+            const scopes = brRes.headers.get('x-oauth-scopes') || '';
+            if (cfg.token.startsWith('ghp_') && !scopes.split(',').map(s => s.trim()).includes('repo')) {
+              throw new Error('该 Token 漏勾了顶层 repo 权限（私有库无权限会报 404），请点弹窗内「🔑 一键生成」链接重新生成');
+            }
+          }
           throw new Error(`无法读取分支 ${cfg.branch}（HTTP ${brRes.status}，请检查 Token 权限与仓库名）`);
         }
         const brJson = await brRes.json();
