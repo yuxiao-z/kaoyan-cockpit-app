@@ -1,0 +1,26 @@
+{
+  "name": "28考研闯关驾驶舱",
+  "short_name": "考研闯关",
+  "description": "28考研（数一/英一/810电路）闯关进度、错题Boss战、口诀闪卡与数学实验室，支持与 Obsidian GitHub 私有库双向云同步。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f5f1",
+  "theme_color": "#4f46e5",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
