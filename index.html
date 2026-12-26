@@ -2921,7 +2921,7 @@
     <!-- ==================== 模块 2：闯关地图 & 四科全景 ==================== -->
     <section class="tab-panel" id="panel-map">
       <div class="seg-tabs" id="mapSubjectTabs">
-        <button class="seg-btn active" data-subj="math">📐 高数 18 讲</button>
+        <button class="seg-btn active" data-subj="math">📐 数学一 30 讲</button>
         <button class="seg-btn" data-subj="circuit">⚡ 810 电路 15 章</button>
         <button class="seg-btn" data-subj="english">📖 英语 58 篇 &amp; 红宝书</button>
         <button class="seg-btn" data-subj="ledger">🎯 上电 383 分战略账本</button>
@@ -2931,10 +2931,10 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">🗺️ 高数基础 18 讲闯关路线图</div>
+            <div class="card-title">🗺️ 《基础 30 讲》数一全科闯关路线图（高数18 + 线代6 + 概率6）</div>
             <div class="card-sub">点击任一关卡节点填写三阶数据、查看 SOP 达标闸门与闯关清单</div>
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--ink-success);" id="mapClearedSummary">已通关 0 / 18 讲</div>
+          <div style="font-size:13px;font-weight:700;color:var(--ink-success);" id="mapClearedSummary">已通关 0 / 30 讲</div>
         </div>
 
         <div class="stage-legend">
@@ -4039,91 +4039,263 @@
       },
       {
         no: 11, title: '一元函数积分学的应用（二）——积分等式与积分不等式',
-        info: '原书：p282–293（#page=288）\n重点：积分中值翻译 + 夹逼 + 黎曼和定义；学到本讲可补齐 1000 题打靶号',
+        info: '原书：p282–293（#page=288）｜ 1000题范围：基础 Ch11（T1–T11）\n【练习】打靶题：T1, T4, T5, T6, T9, T11',
         drills: [
-          '题型1：积分等式 → 变上限构造辅助函数或积分中值定理（双中值拆区间）',
-          '题型2：积分不等式 → 统一转化为变限函数作差，求导判单调',
-          '题型3：经典放缩 → 柯西-施瓦茨不等式 [∫fg]² ≤ ∫f² · ∫g² 与凸函数弦切放缩',
-          '题型4：区间再现/周期变换配合定积分保号性'
+          'T1：变限积分方程求根个数（求导判单调 + 端点符号）',
+          'T4：二重变限积分等式（画三角域交换积分次序）',
+          'T5：交叉乘积变限构造上罗尔（免查被积不变号）',
+          'T6：无穷限有理式大小比较（拆 [0,1]+[1,+∞) 倒代换）',
+          'T9：双端归零估值 |f(x)| ≤ (1/2)∫|f\'|（左右各积相加除 2）',
+          'T11：振荡反常 sin u² 放缩（分部提 1/u 再加绝对值）'
         ]
       },
       {
         no: 12, title: '一元函数积分学的应用（三）——物理应用与经济应用',
-        info: '原书：p294–303（#page=300）\n⚠️ 数一取舍：数一只学物理应用（微元法/古鲁金），跳过经济应用',
+        info: '原书：p294–303（#page=300）｜ 1000题范围：基础 Ch12（T1–T7）\n【练习】打靶题：T1, T2, T4, T7\n⚠️ 数一取舍：只学物理应用与古鲁金定理，跳过经济应用',
         drills: [
-          '微元法四步：建系选积分变量 → 取 [x, x+dx] 微元 → 列 dW/dF/dM → 累加积分',
-          '高频1：抽水做功（抓准液面到出口的竖直位移距离）',
-          '高频2：液压力（dF = ρg·h(y)·L(y)dy，注意坐标系原点取水面或底面）',
-          '高频3：质心/形心（借古尔丁定理 V = 2π·d·S 反推防公式背反）'
+          'T1：细杆对质点引力 F_x（矢量投影别漏 cosθ 因子）',
+          'T2：对角线竖直正方形闸门（分段微元 + 形心压强秒验）',
+          'T4：旋转抛物面水缸抽水时间与做功（建系 x²=ay）',
+          'T7：斜边为 1 直角三角板最大静水压力（建立 P(a) 求导）'
         ]
       },
       {
         no: 13, title: '多元函数微分学',
-        info: '原书：p304–337（#page=310）\n重点关注偏导、全微分与链式法则（与一元「微导连存」对比边界）',
+        info: '原书：p304–337（#page=310）｜ 1000题范围：基础 Ch13（T1–T24）\n【练习】打靶题：T4, T6, T8, T11, T16, T24',
         drills: [
-          '概念核心：二元「偏导存在」⇏ 连续 / 可微；「偏导连续」⇒ 可微 ⇒ 连续+偏导存在',
-          '判可微铁律：先算 f\'x, f\'y，再用 Δz - (f\'x·Δx + f\'y·Δy) = o(ρ) 定义硬验',
-          '链式法则：先画变量树状依赖图，绝不漏支路；抽象二阶偏导别忘中间变量换符号',
-          '条件极值：拉格朗日乘数法（先查内部驻点，再查边界最值）'
+          'T4：隐函数带变参求一点处偏导（先代入定 z₀ 再求导）',
+          'T6：f(x, sin x) 恒等式求全导反解 f\'_y',
+          'T8：复合代换 u=x+y, v=x/y 反解显式求 f\'_x',
+          'T11：隐函数 + 变限积分混合偏导消去 u',
+          'T16：二阶偏微分算子变量代换 ξ=x, η=y-x',
+          'T24：椭圆曲线上点到原点距离最值（拉格朗日 d² 免根号）'
         ]
       },
       {
         no: 14, title: '二重积分',
-        info: '原书：p338–376（#page=344）\n对称性先行（奇零偶倍、轮换对称）+ 极坐标（乘 r）+ 交换积分次序',
+        info: '原书：p338–376（#page=344）｜ 1000题范围：基础 Ch14（T1–T24）\n【练习】打靶题：T4, T6, T8, T15, T20, T22',
         drills: [
-          '起手式：先看区域 D 对称性（关于 y 轴对称看 x 奇偶；轮换对称 x↔y）',
-          '坐标系选型：圆环/扇形/含 x²+y² 果断切极坐标，务必补雅可比因子 r',
-          '直角↔极坐标 & 交换次序：先画清晰区域草图，穿线法重新定上下限',
-          '奇偶平移：区域中心不在原点 (a, b) 可先平移 u=x-a 再用奇零偶倍'
+          'T4：对称域奇零偶倍（只看非零偶项符号）',
+          'T6：换序破死局先积 y 约掉分母 (1-√x)',
+          'T8：三角反函数边界换序（拆 arcsin y 与 π-arcsin y 两支）',
+          'T15：复杂分子先用 y 轴对称砍奇项再积',
+          'T20：三角域 e^(-(x+y))/√(xy) 换元 x=r·cos²θ 消根号',
+          'T22：偏心圆域 x²+y²≤x+y 轮换对称 + 极坐标'
         ]
       },
       {
         no: 15, title: '微分方程',
-        info: '原书：p377–408（#page=383）\n⚠️ 数一取舍：差分方程仅数三，直接跳过；缺 x 型令 y\'=p，欧拉方程 x=e^t',
+        info: '原书：p377–408（#page=383）｜ 1000题范围：基础 Ch15（T1–T21）\n【练习】打靶题：T4, T8, T9, T17, T18, T21\n⚠️ 数一取舍：必学伯努利/可降阶/欧拉方程，跳过差分方程',
         drills: [
-          '一阶线齐：通解模板 e^(-∫Pdx)[∫Q·e^(∫Pdx)dx + C]，伯努利除 y^n 变线性',
-          '二阶常系数非齐：特征根重数 k 决定特解乘 x^k（α±iβ 乘 e^(αx)）',
-          '可降阶：缺 y 令 p=y\'；缺 x 令 p=y\' 且 y\'\'=p·dp/dy（数一高频）',
-          '数一专属：欧拉方程令 x=e^t，用 D(D-1) 降维为常系数线性方程'
+          'T4：x 一次 y 繁杂 → 互换变量反看 dx/dy 变一阶线性',
+          'T8：旋转容器注水速率建模（几何 + 一阶方程跨章）',
+          'T9：变限积分方程求导两次化 ODE + 原式代 0 挖初值',
+          'T17：特征二重根撞 λ → 特解前乘 x²',
+          'T18：已知三个特解作差反推二阶常系数非齐次方程',
+          'T21：欧拉方程（数一专属）：令 x=e^t 化常系数'
         ]
       },
       {
         no: 16, title: '无穷级数',
-        info: '原书：p409–463（#page=415）\n数一核心大章：常数项审敛 + 幂级数和函数与收敛域端点 + 傅里叶级数',
+        info: '原书：p409–463（#page=415）｜ 1000题范围：基础 Ch16（T1–T19，含傅里叶）\n【练习】打靶题：T5, T7, T12, T14, T16, T19',
         drills: [
-          '审敛起手：先查通项 lim u_n ≠ 0 直接发散；正项优先比阶/比较，阶乘指数用比值',
-          '交错级数：莱布尼茨审敛必查单调减与趋 0；条件收敛 vs 绝对收敛严禁乱换序',
-          '幂级数求和：先定收敛半径，务必单独代回两个端点验敛；先导后积或先积后导配初值',
-          '傅里叶级数（数一专属）：延拓奇/偶函数后直接套狄利克雷收敛定理读跳跃点均值'
+          'T5：arctan(n+k)-arctan n 拉格朗日中值放缩判绝收',
+          'T7：ODE + 点火 Wallis 定积分 + 级数收敛综合',
+          'T12：幂级数分母含 (n+1) 凑次幂套 -ln(1-u)',
+          'T14：偶次幂级数化简后乘 x 求导变 arctan 求和',
+          'T16：有理函数裂项在 x=1 处展开读通项 a_n',
+          'T19：傅里叶余弦级数展开 + 赋值求 Σ1/(2n-1)²（数一专属）'
         ]
       },
       {
         no: 17, title: '多元函数积分学的预备知识',
-        info: '原书：p464–487（#page=470）\n数一专属：向量代数、空间解析几何、方向导数与梯度场论初步',
+        info: '原书：p464–487（#page=470）｜ 1000题范围：基础 Ch17（T1–T14，数一专属）\n【练习】打靶题：T1, T4, T7, T11, T12, T14',
         drills: [
-          '线面位置：点积判垂直、叉积求公垂法向量；空间直线切向 = 两平面法向叉积',
-          '切平面与法线：曲面 F(x,y,z)=0 梯度即为法向量 ∇F',
-          '方向导数：∂u/∂l = ∇u · l°（注意方向向量 l° 必须先单位化！）',
-          '旋转曲面：绕谁哪个坐标不动，另一个替换为 ±√(另两坐标平方和)'
+          'T1：可微线性展开 + 法向量点乘极限',
+          'T4：过两点且切抛物面的平面（设切点 + 梯度法向）',
+          'T7：顶点与准线求锥面方程（参数比例消元）',
+          'T11：梯度平行 l=(1,2) 且 |∇f|=10 反求参数 a, b',
+          'T12：最大方向导数 g=|∇f| 在圆上最值（拉格朗日）',
+          'T14：旋度 rot F 三阶行列式计算（铺垫斯托克斯）'
         ]
       },
       {
         no: 18, title: '多元函数积分学',
-        info: '原书：p488–545（#page=494）\n数一压轴大章：三重积分、第一/二型曲线曲面积分、格林/高斯/斯托克斯公式',
+        info: '原书：p488–545（#page=494）｜ 1000题范围：基础 Ch18（T1–T16，数一压轴）\n【练习】打靶题：T2, T4, T8, T11, T13, T16',
         drills: [
-          '三重积分：柱面（投面穿线，乘 r）与球面（r²sinφ）按被积式与边界切换',
-          '一型线面积分：无方向！遇到曲面方程先往被积式里代入化简（绝不带根号硬算）',
-          '二型线积分：闭路首选格林公式，挖奇点绕小椭圆；路径无关查 ∂P/∂y = ∂Q/∂x',
-          '二型面积分：闭面首选高斯公式（补面减面，紧盯外法线符号）；空间曲线闭路用斯托克斯'
+          'T2：半球与抛物面围成体形心 z̄（柱面坐标先 z 后 r）',
+          'T4：球面交平面圆周一型线积分（轮换对称秒杀）',
+          'T8：路径无关由 Q_x=P_y 解 ODE 定 f(x) 再求原函数',
+          'T11：半球外侧补底面 z=0 上高斯公式',
+          'T13：旋转曲面后侧补平圆盘（严核外侧 vs 后侧负号）',
+          'T16：空间闭曲线 → 斯托克斯公式张平面片（右手定则）'
+        ]
+      },
+      {
+        no: 19, subject: '线代', subNo: 1, title: '行列式',
+        info: '原书：线代 p11–44（#page=18）｜ 1000题范围：基础 线代 Ch1（T1–T11）\n【练习】打靶题：T3, T6, T7, T9, T11',
+        drills: [
+          'T3：行列式定义精确读 x⁴ 与 x³ 系数（严核逆序数）',
+          'T6：n 阶特殊行列式递推法 / 前 3 项验证',
+          'T7：r(AA^T)=3 抽象行列式联动分块拉普拉斯',
+          'T9：代数余子式线性组合替换对应列重算',
+          'T11：向量关系拼 AP=PK 消去 |P| 秒算 |A|'
+        ]
+      },
+      {
+        no: 20, subject: '线代', subNo: 2, title: '矩阵',
+        info: '原书：线代 p45–81（#page=52）｜ 1000题范围：基础 线代 Ch2（T1–T19）\n【练习】打靶题：T4, T7, T10, T14, T17',
+        drills: [
+          'T4：A=E+B+B²+B³ 乘 (E-B) 一秒求逆阵',
+          'T7：分块副对角阵伴随 C*=|C|C⁻¹（防符号与对调错）',
+          'T10：初等行 + 列复合变换（分清 P 与 P^T 左右乘）',
+          'T14：AB=O 含参讨论锁死 r(A)+r(B)≤3',
+          'T17：(A-E)³=O 展开提 A 留 E 秒读 A⁻¹'
+        ]
+      },
+      {
+        no: 21, subject: '线代', subNo: 3, title: '向量组（含数一向量空间）',
+        info: '原书：线代 p82–113（#page=89）｜ 1000题范围：基础 线代 Ch3（T1–T15）\n【练习】打靶题：T2, T3, T8, T12, T15',
+        drills: [
+          'T2：AB=C 列向量组相关反推 r(A), r(B)',
+          'T3：全非零系数线性组合替换定理',
+          'T8：抽象基变换写 B=AK 算行列式 |K|≠0',
+          'T12：向量组等价三秩相等 r(A)=r(B)=r(A,B) 定参',
+          'T15：数一专属过渡矩阵 [A|B] 行变换化 [E|P]'
+        ]
+      },
+      {
+        no: 22, subject: '线代', subNo: 4, title: '线性方程组',
+        info: '原书：线代 p114–138（#page=121）｜ 1000题范围：基础 线代 Ch4（T1–T17）\n【练习】打靶题：T4, T7, T11, T14, T16',
+        drills: [
+          'T4：非齐次抽象通解组合（系数和 1 非齐、和 0 齐次）',
+          'T7：3 个无关非齐解得 n-r+1≥3 + A^TAx=0 同解',
+          'T11：行和 3 + 齐次通解分解求任意 Aβ',
+          'T14：新增方程仍同解（通解代回令自由变量系数全 0）',
+          'T16：三平面空间位置关系看图定参（数一）'
+        ]
+      },
+      {
+        no: 23, subject: '线代', subNo: 5, title: '特征值与特征向量',
+        info: '原书：线代 p139–177（#page=146）｜ 1000题范围：基础 线代 Ch5（T1–T23）\n【练习】打靶题：T3, T6, T12, T14, T21, T23',
+        drills: [
+          'T3：合法对角化变换阵 P 排雷（异值向量绝不可相加）',
+          'T6：行列复合变换恰成相似 P⁻¹AP 读特征值',
+          'T12：实对称行和 3 + 二重根正交化秒算 A^n',
+          'T14：AB 与 BA 相似证明（A 可逆）及一般反例',
+          'T21：伴随阵特征向量 A*α=(|A|/λ)α 联动求参',
+          'T23：零空间通解 + tr(A)=1 正交求 q₃ 谱分解算 A^n'
+        ]
+      },
+      {
+        no: 24, subject: '线代', subNo: 6, title: '二次型（含数一二次曲面）',
+        info: '原书：线代 p178–206（#page=185）｜ 1000题范围：基础 线代 Ch6（T1–T27）\n【练习】打靶题：T5, T11, T14, T16, T23, T27',
+        drills: [
+          'T5：正交阵换列/变号看标准形对应系数对调',
+          'T11：正定顺序主子式与相似推合同陷阱（必须先实对称！）',
+          'T14：合同但不相似求参数（同惯性但排除特征值全等）',
+          'T16：瑞利商求单位球面最大值（行和+迹+秩读 3 值）',
+          'T23：正交化标准形 + 分式二次型最值与取点',
+          'T27：数一专属：二次曲面为柱面定参 + 母线方向找零征'
+        ]
+      },
+      {
+        no: 25, subject: '概率', subNo: 1, title: '随机事件与概率',
+        info: '原书：概率 p1–32（#page=10）｜ 1000题范围：基础 概率 Ch1（T1–T14）\n【练习】打靶题：T4, T5, T6, T12, T14',
+        drills: [
+          'T4：走格到 (3,2) 条件下具体路径概率（分母 C_5^2=10）',
+          'T5：P(A-B)=0 辨析（推不出 A⊂B，但 P(Ā|B̄)=1）',
+          'T6：条件概率加性固定 A 视作新概率空间',
+          'T12：三事件独立 + 互斥混搭展开条件概率',
+          'T14：P(B|A)+P(B̄|Ā)=1 等价于 A, B 相互独立'
+        ]
+      },
+      {
+        no: 26, subject: '概率', subNo: 2, title: '一维随机变量及其分布',
+        info: '原书：概率 p33–61（#page=42）｜ 1000题范围：基础 概率 Ch2（T1–T11，含泊松定理）\n【练习】打靶题：T3, T4, T6, T7, T11',
+        drills: [
+          'T3：Y=X+|X| 混合型（y=0 有质量 0.5）求 P(Y>1)',
+          'T4：三互斥结局合并两类秒变二项分布 B(2, 2/3)',
+          'T6：由正态密度驻点与峰值 1/(√2π·σ) 反求 μ, σ²',
+          'T7：X~U(0,1) 求 Y=-ln X 分布（秒变指数 E(1)）',
+          'T11：非单调 Y=X²+1 分布函数法求导得密度'
+        ]
+      },
+      {
+        no: 27, subject: '概率', subNo: 3, title: '多维随机变量及其分布',
+        info: '原书：概率 p62–102（#page=71）｜ 1000题范围：基础 概率 Ch3（T1–T14）\n【练习】打靶题：T3, T7, T8, T10, T12, T13',
+        drills: [
+          'T3：离散 B + 连续 E(1) 混搭按离散取值全概率切片',
+          'T7：独立正态差绝对值 |X-Y| 密度（折叠乘 2）',
+          'T8：继发条件均匀分布用乘法公式拼联合再积分',
+          'T10：三角域边缘/条件/独立性（非矩形直判不独立）',
+          'T12：矩形域 [0,2]×[0,1] 乘积 Z=XY 分布函数法',
+          'T13：离散 B + 连续 Y 求和全概率切片求导'
+        ]
+      },
+      {
+        no: 28, subject: '概率', subNo: 4, title: '随机变量的数字特征',
+        info: '原书：概率 p103–124（#page=112）｜ 1000题范围：基础 概率 Ch4（T1–T21）\n【练习】打靶题：T4, T10, T12, T14, T17, T21',
+        drills: [
+          'T4：几何分布求 E(1/X) 套 -ln(1-q) 级数求和',
+          'T10：独立正态差绝对值期望 √(2/π)·σ',
+          'T12：多项重复 2 次相关系数（拆单次示性互斥项）',
+          'T14：对称锚点 c=EX=2 使 U(0,4) 与 |X-c| 不相关',
+          'T17：二维正态线性组合独立 ⇔ Cov=0 求 tan 2α',
+          'T21：三点离散 × E(1) 构造既不相关也不独立'
+        ]
+      },
+      {
+        no: 29, subject: '概率', subNo: 5, title: '大数定律与中心极限定理',
+        info: '原书：概率 p125–132（#page=134）｜ 1000题范围：基础 概率 Ch5（T1–T8）\n【练习】打靶题：T2, T4, T5, T7, T8',
+        drills: [
+          'T2：广义辛钦大数 (1/n)ΣX_k² 依概率收敛于 E(X²)',
+          'T4：指数平均 10 分钟，15–20 小时统一换分钟套中心极限',
+          'T5：5 盒 100 球指定一盒套 B(100,0.2) 正态近似',
+          'T7：保险盈利 ≥6000 万转化丢车数 X≤60 套正态',
+          'T8：正态样本和套切比雪夫不等式 1 - D/ε²'
+        ]
+      },
+      {
+        no: 30, subject: '概率', subNo: 6, title: '数理统计（含区间估计与假设检验）',
+        info: '原书：概率 p133–164（#page=142）｜ 1000题范围：基础 概率 Ch6（T1–T24，数一全考）\n【练习】打靶题：T2, T5, T11, T15, T20, T23',
+        drills: [
+          'T2：N(0,σ²) 前 1 项与后 9 项平方和拼 t(9) 与 F',
+          'T5：t(n)² ~ F(1, n) 对称双尾转化',
+          'T11：边界单调不可导 MLE（θ≤min X_i 取最小值）',
+          'T15：ODE 还原寿命分布 + 不变性 Q(θ̂) 求 MLE',
+          'T20：离散四值分布求 MLE 并验无偏性',
+          'T23：计算两类错误：弃真 α 与取伪 β（数一专属）'
         ]
       }
     ];
 
+    // 统一补齐每讲 subject / subNo / fileName / tag，杜绝任何编号与文件名冲突
+    LECTURE_CATALOG.forEach(c => {
+      if (!c.subject) c.subject = '高数';
+      if (!c.subNo) c.subNo = c.no;
+      c.fileName = `${c.subject}-第${pad2(c.subNo)}讲.md`;
+      c.tag = `${c.subject}-第${pad2(c.subNo)}讲`;
+    });
+
+    function resolveLectureNo(name, parsed) {
+      const fmNo = Number(parsed && parsed.data && parsed.data.lecture_no);
+      if (fmNo >= 1 && fmNo <= LECTURE_CATALOG.length) return fmNo;
+      const fmSubj = String((parsed && parsed.data && parsed.data.subject) || '');
+      const rawNum = Number((String(name).match(/\d+/) || [0])[0]);
+      if (!rawNum) return 0;
+      if (fmSubj === '线代' || String(name).startsWith('线代')) return rawNum <= 6 ? 18 + rawNum : rawNum;
+      if (fmSubj === '概率' || String(name).startsWith('概率')) return rawNum <= 6 ? 24 + rawNum : rawNum;
+      return rawNum;
+    }
+
     const MAP_ZONES = [
-      { id: 'z1', name: '🏕️ 第一境 · 极限筑基营地', range: [1, 2], desc: '第01–02讲 · 全书的语言与放缩底座' },
-      { id: 'z2', name: '⚔️ 第二境 · 一元微分试炼塔', range: [3, 7], desc: '第03–07讲 · 概念/计算/几何/中值/物理应用' },
-      { id: 'z3', name: '🌊 第三境 · 一元积分深渊峡', range: [8, 12], desc: '第08–12讲 · 性质/计算/几何/等式不等式/物理' },
-      { id: 'z4', name: '🌌 第四境 · 多元与级数终极秘境', range: [13, 18], desc: '第13–18讲 · 多元微积分/方程/级数（数一压轴）' }
+      { id: 'z1', name: '🏕️ 第一境 · 极限筑基营地', range: [1, 2], desc: '高数第01–02讲 · 全书的语言与放缩底座' },
+      { id: 'z2', name: '⚔️ 第二境 · 一元微分试炼塔', range: [3, 7], desc: '高数第03–07讲 · 概念/计算/几何/中值/物理应用' },
+      { id: 'z3', name: '🌊 第三境 · 一元积分深渊峡', range: [8, 12], desc: '高数第08–12讲 · 性质/计算/几何/等式不等式/物理' },
+      { id: 'z4', name: '🌌 第四境 · 多元与级数终极秘境', range: [13, 18], desc: '高数第13–18讲 · 多元微积分/方程/级数（数一压轴）' },
+      { id: 'z5', name: '🔷 第五境 · 线性代数神殿', range: [19, 24], desc: '线代第01–06讲（全局19–24）· 秩为主线/向量空间/二次型' },
+      { id: 'z6', name: '🎲 第六境 · 概率统计圣域', range: [25, 30], desc: '概率第01–06讲（全局25–30）· 八大分布/区间估计/假设检验' }
     ];
 
     // 01 舒服学习法：4 周推进排期表
@@ -5093,8 +5265,8 @@
       Object.entries(lecturesRaw || {}).forEach(([name, text]) => {
         if (!name.endsWith('.md')) return;
         const parsed = parseMarkdownFile(text);
-        const no = Number(parsed.data.lecture_no) || Number((name.match(/\d+/) || [0])[0]);
-        if (no >= 1 && no <= 18) {
+        const no = resolveLectureNo(name, parsed);
+        if (no >= 1 && no <= LECTURE_CATALOG.length) {
           const cat = LECTURE_CATALOG[no - 1];
           lecturesByNo.set(no, {
             no,
@@ -5108,8 +5280,8 @@
 
       state.lectures = LECTURE_CATALOG.map(cat => {
         if (lecturesByNo.has(cat.no)) return lecturesByNo.get(cat.no);
-        const fileName = `高数-第${pad2(cat.no)}讲.md`;
-        const fallbackMd = `---\nsubject: 高数\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# 高数 第${pad2(cat.no)}讲 闯关卡\n`;
+        const fileName = cat.fileName;
+        const fallbackMd = `---\nsubject: ${cat.subject}\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# ${cat.subject} 第${pad2(cat.subNo)}讲 闯关卡\n`;
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
@@ -5440,12 +5612,12 @@
     // 干净的空白初始态：与《00 驾驶舱》真实起步状态一致（01-05 回炉中，06-18 未开始，全部题数/XP/Boss 为 0）
     function createEmptyBaselineData() {
       const emptyLectures = LECTURE_CATALOG.map(cat => {
-        const fileName = `高数-第${pad2(cat.no)}讲.md`;
+        const fileName = cat.fileName;
         const stage = cat.no <= 5 ? '回炉中' : '未开始';
         const clItems = (cat.no <= 5 ? REFORGE_CHECKLIST : STANDARD_CHECKLIST).map(t => `- [ ] ${t}`);
         const raw = [
           '---',
-          'subject: 高数',
+          `subject: ${cat.subject}`,
           `lecture_no: ${cat.no}`,
           `title: "${cat.title}"`,
           `stage: ${stage}`,
@@ -5462,7 +5634,7 @@
           '  - 闯关卡',
           '---',
           '',
-          `# 高数 第${pad2(cat.no)}讲 闯关卡`,
+          `# ${cat.subject} 第${pad2(cat.subNo)}讲 闯关卡`,
           '',
           '> [!info] 资料直达',
           `> ${cat.info.split('\n').join('\n> ')}`,
@@ -5496,7 +5668,7 @@
       const today = formatLocalDate();
       // 1. 构造 18 讲演示数据
       const demoLectures = LECTURE_CATALOG.map(cat => {
-        const fileName = `高数-第${pad2(cat.no)}讲.md`;
+        const fileName = cat.fileName;
         let stage = '未开始';
         let ex_total = 0, ex_ok = 0, hw_total = 0, hw_ok = 0, k_total = 0, k_ok = 0, k_hint = 0;
         let start = null, finish = null;
@@ -5518,7 +5690,7 @@
         const clItems = (cat.no <= 5 ? REFORGE_CHECKLIST : STANDARD_CHECKLIST).map(t => `- [ ] ${t}`);
         const raw = [
           '---',
-          'subject: 高数',
+          `subject: ${cat.subject}`,
           `lecture_no: ${cat.no}`,
           `title: "${cat.title}"`,
           `stage: ${stage}`,
@@ -5535,7 +5707,7 @@
           '  - 闯关卡',
           '---',
           '',
-          `# 高数 第${pad2(cat.no)}讲 闯关卡`,
+          `# ${cat.subject} 第${pad2(cat.subNo)}讲 闯关卡`,
           '',
           `> [!info] 资料直达`,
           `> ${cat.info.split('\n').join('\n> ')}`,
@@ -5695,8 +5867,8 @@
             const file = await entry.getFile();
             const text = await file.text();
             const parsed = parseMarkdownFile(text);
-            const no = Number(parsed.data.lecture_no) || Number((name.match(/\d+/) || [0])[0]);
-            if (no >= 1 && no <= 18) {
+            const no = resolveLectureNo(name, parsed);
+            if (no >= 1 && no <= LECTURE_CATALOG.length) {
               const cat = LECTURE_CATALOG[no - 1];
               lecturesByNo.set(no, {
                 no,
@@ -5715,8 +5887,8 @@
       // 若某讲文件缺失则用默认空模板兜底显示
       state.lectures = LECTURE_CATALOG.map(cat => {
         if (lecturesByNo.has(cat.no)) return lecturesByNo.get(cat.no);
-        const fileName = `高数-第${pad2(cat.no)}讲.md`;
-        const fallbackMd = `---\nsubject: 高数\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# 高数 第${pad2(cat.no)}讲 闯关卡\n`;
+        const fileName = cat.fileName;
+        const fallbackMd = `---\nsubject: ${cat.subject}\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# ${cat.subject} 第${pad2(cat.subNo)}讲 闯关卡\n`;
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
@@ -5788,8 +5960,8 @@
         if (rel.includes('/闯关卡/') || rel.startsWith('闯关卡/')) {
           const text = await file.text();
           const parsed = parseMarkdownFile(text);
-          const no = Number(parsed.data.lecture_no) || Number((file.name.match(/\d+/) || [0])[0]);
-          if (no >= 1 && no <= 18) {
+          const no = resolveLectureNo(file.name, parsed);
+          if (no >= 1 && no <= LECTURE_CATALOG.length) {
             const cat = LECTURE_CATALOG[no - 1];
             lecturesByNo.set(no, { no, fileName: file.name, info: extractInfoCallout(parsed.body, cat.info), parsed, data: parsed.data });
           }
@@ -5814,8 +5986,8 @@
 
       state.lectures = LECTURE_CATALOG.map(cat => {
         if (lecturesByNo.has(cat.no)) return lecturesByNo.get(cat.no);
-        const fileName = `高数-第${pad2(cat.no)}讲.md`;
-        const fallbackMd = `---\nsubject: 高数\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# 高数 第${pad2(cat.no)}讲 闯关卡\n`;
+        const fileName = cat.fileName;
+        const fallbackMd = `---\nsubject: ${cat.subject}\nlecture_no: ${cat.no}\ntitle: "${cat.title}"\nstage: 未开始\nex_total: 0\nex_ok: 0\nhw_total: 0\nhw_ok: 0\nk_total: 0\nk_ok: 0\nk_hint: 0\nstart:\nfinish:\ntags:\n  - 闯关卡\n---\n\n# ${cat.subject} 第${pad2(cat.subNo)}讲 闯关卡\n`;
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
@@ -6233,7 +6405,7 @@
       const curLec = (document.getElementById('dLecture')?.value || '').trim();
       const activeLec = curLec || (() => {
         const found = state.lectures.find(l => !['未开始', '已通关'].includes(l.data.stage)) || state.lectures[0];
-        return found ? `高数-第${pad2(found.no)}讲` : '高数-第01讲';
+        return found ? (LECTURE_CATALOG[found.no - 1]?.tag || `高数-第${pad2(found.no)}讲`) : '高数-第01讲';
       })();
       const today = formatLocalDate();
       const dueBoss = state.mistakes.filter(m => isBossDueToday(m, today)).length;
@@ -6331,13 +6503,14 @@
       // 同步当前主攻讲次防剧透口诀
       const curLecStr = (document.getElementById('dLecture')?.value || '').trim();
       const lecNo = Number((curLecStr.match(/\d+/) || [0])[0]) || state.selectedLectureNo || 1;
-      const cat = LECTURE_CATALOG[Math.max(0, Math.min(17, lecNo - 1))];
+      const matchedCat = LECTURE_CATALOG.find(c => c.tag === curLecStr) || LECTURE_CATALOG.find(c => curLecStr && curLecStr.includes(c.subject) && c.subNo === lecNo);
+      const cat = matchedCat || LECTURE_CATALOG[Math.max(0, Math.min(LECTURE_CATALOG.length - 1, (state.selectedLectureNo || lecNo) - 1))];
       const hintEl = document.getElementById('zenMantraContent');
       if (hintEl && cat) {
         const drills = Array.isArray(cat.drills) && cat.drills.length
           ? cat.drills.map(d => `<div>• ${escapeHtml(d)}</div>`).join('')
           : `<div>${escapeHtml(cat.info)}</div>`;
-        hintEl.innerHTML = `<div style="font-weight:700;color:var(--text-main);margin-bottom:4px;">第${pad2(cat.no)}讲 · ${escapeHtml(cat.title)}</div>${drills}`;
+        hintEl.innerHTML = `<div style="font-weight:700;color:var(--text-main);margin-bottom:4px;">${cat.subject} 第${pad2(cat.subNo)}讲（#${pad2(cat.no)}）· ${escapeHtml(cat.title)}</div>${drills}`;
       }
       renderPomoUI();
     }
@@ -6421,7 +6594,7 @@
 
       // 填充讲次候选列表
       document.getElementById('lectureDatalist').innerHTML = LECTURE_CATALOG
-        .map(c => `<option value="高数-第${pad2(c.no)}讲">${c.title}</option>`)
+        .map(c => `<option value="${c.tag}">${c.title}（全局${c.no}）</option>`)
         .join('');
 
       const existing = state.diaries.get(today);
@@ -6753,13 +6926,15 @@
           return `<span class="rate-chip ${cls}">${label} ${r}%</span>`;
         };
 
+        const nodeCat = LECTURE_CATALOG[lec.no - 1] || { subject: '高数', subNo: lec.no };
+        const subjShort = nodeCat.subject === '高数' ? '高数' : nodeCat.subject;
         return `
           <button class="map-node ${state.selectedLectureNo === lec.no ? 'selected' : ''}"
                   data-no="${lec.no}" data-stage="${st}"
                   style="--node-color:${stCfg.color};--node-glow:${stCfg.glow};">
             <div>
               <div class="node-top">
-                <span class="node-no">STAGE ${pad2(lec.no)} <span class="node-arrow">${lec.no < 18 ? '→ ' + pad2(lec.no + 1) : '🏁 终章'}</span></span>
+                <span class="node-no">${subjShort} ${pad2(nodeCat.subNo)} <span class="node-arrow">#${pad2(lec.no)}${lec.no < LECTURE_CATALOG.length ? ' →' : ' 🏁'}</span></span>
                 <span class="node-stage">${st === '已通关' ? '👑 已通关' : st}</span>
               </div>
               <div class="node-title">${escapeHtml(d.title || LECTURE_CATALOG[lec.no - 1].title)}</div>
@@ -6793,7 +6968,10 @@
         `;
       }).join('');
 
-      document.getElementById('mapClearedSummary').textContent = `已通关 ${clearedCount} / 18 讲`;
+      const calcClr = state.lectures.filter(l => l.no <= 18 && l.data.stage === '已通关').length;
+      const xdClr = state.lectures.filter(l => l.no >= 19 && l.no <= 24 && l.data.stage === '已通关').length;
+      const glClr = state.lectures.filter(l => l.no >= 25 && l.no <= 30 && l.data.stage === '已通关').length;
+      document.getElementById('mapClearedSummary').textContent = `全科 ${clearedCount} / ${LECTURE_CATALOG.length} 讲（高数 ${calcClr}/18 · 线代 ${xdClr}/6 · 概率 ${glClr}/6）`;
 
       grid.querySelectorAll('.map-node').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -6892,10 +7070,13 @@
       const box = document.getElementById('ledgerCardsBox');
       if (!box) return;
       const mathCleared = state.lectures.filter(l => l.data.stage === '已通关').length;
+      const calcCleared = state.lectures.filter(l => l.no <= 18 && l.data.stage === '已通关').length;
+      const xdCleared = state.lectures.filter(l => l.no >= 19 && l.no <= 24 && l.data.stage === '已通关').length;
+      const glCleared = state.lectures.filter(l => l.no >= 25 && l.no <= 30 && l.data.stage === '已通关').length;
       const cirDone = (state.engCircuitDoc ? state.engCircuitDoc.circuitItems.filter(i => i.done).length : 1);
       const engDone = (state.engCircuitDoc ? state.engCircuitDoc.engItems.filter(i => i.done).length : 0);
       const items = [
-        { title: '📐 301 数学一（压舱石）', score: '120–130', sub: `高数已通关 ${mathCleared}/18 讲 ｜ 线代/概率 2027.03 启动保底 50+`, pct: Math.round((mathCleared / 18) * 100) },
+        { title: '📐 301 数学一（压舱石）', score: '120–130', sub: `全科 ${mathCleared}/30 讲（高数 ${calcCleared}/18 · 线代 ${xdCleared}/6 · 概率 ${glCleared}/6）`, pct: Math.round((mathCleared / 30) * 100) },
         { title: '⚡ 810 电路（禁计算器）', score: '130–140', sub: `零基础已完成 ${cirDone}/15 章 ｜ 强化手算复阻抗与拉氏反变换`, pct: Math.round((cirDone / 15) * 100) },
         { title: '📖 201 英语一（长效稳拿）', score: '68–75', sub: `红宝书 5667/7176（79%）｜ 58篇精读 ${engDone}/58 篇`, pct: Math.round((engDone / 58) * 100) },
         { title: '🏛️ 101 政治（上海旱区）', score: '65–72', sub: '目标保守总分 383+（稳压历年均分 363 分，前90%奖学金）', pct: 0 }
@@ -6934,7 +7115,8 @@
       const card = document.getElementById('lectureDetailCard');
       card.style.display = 'block';
 
-      document.getElementById('ldTitle').textContent = `⛰️ 高数 第${pad2(no)}讲 · ${d.title || LECTURE_CATALOG[no - 1].title}`;
+      const _catMeta = LECTURE_CATALOG[no - 1] || { subject: '高数', subNo: no, title: '' };
+      document.getElementById('ldTitle').textContent = `⛰️ ${_catMeta.subject} 第${pad2(_catMeta.subNo)}讲（全局#${pad2(no)}） · ${d.title || _catMeta.title}`;
       document.getElementById('ldStage').value = STAGE_COLORS[d.stage] ? d.stage : '未开始';
       document.getElementById('ldStart').value = d.start ? String(d.start) : '';
       document.getElementById('ldFinish').value = d.finish ? String(d.finish) : '';
@@ -7124,7 +7306,7 @@
 
       lec.parsed.quotedKeys.add('title');
       const updates = {
-        subject: lec.data.subject || '高数',
+        subject: lec.data.subject || (LECTURE_CATALOG[lec.no - 1]?.subject) || '高数',
         lecture_no: lec.no,
         title: lec.data.title || LECTURE_CATALOG[lec.no - 1].title,
         stage,
@@ -9760,8 +9942,15 @@
           icon: '👑',
           title: '高数 18 讲大通关',
           desc: '《基础 30 讲》高数全部 18 讲达成「已通关」',
-          unlocked: clearedLectures >= 18,
-          prog: `${clearedLectures} / 18 讲`
+          unlocked: state.lectures.filter(l => l.no <= 18 && l.data.stage === '已通关').length >= 18,
+          prog: `${state.lectures.filter(l => l.no <= 18 && l.data.stage === '已通关').length} / 18 讲`
+        },
+        {
+          icon: '🌌',
+          title: '数一 30 讲全通关',
+          desc: '《基础 30 讲》高数18 + 线代6 + 概率6 全部达成「已通关」',
+          unlocked: clearedLectures >= 30,
+          prog: `${clearedLectures} / 30 讲`
         }
       ];
 
@@ -9928,7 +10117,7 @@
     function buildCommandItems() {
       const items = [
         { title: '☀️ 跳转到：今日任务台', sub: '三档日程 · SVG 番茄钟 · 休整护盾', tag: '模块 Alt+1', run: () => switchMainTab('today') },
-        { title: '🗺️ 跳转到：闯关地图 & 四科全景', sub: '高数 18 讲 / 810 电路 / 英语 58 篇 / 383 分账本', tag: '模块 Alt+2', run: () => switchMainTab('map') },
+        { title: '🗺️ 跳转到：闯关地图 & 四科全景', sub: '数学一 30 讲（高数18+线代6+概率6）/ 810 电路 / 英语 58 篇', tag: '模块 Alt+2', run: () => switchMainTab('map') },
         { title: '⚔️ 跳转到：错题 Boss 战', sub: '7 日负载预报 · 脱稿抽测 · 削峰', tag: '模块 Alt+3', run: () => switchMainTab('boss') },
         { title: '🪄 跳转到：口诀闪卡工坊', sub: '3 档评级 · 撤销 · 全部速查表', tag: '模块 Alt+4', run: () => switchMainTab('flashcard') },
         { title: '🧪 跳转到：数学抽象概念实验室', sub: '顺原回对 · 微导连存 · 偶极奇拐 · 中值定理', tag: '模块 Alt+5', run: () => switchMainTab('lab') },
@@ -9951,7 +10140,7 @@
       ];
       LECTURE_CATALOG.forEach(c => {
         items.push({
-          title: `第${pad2(c.no)}讲 · ${c.title}`,
+          title: `${c.subject} 第${pad2(c.subNo)}讲（#${pad2(c.no)}）· ${c.title}`,
           sub: (c.drills && c.drills[0]) ? c.drills[0] : c.info.replace(/\n/g, ' '),
           tag: '讲次',
           run: () => { switchMainTab('map'); switchMapSubject('math'); openLectureDetail(c.no, true); }
@@ -10716,7 +10905,7 @@
         btn.addEventListener('click', () => switchMapSubject(btn.dataset.subj));
       });
       document.getElementById('btnSetTodayLecture').addEventListener('click', () => {
-        const tag = `高数-第${pad2(state.selectedLectureNo)}讲`;
+        const tag = LECTURE_CATALOG[state.selectedLectureNo - 1]?.tag || `高数-第${pad2(state.selectedLectureNo)}讲`;
         document.getElementById('dLecture').value = tag;
         pomo.boundTaskIdx = 0;
         pomo.boundSubject = 'math';
@@ -10761,7 +10950,7 @@
 
       // 5. 错题 Boss 战事件
       document.getElementById('bossLectureDatalist').innerHTML = LECTURE_CATALOG
-        .map(c => `<option value="第${pad2(c.no)}讲">${c.title}</option>`)
+        .map(c => `<option value="${c.tag}">${c.title}</option>`)
         .join('');
       document.querySelectorAll('.boss-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
