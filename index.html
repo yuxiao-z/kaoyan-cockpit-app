@@ -2519,7 +2519,9 @@
       });
 
       if (!isOfflineApk && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        const hadControllerOnBoot = Boolean(navigator.serviceWorker.controller);
         navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadControllerOnBoot) return;
           if (swReloading) return;
           swReloading = true;
           window.location.reload();

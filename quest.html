@@ -3205,6 +3205,10 @@
               </div>
               <div class="fc-mantra" id="fcFrontMantra">微导连存</div>
               <div id="fcFrontHint" style="text-align:center;font-size:12px;color:var(--text-muted);">空格翻面 ｜ 1 忘了 ｜ 2 模糊 ｜ 3 秒杀 ｜ Z 撤回</div>
+              <div id="fcEmptyActions" style="display:none;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn btn-primary btn-sm" id="btnFcNextBatch" type="button" style="display:none;">⚡ 再来一组</button>
+                <button class="btn btn-ghost btn-sm" id="btnFcDoneReviewFront" type="button">去 494公式台复习 ↗</button>
+              </div>
             </div>
 
             <div class="fc-face fc-back">
@@ -6996,6 +7000,7 @@
         btn.classList.toggle('active', btn.dataset.mode === mode);
       });
       renderTodayTaskFlow();
+      if (state.fcFilter === 'due') rebuildFlashcardQueue();
     }
 
     function updateWeekPlanBanner() {
@@ -8385,6 +8390,12 @@
         return da - db;
       });
 
+      state.fcDueFilteredTotal = filtered.length;
+      if (state.fcFilter === 'due') {
+        const FC_MODE_CAPS = { '低电量日': 6, '普通日': 12, '满血日': 20 };
+        const cap = FC_MODE_CAPS[currentMode] || 12;
+        filtered = filtered.slice(0, cap);
+      }
       state.fcQueue = filtered;
       state.fcSessionTotal = filtered.length;
       if (state.fcIndex >= filtered.length) state.fcIndex = 0;
@@ -8417,6 +8428,8 @@
 
       const frontEl = document.getElementById('fcFrontMantra');
       const hintEl = document.getElementById('fcFrontHint');
+      const emptyActionsEl = document.getElementById('fcEmptyActions');
+      const nextBatchBtn = document.getElementById('btnFcNextBatch');
       const doneBtn = document.getElementById('btnFcDoneReview');
       const fsrsInfoEl = document.getElementById('fcBackFSRSInfo');
 
@@ -8425,22 +8438,39 @@
       }
 
       if (state.fcQueue.length === 0) {
+        const fsrsMapEmpty = getFcFsrsMap();
+        const nowEmpty = Date.now();
+        const dueLeft = buildAllFlashcards().filter(c => {
+          if (state.fcSubject !== 'all' && c.subject !== state.fcSubject) return false;
+          return window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(fsrsMapEmpty[c.id], nowEmpty) : true;
+        }).length;
+        const FC_MODE_CAPS = { '低电量日': 6, '普通日': 12, '满血日': 20 };
+        const cap = FC_MODE_CAPS[currentMode] || 12;
+        const hasMoreDue = state.fcFilter === 'due' && dueLeft > 0;
+
         document.getElementById('fcProgressText').textContent = '0 / 0 张';
         const pFill = document.getElementById('fcProgressFill');
         if (pFill) pFill.style.width = '100%';
         frontEl.className = 'fc-mantra';
-        frontEl.textContent = state.fcFilter === 'due'
-          ? '🎉 今日口诀已全部刷完！'
-          : '当前筛选下暂无口诀卡';
+        frontEl.textContent = hasMoreDue
+          ? `🎉 本组口诀已刷完！（剩余 ${dueLeft} 张）`
+          : (state.fcFilter === 'due' ? '🎉 今日口诀已全部刷完！' : '当前筛选下暂无口诀卡');
         document.getElementById('fcSourceTag').textContent = '今日通关';
         document.getElementById('fcStateTag').textContent = '已完成';
         document.getElementById('fcStateTag').style.color = 'var(--ink-success)';
-        document.getElementById('fcBackTitle').textContent = '🎉 本轮口诀已清仓';
-        document.getElementById('fcBackPoint').textContent = '点击下方按钮前往「494公式台」继续 FSRS 复习，或切换「全部队列」复习已学卡片';
+        document.getElementById('fcBackTitle').textContent = hasMoreDue ? '🎉 本组口诀已清仓' : '🎉 今日口诀已清仓';
+        document.getElementById('fcBackPoint').textContent = hasMoreDue
+          ? `按当前${currentMode}节奏已完成本组练习，可点「再来一组」继续或去「494公式台」巩固`
+          : '点击下方按钮前往「494公式台」继续 FSRS 复习，或切换「全部队列」复习已学卡片';
         document.getElementById('fcBackScene').textContent = '—';
         document.getElementById('fcBackBound').textContent = '—';
         document.getElementById('fcBackHook').textContent = '—';
-        if (fsrsInfoEl) fsrsInfoEl.textContent = '明日到期的卡片将自动加入今日队列';
+        if (fsrsInfoEl) fsrsInfoEl.textContent = hasMoreDue ? `当前模式每组上限 ${cap} 张，避免一次堆积过多` : '明日到期的卡片将自动加入今日队列';
+        if (emptyActionsEl) emptyActionsEl.style.display = 'flex';
+        if (nextBatchBtn) {
+          nextBatchBtn.style.display = hasMoreDue ? 'inline-flex' : 'none';
+          nextBatchBtn.textContent = `⚡ 再来一组 (${Math.min(cap, dueLeft)} 张)`;
+        }
         if (doneBtn) doneBtn.style.display = 'inline-flex';
         const labBtn = document.getElementById('btnFcOpenLab');
         if (labBtn) labBtn.style.display = 'none';
@@ -8448,6 +8478,8 @@
         return;
       }
 
+      if (emptyActionsEl) emptyActionsEl.style.display = 'none';
+      if (nextBatchBtn) nextBatchBtn.style.display = 'none';
       if (doneBtn) doneBtn.style.display = 'none';
       const card = state.fcQueue[state.fcIndex];
       const fsrsMap = getFcFsrsMap();
@@ -8455,7 +8487,10 @@
       const now = Date.now();
       const isDue = window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(st, now) : true;
 
-      document.getElementById('fcProgressText').textContent = `第 ${state.fcIndex + 1} / ${state.fcQueue.length} 张`;
+      const capHint = (state.fcFilter === 'due' && state.fcDueFilteredTotal > state.fcQueue.length)
+        ? `（本组上限 ${state.fcQueue.length} / 共 ${state.fcDueFilteredTotal} 待刷）`
+        : '';
+      document.getElementById('fcProgressText').textContent = `第 ${state.fcIndex + 1} / ${state.fcQueue.length} 张${capHint}`;
       const pFill = document.getElementById('fcProgressFill');
       if (pFill) pFill.style.width = `${Math.round(((state.fcIndex + 1) / state.fcQueue.length) * 100)}%`;
 
@@ -11664,6 +11699,14 @@
       document.getElementById('btnFcDoneReview').addEventListener('click', (e) => {
         e.stopPropagation();
         openMathHandbook({ view: 'review', fromQuest: true, sourceLabel: '口诀闪卡通关' });
+      });
+      document.getElementById('btnFcDoneReviewFront').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMathHandbook({ view: 'review', fromQuest: true, sourceLabel: '口诀闪卡通关' });
+      });
+      document.getElementById('btnFcNextBatch').addEventListener('click', (e) => {
+        e.stopPropagation();
+        rebuildFlashcardQueue();
       });
       document.getElementById('btnFcOpenLab').addEventListener('click', (e) => {
         e.stopPropagation();
