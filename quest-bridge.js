@@ -67,6 +67,31 @@
   }
 
   const EXTRA_SYNC_KEYS = ['math1_mastery_v1', 'math1_favorites_v1', 'math1_pin_fav_v1', 'math1_recent_v1'];
+  const RESTORABLE_EXACT_KEYS = new Set([
+    'kaoyan_fc_fsrs_v1',
+    'kaoyan_local_vault_v1',
+    'kaoyan_fast_write_v1',
+    'kaoyan_flashcard_marks_v1',
+    'kaoyan_shield_dates_v1',
+    'kaoyan_boss_lapses_v1',
+    'kaoyan_exam_date',
+  ]);
+  const RESTORABLE_PREFIXES = ['kaoyan_lec_ck_', 'kaoyan_bl_', 'kaoyan_flow_'];
+  const PRESERVED_KEYS = new Set([
+    'kaoyan_gh_sync_cfg',
+    'kaoyan_ui_theme_v3',
+    'kaoyan_error_logs_v1',
+    'kaoyan_exec_checkins_v1',
+    'kaoyan_checkin_sync_queue_v1',
+    'kaoyan_has_cloud_session_v1',
+    'kaoyan_backup_undo_v1',
+  ]);
+
+  function isRestorableQuestKey(k) {
+    if (!k || PRESERVED_KEYS.has(k)) return false;
+    if (RESTORABLE_EXACT_KEYS.has(k)) return true;
+    return RESTORABLE_PREFIXES.some((prefix) => k.startsWith(prefix));
+  }
 
   async function exportSnapshot() {
     const ls = {};
@@ -95,10 +120,22 @@
   async function importSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== 'object') return false;
     try {
-      const ls = snapshot.localStorage || {};
+      const ls = (snapshot.localStorage && typeof snapshot.localStorage === 'object') ? snapshot.localStorage : {};
+      const existingKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k) existingKeys.push(k);
+      }
+      existingKeys.forEach((k) => {
+        if (isRestorableQuestKey(k) && !Object.prototype.hasOwnProperty.call(ls, k)) {
+          localStorage.removeItem(k);
+        }
+      });
       Object.keys(ls).forEach((k) => {
-        if ((k.startsWith(LS_PREFIX) && k !== 'kaoyan_gh_sync_cfg') || EXTRA_SYNC_KEYS.includes(k)) {
-          localStorage.setItem(k, String(ls[k]));
+        if (k !== 'kaoyan_gh_sync_cfg' && (k.startsWith(LS_PREFIX) || EXTRA_SYNC_KEYS.includes(k))) {
+          if (ls[k] !== null && ls[k] !== undefined) {
+            localStorage.setItem(k, String(ls[k]));
+          }
         }
       });
     } catch (_) {}
@@ -145,6 +182,14 @@
       } catch (_) {}
     } else if (data.type === 'KAOYAN_PING_RESIZE') {
       window.dispatchEvent(new Event('resize'));
+    } else if (data.type === 'KAOYAN_QUEST_NAV') {
+      if (typeof window.__kaoyanNavigateQuestTab === 'function') {
+        window.__kaoyanNavigateQuestTab(data.tab);
+      }
+    } else if (data.type === 'KAOYAN_PING_DUE') {
+      if (typeof window.__kaoyanEmitDueSummary === 'function') {
+        window.__kaoyanEmitDueSummary();
+      }
     }
   });
 })();

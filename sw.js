@@ -1,9 +1,10 @@
-const CACHE_NAME = 'kaoyan28-cockpit-v4';
+const CACHE_NAME = 'kaoyan28-cockpit-v5';
 const NETWORK_TIMEOUT_MS = 3500;
 const CORE_ASSETS = [
   './',
   './index.html',
   './shared-utils.js',
+  './fsrs.js',
   './quest.html',
   './quest-bridge.js',
   './exec-card-print.html',

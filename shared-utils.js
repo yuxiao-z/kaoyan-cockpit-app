@@ -56,7 +56,7 @@
     var isFile = false;
     try { isFile = window.location.protocol === 'file:'; } catch (_) {}
     var originOk = isFile ||
-      event.origin === window.location.origin ||
+      (event.origin === window.location.origin && event.origin !== 'null') ||
       (event.origin === 'null' && isFile);
     if (!originOk) return false;
     if (Array.isArray(allowedSources) && allowedSources.length > 0) {
@@ -144,7 +144,7 @@
             return true;
           } catch (_) {}
           try {
-            window.dispatchEvent(new CustomEvent('kaoyan:storage-quota', { detail: { key: key } }));
+            window.dispatchEvent(new CustomEvent('kaoyan:storage-quota', { detail: { key: key, quotaExceeded: true } }));
           } catch (_) {}
         }
         return false;
@@ -197,6 +197,7 @@
     fnv1aHex: fnv1aHex,
     isTrustedMessage: isTrustedMessage,
     storage: storage,
+    isQuotaError: isQuotaError,
     logError: logError,
     getErrorLogs: getErrorLogs,
     clearErrorLogs: clearErrorLogs,
