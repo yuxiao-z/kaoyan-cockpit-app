@@ -1,13 +1,13 @@
 {
-  "name": "28考研闯关驾驶舱",
-  "short_name": "考研闯关",
-  "description": "28考研（数一/英一/810电路）闯关进度、错题Boss战、口诀闪卡与数学实验室，支持与 Obsidian GitHub 私有库双向云同步。",
-  "start_url": "./index.html",
+  "name": "28考研驾驶舱 · 上电080800工作台",
+  "short_name": "28考研驾驶舱",
+  "description": "28考研极简作战台：闯关、打卡、导航与资料总库",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f6f5f1",
-  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "background_color": "#f7f7f5",
+  "theme_color": "#f7f7f5",
   "lang": "zh-CN",
   "icons": [
     {

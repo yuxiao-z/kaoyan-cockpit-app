@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>28考研 · 上电 080800 电气学硕 · 大道至简一页执行卡</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    color: #111827;
+    background: #f3f4f6;
+    font-size: 9.2pt;
+    line-height: 1.32;
+  }
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 7mm 8mm;
+    background: #ffffff;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+  }
+  @media print {
+    body { background: #fff; font-size: 8.6pt; line-height: 1.28; }
+    .sheet { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    .no-print { display: none !important; }
+  }
+  .no-print {
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    color: #374151;
+    background: #eef2ff;
+    border-bottom: 1px solid #c7d2fe;
+  }
+  .no-print button {
+    margin-left: 10px;
+    padding: 4px 12px;
+    background: #1d4ed8;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+  }
+  .header h1 { font-size: 13.5pt; letter-spacing: 0.3px; color: #0f172a; }
+  .header .meta { font-size: 7.7pt; color: #334155; text-align: right; line-height: 1.25; }
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #1e40af;
+    padding: 3px 5px;
+    background: #f8fafc;
+    font-size: 7.6pt;
+  }
+  .kpi b { display: block; font-size: 8.4pt; color: #0f172a; }
+  h2 {
+    font-size: 8.9pt;
+    color: #0f172a;
+    background: #e2e8f0;
+    padding: 2px 6px;
+    border-left: 3px solid #0f172a;
+    margin: 5px 0 3px;
+  }
+  .iron-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .iron-card {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 5px;
+    font-size: 7.3pt;
+    background: #ffffff;
+  }
+  .iron-card b { display: block; color: #1e3a8a; font-size: 7.8pt; margin-bottom: 1px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 4px;
+    font-size: 7.5pt;
+  }
+  th, td {
+    border: 1px solid #94a3b8;
+    padding: 3px 4.5px;
+    vertical-align: top;
+    text-align: left;
+  }
+  th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+  .subj { width: 14%; font-weight: 700; background: #f8fafc; }
+  .red { width: 27%; background: #fef2f2; color: #7f1d1d; }
+  .sub { font-weight: 400; font-size: 6.9pt; color: #475569; display: block; margin-top: 1px; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .radar-box {
+    border: 1px solid #1e40af;
+    background: #eff6ff;
+    padding: 3.5px 6px;
+    font-size: 7.4pt;
+    margin-bottom: 4px;
+  }
+  .radar-box b { color: #1e3a8a; }
+  .repo-list { list-style: none; font-size: 7.2pt; }
+  .repo-list li { border-bottom: 1px dashed #cbd5e1; padding: 2px 0; }
+  .repo-list li:last-child { border-bottom: none; }
+  code { font-family: Consolas, monospace; font-size: 7pt; background: #f1f5f9; padding: 0 2px; border-radius: 2px; }
+  .checklist {
+    border: 1.5px solid #0f172a;
+    padding: 4px 6px;
+    margin-top: 5px;
+    background: #f8fafc;
+    font-size: 7.6pt;
+  }
+  .checklist .row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 2.5px; flex-wrap: nowrap; }
+  .checklist .row:last-child { margin-bottom: 0; border-top: 1px dashed #94a3b8; padding-top: 2.5px; }
+  .box { display: inline-block; width: 9px; height: 9px; border: 1.2px solid #0f172a; vertical-align: -1px; margin-right: 3px; background: #fff; }
+  .footer { font-size: 6.7pt; color: #64748b; text-align: right; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="no-print">
+  🖨️ 提示：点击右侧按钮或按 <strong>Ctrl+P</strong>，纸张选 <strong>A4 纵向</strong>、边距选<strong>默认/无</strong>、勾选<strong>背景图形</strong>即可单页打印
+  <button onclick="window.print()">打印 / 导出 PDF</button>
+</div>
+<div class="sheet">
+  <div class="header">
+    <div>
+      <h1>28考研 · 上电 080800 电气学硕 · 大道至简执行卡</h1>
+    </div>
+    <div class="meta">
+      030 电气工程学部 · 拟招 <strong>192</strong>（含推免）· <strong>零调剂</strong><br>
+      26 复试线 <strong>318</strong> · 初试500 + 复试250（<strong>1分=1分</strong>，权重 2:1；F009&lt;30 淘汰）
+    </div>
+  </div>
+
+  <div class="kpi-bar">
+    <div class="kpi"><b>安全目标 ≥360+</b>25均347 / 26均363</div>
+    <div class="kpi"><b>810 电路 ≥138–145</b>25均139 · 零容错门槛</div>
+    <div class="kpi"><b>数学一 ≥105–120</b>25均92 · 拉位次引擎</div>
+    <div class="kpi"><b>英语一 ≥58–65</b>25均52 · 严控时长</div>
+    <div class="kpi"><b>上海政治 ≥62–68</b>25均59 · 选择冲 40+</div>
+  </div>
+
+  <h2>一、全局五条铁律（每日贴墙自查）</h2>
+  <div class="iron-grid">
+    <div class="iron-card"><b>① 80/20 算力锁死</b>75–80% 整块精力给数一+810（早8:30/午14:00）；政英限流 20–25%，单科≤1.5h。</div>
+    <div class="iron-card"><b>② 任务制 &gt; 时长制</b>睡前写 3–5 项到页码/题号的任务，完成即收工；50% 上岸者日均有效 &lt;8h。</div>
+    <div class="iron-card"><b>③ 死线砍枝 · 留白</b>每周留 1 天/半天机动；落后砍低频偏题，不顺延死线、不砍睡眠；只看独立做对率。</div>
+    <div class="iron-card"><b>④ 三行错题 · 出本</b>只记“题号｜错因｜触发词”；错1→2→3升档，隔10–14天重写，连对2次毕业。</div>
+    <div class="iron-card"><b>⑤ 抗内耗止损</b>断绝群晒分/劝退帖；焦虑死循环立刻做 1 道基础题；考前 2 周停新点订隔音酒店。</div>
+  </div>
+
+  <h2>二、四科极简“大道至简”法则与止损红线</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>科目 / 定位</th>
+        <th>核心打法（只留高 ROI 主干）</th>
+        <th>绝对红线（伪努力禁区）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="subj">数学一 (301)<span class="sub">拉位次引擎<br>选填 80 分</span></td>
+        <td>
+          • <b>模块化拼图</b>：张宇 <code>30讲</code> 建框架 + 武忠祥强化/17堂课兜底；<b>线代切李永乐</b>；概率弱走余丙森、级数/冷门切方浩。<br>
+          • <b>习题</b>：<code>660选填 + 李林880 + 1000题高数A/B</code>（核对新版分组，跳过竞赛偏怪题）。<br>
+          • <b>看:算 ≤ 3:7</b>：遮答案白纸算到底，遇跳步标答直接用 AI 拆步骤。<br>
+          • <b>考场</b>：选填 <b>≤70m 止损</b>（单题 &gt;3.5m 先跳），特值/2×2阵/反例/文氏图降维；每题完 <b>15s 回头核题干与草稿</b>。<br>
+          • <b>冲刺</b>：<code>李林6+4</code> 校准，最后 2 周<b>不断手</b>（每 1–2 天一套选填）。
+        </td>
+        <td class="red">
+          ✗ 只看网课不动笔 / 边看答边推<br>
+          ✗ 刷题 App 误判粗心挤占纸笔硬算<br>
+          ✗ 死磕竞赛偏怪题（旧版 C 组级）<br>
+          ✗ 被 <code>宇8/宇4</code> 低分打崩心态<br>
+          ✗ 草稿乱画、考前停笔 &gt;3 天
+        </td>
+      </tr>
+      <tr>
+        <td class="subj">810 电路<span class="sub">无计算器<br>25均分 139</span></td>
+        <td>
+          • <b>边界</b>：2027 考纲五大块（邱关源 5/6版 + 杨欢红二版）；石群 80 集<b>仅作卡点切片</b>。<br>
+          • <b>手算三板斧</b>（一轮起<b>封存计算器</b>）：加减用<b>直角坐标</b>，乘除用<b>极坐标</b>；并联改用<b>导纳 Y</b>；<b>特殊角/勾股数</b>作纠错警报。<br>
+          • <b>防爆前检</b>：R<sub>eq</sub> <b>保留受控源</b>；运放先查负反馈；耦合电感先标星号与方向并验 M≤√(L₁L₂)；暂态先查<b>换路三禁区</b>（纯C-V环/纯L-I割集/δ(t)）；状态方程严禁混入激励源。<br>
+          • <b>末检 30s</b>：<code>0+</code> 初值 + <code>∞</code> 稳态 + <b>题干参数回代（如 ω=2000）</b>。<br>
+          • <b>三相/二端口</b>：有功两表通用、无功仅对称；不对称 Y 先算 Ù<sub>NN'</sub>；串Z/并Y/级联T。
+        </td>
+        <td class="red">
+          ✗ 一轮依赖计算器 11 月才手算<br>
+          ✗ 从第 1 集追完石群 80 集本科课<br>
+          ✗ 以为 120 够用（落后均分 19 分）<br>
+          ✗ 拿专硕 264 线误判学硕 318 线
+        </td>
+      </tr>
+      <tr>
+        <td class="subj">英语一 (201)<span class="sub">限流稳底<br>每题分差大</span></td>
+        <td>
+          • <b>词汇</b>：高频 <code>2000–2500词</code> <b>3s 英译中再认</b> + 熟词僻义（novel/address/want）；真题只收<b>拦路词带原句</b>。<br>
+          • <b>阅读</b>：读题干 → 同序定位 → 切主干+转折 → 核<b>同义改写/主谓/限定词</b>（原词越多越危险）。<br>
+          • <b>四步精读</b>：定位 → 改写 → 三错项造法 → 陷阱归档（禁写“粗心”）。<br>
+          • <b>写作与顺序</b>：功能槽位+四维词块手写 6–8 套；固化顺序：<b>作文 45–50m → 阅读A 65–70m → 新题型 15–20m → 翻译 20m → 完形 10–15m</b>。
+        </td>
+        <td class="red">
+          ✗ 字母序死背 5500 / 看图 App<br>
+          ✗ 逐篇全文手译 / 买英语模拟题<br>
+          ✗ 沉迷长词汇课与长语法课<br>
+          ✗ 死背“万人撞车万能模板”<br>
+          ✗ 完形恋战挤压阅读与大作文
+        </td>
+      </tr>
+      <tr>
+        <td class="subj">政治 (101)<span class="sub">上海旱区<br>选择冲 40+</span></td>
+        <td>
+          • <b>得分力学</b>：旱区主观多压 25–30 分，<b>客观机读选择稳 38–42+</b> 即可锁定 65+。<br>
+          • <b>9 月初启动</b>：<b>仅听马原理解课</b>；其余直切背诵手册 + 碎片小程序刷 <code>1000题</code>（一刷 80% 只看错题）。<br>
+          • <b>11–12 月</b>：<code>肖八</code> <b>只刷选择</b>（大题仅练马原找原理）；11 月中起加做近 3–5 年<b>纸质真题选择</b>；<code>肖四</code> <b>先背前两套再去重合并</b>，每周上午手写 2–3 题（<b>原理前置 6 : 材料改写 4</b>，规范术语）。
+        </td>
+        <td class="red">
+          ✗ 7 月前抢跑背毛中特/时政<br>
+          ✗ 9 月后追全套徐涛/腿姐长课<br>
+          ✗ 全程靠小程序“混眼熟”不看真题<br>
+          ✗ 11 月背肖八大题 / 逐字背肖四<br>
+          ✗ 整段照抄材料（仅 1–2 分）
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="radar-box">
+    <b>⚡ 810 无计算器速算基准卡：</b>
+    <code>1±j = √2∠±45°</code> ｜ <code>√3±j = 2∠±30°</code> ｜ <code>1±j√3 = 2∠±60°</code> ｜ <code>3-4-5 ≈ 53.1°/36.9°</code> ｜ 并联转导纳 <code>Y=G+jB</code> ｜ <b>出现非特殊角 = 大概率算错或漏参，立刻回查！</b>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h2>三、五阶段死线与验收（日期写死）</h2>
+      <table>
+        <thead><tr><th>阶段</th><th>有效时长</th><th>关键动作</th><th>硬验收</th></tr></thead>
+        <tbody>
+          <tr><td><b>3–6月</b> 筑基</td><td>6–8h</td><td>30讲+1000A+李永乐；邱关源禁计算器；高频词；<b>政治 0h</b></td><td>例题/课后题闭卷独立对</td></tr>
+          <tr><td><b>7–8月</b> 强化</td><td>8–9.5h</td><td>武17堂课+660+880+高数B；810五大块；英一10–20精读</td><td><b>8月底</b>准时转真题/政治</td></tr>
+          <tr><td><b>9–10月</b> 真题</td><td>9–10h</td><td>数一/810近15年真题(12题节奏)；政治马原+1000；作文槽位</td><td><b>10月中</b>全真套卷启动</td></tr>
+          <tr><td><b>11–12月</b> 冲刺</td><td>9–10h</td><td><b>两天一套(1模+1复)</b>对齐生物钟；李6+4；肖八选择+肖四手写</td><td>810≥138·数≥105·英≥58·政≥63</td></tr>
+          <tr><td><b>初试后–3月</b></td><td>4–6h</td><td>休1周直切 <b>F009 大纲 + 李宏仲官方MOOC</b> + 英语30%口语</td><td>笔试100(&lt;30淘汰)稳高分</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>四、最小开源栈（5 仓即够，戒松鼠病）</h2>
+      <ul class="repo-list">
+        <li><b>810 底座</b>：<code>tom221032/circuit-study</code><br>邱6版18章折叠习题 + 石群AI字幕按句跳查</li>
+        <li><b>题源 &amp; F009</b>：<code>HITSZ-OpenAuto/EE1011A</code> + <code>EE3015</code><br>强电电路模拟卷 + 复试电力系统分析笔记</li>
+        <li><b>数一查漏</b>：<code>ULing19/Codex-for-learning-math</code><br>494张交互公式卡 + <code>TsekaLuk/Kaoyan-Math1-Papers</code></li>
+        <li><b>真题 &amp; Anki</b>：<code>CHNragdoll/anki-pipeline</code><br>全科真题 PDF / A4动态留白本 / .apkg 牌组</li>
+        <li><b>心法 &amp; 错题</b>：<code>elonwoo-02/11408</code> + <code>nnautilus/MathRecall</code><br>极简总纲 + 间隔复习错题流</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="checklist">
+    <div class="row">
+      <span><i class="box"></i>上午数一独立动笔 ≥3h（零看答）</span>
+      <span><i class="box"></i>下午 810 无计算器（含 30s 参数回代）</span>
+      <span><i class="box"></i>晚间政英 ≤2.5h（不挤主科）</span>
+      <span><i class="box"></i>三行错题 + 明日 3–5 项任务</span>
+    </div>
+    <div class="row">
+      <span><b>周日复盘（≤45m）</b>：本周任务完成率 <b>________%</b>（&lt;70% 立即砍枝保干）</span>
+      <span>本周头号高频错因：<b>______________________________</b></span>
+      <span><b>距离 28 考研倒计时：_______ 天</b></span>
+    </div>
+  </div>
+  <div class="footer">依据《KAOYAN_DISTILLED_RESEARCH_REPORT.md》28 条原则与主观交叉评审修订版生成（2026-12-26）｜核验：150 非基线 URL 0 失效</div>
+</div>
+</body>
+</html>

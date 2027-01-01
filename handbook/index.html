@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>数一 494 公式台</title>
+  <meta name="description" content="考研数学一 494 张离线交互公式卡（源自 yuxiao-z/math1-handbook，MIT）" />
+  <meta name="theme-color" content="#f7f7f5" id="hbThemeMeta" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('kaoyan_ui_theme_v3');
+        if (t === 'dark-glass') t = 'carbon-dark';
+        if (t === 'carbon-dark') {
+          document.documentElement.setAttribute('data-theme', 'carbon-dark');
+          var m = document.getElementById('hbThemeMeta');
+          if (m) m.setAttribute('content', '#0d0e11');
+        }
+      } catch (_) {}
+    })();
+    window.MathJax = {
+      startup: {
+        typeset: false,
+        ready: () => {
+          MathJax.startup.defaultReady();
+          window.dispatchEvent(new Event("mathjax-ready"));
+        }
+      },
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'local'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="../shared-utils.js"></script>
+  <script defer src="./formula-data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 侧边栏（桌面端常驻，手机端滑出抽屉） -->
+    <aside id="sidebar" class="sidebar" aria-label="章节导航">
+      <div class="brand">
+        <div class="brand-mark">∑</div>
+        <div class="brand-text">
+          <h1>数一 494 公式台</h1>
+          <p>离线随查 · 15 项演示</p>
+        </div>
+        <button id="sidebarClose" class="sidebar-close" type="button" aria-label="关闭目录">✕</button>
+      </div>
+
+      <div class="dashboard-card">
+        <div id="dashStats" class="dash-stats"></div>
+        <div id="dashProgress" class="dash-progress-bar"><div id="dashFill" class="dash-fill"></div></div>
+      </div>
+
+      <div class="quick-nav">
+        <button class="qnav-btn active" data-view="cards" type="button">公式手册</button>
+        <button class="qnav-btn" data-view="labs" type="button">交互演示</button>
+        <button class="qnav-btn" data-view="review" type="button">今日复习</button>
+        <button class="qnav-btn" data-view="errors" type="button">错题归因</button>
+      </div>
+
+      <nav id="chapterNav" class="chapter-nav" aria-label="章节目录"></nav>
+
+      <div class="sidebar-foot">
+        <button id="clearLocalDataBtn" class="privacy-reset-btn" type="button">清除掌握进度</button>
+        <a class="privacy-credit" href="https://github.com/yuxiao-z/math1-handbook" target="_blank" rel="noopener noreferrer">来源：math1-handbook (MIT)</a>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main">
+      <!-- 移动端顶部胶囊导航条（替代原底部栏，避免双底栏） -->
+      <header class="hb-mobile-bar" aria-label="公式台导航">
+        <button id="mobileMenuBtn" class="hb-pill-btn hb-menu-btn" type="button" aria-label="章节目录">☰ 目录</button>
+        <div class="hb-view-pills">
+          <button class="bnav-btn hb-pill-btn active" data-view="cards" type="button">手册</button>
+          <button class="bnav-btn hb-pill-btn" data-view="labs" type="button">演示</button>
+          <button class="bnav-btn hb-pill-btn" data-view="review" type="button">复习</button>
+          <button class="bnav-btn hb-pill-btn" data-view="errors" type="button">归因</button>
+        </div>
+        <span id="topMasteryStat" class="hb-mastery-pill" title="已掌握 / 总公式数">0/494</span>
+      </header>
+
+      <!-- 从闯关跳转时显示的一键返回条（移动端与桌面端共用） -->
+      <div id="questReturnBar" class="quest-return-bar" hidden>
+        <button id="backToQuestBtn" class="btn-return-quest" type="button">← 返回闯关</button>
+        <span id="questReturnLabel" class="quest-return-label"></span>
+      </div>
+
+      <!-- 当前筛选章节提示条（点击一键回到全部） -->
+      <div id="activeChapterBar" class="active-chapter-bar" hidden>
+        <span id="activeChapterText"></span>
+        <button id="clearChapterBtn" type="button">全部公式 ✕</button>
+      </div>
+
+      <!-- 工具栏 -->
+      <section class="toolbar" aria-label="搜索和筛选">
+        <div class="toolbar-search-row">
+          <label class="search-box">
+            <span class="search-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="searchInput" type="search" placeholder="搜泰勒 / taylor / tlgs / 等价无穷小 / clt…" aria-label="搜索公式" />
+          </label>
+          <button id="mobileFilterToggle" class="btn-ghost toolbar-filter-toggle" type="button" aria-expanded="false" aria-controls="toolbarFilters">筛选</button>
+        </div>
+        <div id="toolbarFilters" class="toolbar-filters">
+          <label>
+            重要程度
+            <select id="importanceFilter">
+              <option value="all">全部</option>
+              <option value="必背">必背</option>
+              <option value="常用">常用</option>
+              <option value="技巧">技巧</option>
+              <option value="了解">了解</option>
+              <option value="拓展">拓展</option>
+            </select>
+          </label>
+          <label>
+            标签
+            <select id="tagFilter"><option value="all">全部</option></select>
+          </label>
+          <label>
+            掌握度
+            <select id="masteryFilter">
+              <option value="all">全部</option>
+              <option value="0">未学</option>
+              <option value="1">认识</option>
+              <option value="2">掌握</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button id="pinFavBtn" class="btn-ghost active-mode" type="button" title="将收藏公式置顶显示" aria-pressed="true">收藏置顶</button>
+          <button id="onlyInteractiveBtn" class="btn-ghost" type="button" title="只看有交互演示的卡">只看演示</button>
+          <button id="reviewModeBtn" class="btn-ghost" type="button">未掌握</button>
+          <button id="flashModeBtn" class="btn-ghost" type="button">闪卡遮罩</button>
+          <button id="resetFilters" class="btn-ghost" type="button">重置</button>
+        </div>
+      </section>
+
+      <!-- 结果信息 -->
+      <section id="resultsInfo" class="results-info" aria-live="polite" aria-atomic="true"></section>
+
+      <!-- 视图 1：公式手册 -->
+      <section id="viewCards" class="view-section">
+        <div id="recentCardsBar" class="recent-bar" hidden aria-label="最近查看的公式"></div>
+        <section id="formulaList" class="formula-list"></section>
+      </section>
+
+      <!-- 视图 2：交互演示 -->
+      <section id="viewLabs" class="view-section hidden">
+        <div class="labs-header">
+          <h2>交互演示总览</h2>
+          <p class="labs-sub">15 个公式可视化模块，含观察目标与考研触发词。</p>
+        </div>
+        <div id="labsGrid" class="labs-grid"></div>
+      </section>
+
+      <!-- 视图 3：今日复习 -->
+      <section id="viewReview" class="view-section hidden">
+        <div class="review-header">
+          <h2>今日复习队列</h2>
+          <p class="review-sub">优先抽取：必背未掌握 + 认识状态 + 收藏卡。</p>
+          <div class="review-controls">
+            <button id="reviewStartBtn" class="btn-primary" type="button">开始复习</button>
+            <button id="reviewShuffleBtn" class="btn-ghost" type="button">打乱顺序</button>
+          </div>
+        </div>
+        <div id="reviewQueue" class="formula-list"></div>
+      </section>
+
+      <!-- 视图 4：错题归因 -->
+      <section id="viewErrors" class="view-section hidden">
+        <div class="errors-header">
+          <h2>错题归因</h2>
+          <p class="errors-sub">点选高频错因，反查对应公式、边界条件与易错点。</p>
+        </div>
+        <div class="error-tags">
+          <button class="error-tag" data-error="equivalent-misuse" type="button">等价替换误用</button>
+          <button class="error-tag" data-error="taylor-order" type="button">Taylor 阶数不够</button>
+          <button class="error-tag" data-error="trig-transform" type="button">三角变形没想到</button>
+          <button class="error-tag" data-error="integral-method" type="button">积分方法选错</button>
+          <button class="error-tag" data-error="linear-algebra" type="button">线代秩/特征值混淆</button>
+          <button class="error-tag" data-error="probability-cond" type="button">概率条件没看清</button>
+          <button class="error-tag" data-error="series-convergence" type="button">级数敛散判断错</button>
+          <button class="error-tag" data-error="multivar-extreme" type="button">多元极值漏情况</button>
+        </div>
+        <div id="errorCards" class="formula-list" style="margin-top:14px"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
