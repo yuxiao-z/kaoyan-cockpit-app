@@ -40,6 +40,7 @@
     };
   </script>
   <script defer src="../shared-utils.js"></script>
+  <script defer src="../fsrs.js"></script>
   <script defer src="./formula-data.js"></script>
   <script defer src="./app.js"></script>
 </head>
@@ -172,11 +173,19 @@
       <section id="viewReview" class="view-section hidden">
         <div class="review-header">
           <h2>今日复习队列</h2>
-          <p class="review-sub">优先抽取：必背未掌握 + 认识状态 + 收藏卡。</p>
-          <div class="review-controls">
-            <button id="reviewStartBtn" class="btn-primary" type="button">开始复习</button>
-            <button id="reviewShuffleBtn" class="btn-ghost" type="button">打乱顺序</button>
+          <p id="reviewSubText" class="review-sub">基于 FSRS-6 记忆曲线优先调度到期公式（重学 / 必背 / 低召回率优先）。</p>
+          <div id="reviewEnergyGroup" class="review-energy-row" role="group" aria-label="今日能量档位">
+            <span class="review-energy-label">今日电量：</span>
+            <button type="button" class="energy-tier-btn" data-tier="full">🔥 满血 20 张</button>
+            <button type="button" class="energy-tier-btn active" data-tier="normal">🙂 普通 12 张</button>
+            <button type="button" class="energy-tier-btn" data-tier="low">🪫 低电量 5 张</button>
           </div>
+          <div class="review-controls">
+            <button id="reviewStartBtn" class="btn-primary" type="button">刷新队列</button>
+            <button id="reviewShuffleBtn" class="btn-ghost" type="button">打乱顺序</button>
+            <button id="recallCueToggleBtn" class="btn-ghost" type="button" aria-pressed="false">遮公式写一写（看考点/条件召回公式）</button>
+          </div>
+          <div id="reviewQueueMeta" class="review-queue-meta" aria-live="polite"></div>
         </div>
         <div id="reviewQueue" class="formula-list"></div>
       </section>
@@ -185,7 +194,14 @@
       <section id="viewErrors" class="view-section hidden">
         <div class="errors-header">
           <h2>错题归因</h2>
-          <p class="errors-sub">点选高频错因，反查对应公式、边界条件与易错点。</p>
+          <p class="errors-sub">点选个人错因笔记或高频题型错因，反查对应公式、边界条件与易错点。</p>
+        </div>
+        <div id="errorCauseFilters" class="error-cause-filters" role="group" aria-label="个人错因筛选">
+          <span class="error-cause-label">我的错因笔记：</span>
+          <button class="cause-filter-btn" data-cause="概念" type="button">🧠 概念 <span class="cause-count" data-cause-count="概念">0</span></button>
+          <button class="cause-filter-btn" data-cause="计算" type="button">✏️ 计算 <span class="cause-count" data-cause-count="计算">0</span></button>
+          <button class="cause-filter-btn" data-cause="思路" type="button">💡 思路 <span class="cause-count" data-cause-count="思路">0</span></button>
+          <button class="cause-filter-btn" data-cause="审题" type="button">🔍 审题 <span class="cause-count" data-cause-count="审题">0</span></button>
         </div>
         <div class="error-tags">
           <button class="error-tag" data-error="equivalent-misuse" type="button">等价替换误用</button>

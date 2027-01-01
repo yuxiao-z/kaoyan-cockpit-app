@@ -15,7 +15,8 @@
     fromQuest: false,
     questSourceLabel: "",
     view: "cards",
-    errorType: ""
+    errorType: "",
+    errorCause: ""
   };
   const originalIndex = new Map(cards.map((card, i) => [card.id, i]));
   const cardById = new Map(cards.map((card) => [card.id, card]));
@@ -210,12 +211,35 @@
     });
   });
 
-  // ── mastery, favorites, pin & recent storage ─────────────────────────────────
+  // ── mastery, favorites, pin, recent, FSRS-6, error notes & prefs storage ─────
   // 0 = 未学  1 = 认识  2 = 掌握
   const MASTERY_KEY = "math1_mastery_v1";
   const FAVORITE_KEY = "math1_favorites_v1";
   const PIN_FAV_KEY = "math1_pin_fav_v1";
   const RECENT_KEY = "math1_recent_v1";
+  const SRS_KEY = "kaoyan_hb_srs_v1";
+  const ERROR_NOTES_KEY = "kaoyan_hb_error_notes_v1";
+  const PREFS_KEY = "kaoyan_hb_prefs_v1";
+  const SUMMARY_KEY = "kaoyan_hb_summary_v1";
+  const HANDBOOK_KEYS = [
+    MASTERY_KEY,
+    FAVORITE_KEY,
+    PIN_FAV_KEY,
+    RECENT_KEY,
+    SRS_KEY,
+    ERROR_NOTES_KEY,
+    PREFS_KEY,
+    SUMMARY_KEY
+  ];
+  const ENERGY_CAPS = { full: 20, normal: 12, low: 5 };
+  const ENERGY_LABELS = { full: "满血 20 张", normal: "普通 12 张", low: "低电量 5 张" };
+  const CAUSE_OPTIONS = [
+    { key: "概念", icon: "🧠" },
+    { key: "计算", icon: "✏️" },
+    { key: "思路", icon: "💡" },
+    { key: "审题", icon: "🔍" }
+  ];
+  const CAUSE_ICON = { "概念": "🧠", "计算": "✏️", "思路": "💡", "审题": "🔍" };
   const MAX_RECENT = 8;
   const store = (window.KaoyanShared && window.KaoyanShared.storage) ? window.KaoyanShared.storage : null;
   const readJson = (k, fb) => {
@@ -226,27 +250,155 @@
     if (store) return store.setJson(k, v);
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
   };
+  const removeKey = (k) => {
+    if (store) store.remove(k);
+    else try { localStorage.removeItem(k); } catch (_) {}
+  };
+  const fsrsApi = () => window.KaoyanFSRS || null;
+
+  function normalizePrefs(raw) {
+    const tier = raw && ENERGY_CAPS[raw.energyTier] ? raw.energyTier : "normal";
+    return {
+      energyTier: tier,
+      recallCueOnly: Boolean(raw && raw.recallCueOnly)
+    };
+  }
+
+  function sanitizeSrsMap(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach((id) => {
+      const entry = raw[id];
+      if (entry && typeof entry === "object" && !Array.isArray(entry) && cardById.has(id)) {
+        out[id] = entry;
+      }
+    });
+    return out;
+  }
+
+  function sanitizeErrorNotes(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach((id) => {
+      const entry = raw[id];
+      if (!entry || typeof entry !== "object" || !cardById.has(id)) return;
+      const cause = CAUSE_ICON[entry.cause] ? entry.cause : "";
+      const note = typeof entry.note === "string" ? entry.note.slice(0, 160) : "";
+      if (cause || note.trim()) {
+        out[id] = {
+          cause,
+          note,
+          updatedAt: Number(entry.updatedAt) || 0
+        };
+      }
+    });
+    return out;
+  }
 
   let mastery = {};
   let favorites = new Set();
   let recentIds = [];
-  const pm = readJson(MASTERY_KEY, {});
-  if (pm && typeof pm === "object" && !Array.isArray(pm)) mastery = pm;
-  const pf = readJson(FAVORITE_KEY, []);
-  if (Array.isArray(pf)) favorites = new Set(pf);
-  const pr = readJson(RECENT_KEY, []);
-  if (Array.isArray(pr)) recentIds = pr.filter((id) => cardById.has(id)).slice(0, MAX_RECENT);
-  const savedPin = readJson(PIN_FAV_KEY, true);
-  state.pinFavorites = savedPin !== false;
+  let srsMap = {};
+  let errorNotes = {};
+  let prefs = { energyTier: "normal", recallCueOnly: false };
+  const sessionReviewedIds = new Set();
+
+  function loadAllStateFromStorage() {
+    const pm = readJson(MASTERY_KEY, {});
+    mastery = (pm && typeof pm === "object" && !Array.isArray(pm)) ? pm : {};
+    const pf = readJson(FAVORITE_KEY, []);
+    favorites = new Set(Array.isArray(pf) ? pf : []);
+    const pr = readJson(RECENT_KEY, []);
+    recentIds = Array.isArray(pr) ? pr.filter((id) => cardById.has(id)).slice(0, MAX_RECENT) : [];
+    const savedPin = readJson(PIN_FAV_KEY, true);
+    state.pinFavorites = savedPin !== false;
+    srsMap = sanitizeSrsMap(readJson(SRS_KEY, {}));
+    errorNotes = sanitizeErrorNotes(readJson(ERROR_NOTES_KEY, {}));
+    prefs = normalizePrefs(readJson(PREFS_KEY, null));
+  }
+
+  loadAllStateFromStorage();
 
   const saveMastery = () => writeJson(MASTERY_KEY, mastery);
   const saveFavorites = () => writeJson(FAVORITE_KEY, [...favorites]);
   const savePinFavorites = () => writeJson(PIN_FAV_KEY, state.pinFavorites);
   const saveRecentIds = () => writeJson(RECENT_KEY, recentIds);
+  const saveSrsMap = () => writeJson(SRS_KEY, srsMap);
+  const saveErrorNotes = () => writeJson(ERROR_NOTES_KEY, errorNotes);
+  const savePrefs = () => writeJson(PREFS_KEY, prefs);
+
   const getMastery = (id) => (mastery && typeof mastery[id] === "number" ? mastery[id] : 0);
-  const setMastery = (id, level) => { mastery[id] = level; saveMastery(); };
+  const setMastery = (id, level) => {
+    if (level === 0) delete mastery[id];
+    else mastery[id] = level;
+    saveMastery();
+  };
   const isFavorite = (id) => favorites.has(id);
   const toggleFavorite = (id) => { isFavorite(id) ? favorites.delete(id) : favorites.add(id); saveFavorites(); };
+
+  function reconcileSrsWithMastery(nowMs = Date.now()) {
+    const fsrs = fsrsApi();
+    if (!fsrs) return;
+    let changed = false;
+    Object.keys(mastery).forEach((id) => {
+      if (!cardById.has(id)) return;
+      const lvl = Number(mastery[id]);
+      if (lvl === 1 || lvl === 2) {
+        if (!srsMap[id]) {
+          const migrated = fsrs.migrateLegacy("handbook", lvl, nowMs);
+          if (migrated) {
+            srsMap[id] = migrated;
+            changed = true;
+          }
+        }
+      } else if (srsMap[id]) {
+        delete srsMap[id];
+        changed = true;
+      }
+    });
+    if (changed) saveSrsMap();
+  }
+
+  function computeSummary(nowMs = Date.now()) {
+    const fsrs = fsrsApi();
+    const total = cards.length;
+    let mastered = 0;
+    let due = 0;
+    for (let i = 0; i < total; i++) {
+      const c = cards[i];
+      const lvl = getMastery(c.id);
+      if (lvl === 2) mastered++;
+      if (fsrs) {
+        if (fsrs.isDueToday(srsMap[c.id], nowMs)) due++;
+      } else if (lvl < 2) {
+        due++;
+      }
+    }
+    return { due, mastered, total, updatedAt: nowMs };
+  }
+
+  function emitSummary(nowMs = Date.now()) {
+    const summary = computeSummary(nowMs);
+    writeJson(SUMMARY_KEY, summary);
+    if (window.parent && window.parent !== window) {
+      let targetOrigin = "*";
+      try {
+        if (window.location.protocol !== "file:" && window.location.origin && window.location.origin !== "null") {
+          targetOrigin = window.location.origin;
+        }
+      } catch (_) {}
+      try {
+        window.parent.postMessage({
+          type: "KAOYAN_HB_SUMMARY",
+          due: summary.due,
+          mastered: summary.mastered,
+          total: summary.total
+        }, targetOrigin);
+      } catch (_) {}
+    }
+    return summary;
+  }
+
   function recordRecentCard(id) {
     if (!id || !cardById.has(id)) return;
     recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, MAX_RECENT);
@@ -255,28 +407,25 @@
   }
   function clearLocalLearningData() {
     const ok = typeof window.confirm === "function"
-      ? window.confirm("确认清除本浏览器中的掌握度和收藏数据？此操作不会影响公式内容。")
+      ? window.confirm("确认清除本浏览器中的掌握度、FSRS 复习记录、个人错因笔记与收藏数据？此操作不会影响公式内容。")
       : true;
     if (!ok) return;
     mastery = {};
     favorites = new Set();
     recentIds = [];
-    if (store) {
-      store.remove(MASTERY_KEY);
-      store.remove(FAVORITE_KEY);
-      store.remove(RECENT_KEY);
-    } else {
-      try {
-        localStorage.removeItem(MASTERY_KEY);
-        localStorage.removeItem(FAVORITE_KEY);
-        localStorage.removeItem(RECENT_KEY);
-      } catch (_) {}
-    }
+    srsMap = {};
+    errorNotes = {};
+    prefs = { energyTier: "normal", recallCueOnly: false };
+    sessionReviewedIds.clear();
+    [MASTERY_KEY, FAVORITE_KEY, RECENT_KEY, SRS_KEY, ERROR_NOTES_KEY, PREFS_KEY, SUMMARY_KEY].forEach(removeKey);
     focusedIndex = -1;
+    syncReviewControlsUI();
+    renderCauseCounts();
     renderMasteryStats();
+    emitSummary();
     renderRecentBar();
     renderActiveView();
-    setText("resultsInfo", "已清除本地掌握度和收藏数据。公式内容和线上站点不受影响。");
+    setText("resultsInfo", "已清除本地掌握度、复习记录与错因笔记。公式内容和线上站点不受影响。");
   }
 
   const MASTERY_LABEL = ["未学", "认识", "掌握"];
@@ -365,6 +514,14 @@
             && ["BUTTON","A","SUMMARY"].includes(document.activeElement.tagName)) break;
         if (!card) { setFocus(0); break; }
         e.preventDefault();
+        if (state.view === "review" && prefs.recallCueOnly) {
+          const wrap = card.querySelector(".formula-wrap.cue-masked:not(.cue-revealed)");
+          if (wrap) {
+            wrap.classList.add("cue-revealed");
+            enqueueTypeset(card, true);
+            break;
+          }
+        }
         if (state.flashMode) {
           card.classList.toggle("flash-revealed");
         } else {
@@ -376,24 +533,234 @@
         }
         break;
       }
-      case "1": if (card) cycleMastery(card.id, 0); break;
-      case "2": if (card) cycleMastery(card.id, 1); break;
-      case "3": if (card) cycleMastery(card.id, 2); break;
+      case "1": if (card) { if (state.view === "review") rateCardFSRS(card.id, 1); else cycleMastery(card.id, 0); } break;
+      case "2": if (card) { if (state.view === "review") rateCardFSRS(card.id, 2); else cycleMastery(card.id, 1); } break;
+      case "3": if (card) { if (state.view === "review") rateCardFSRS(card.id, 3); else cycleMastery(card.id, 2); } break;
       case "f": if (card) toggleFavoriteForCard(card.id); break;
       case "m": if (card) { cycleMastery(card.id, (getMastery(card.id) + 1) % 3); break; }
     }
   });
 
+  function formatFsrsIntervalShort(pred) {
+    if (!pred) return "";
+    if (pred.state === "relearning" || (Number(pred.interval) || 0) <= 0) return "10m";
+    const days = Math.round(Number(pred.interval) || 1);
+    return `${days}d`;
+  }
+
+  function renderFsrsRatingBarHtml(id, nowMs = Date.now()) {
+    const fsrs = fsrsApi();
+    const srs = srsMap[id] || null;
+    const p = fsrs ? fsrs.preview3(srs, nowMs) : null;
+    const t1 = p ? formatFsrsIntervalShort(p[1]) : "10m";
+    const t2 = p ? formatFsrsIntervalShort(p[2]) : "1d";
+    const t3 = p ? formatFsrsIntervalShort(p[3]) : "4d";
+    let statusText = "未排期 · 新卡";
+    if (srs) {
+      if (srs.state === "relearning") {
+        statusText = `重学中 · 失误 ${srs.lapses || 1} 次`;
+      } else {
+        const elapsed = Math.max(0, (nowMs - (srs.last || nowMs)) / 86400000);
+        const rp = fsrs ? Math.round(fsrs.recallProb(elapsed, srs.s) * 100) : 90;
+        statusText = `间隔 ${Math.round(srs.interval || 1)}d · 预计记忆 ${rp}%`;
+      }
+    }
+    return `
+      <div class="fsrs-rating-bar" data-card="${escapeHtml(id)}">
+        <div class="fsrs-meta-line">
+          <span class="fsrs-status-pill">${escapeHtml(statusText)}</span>
+        </div>
+        <div class="fsrs-btn-group">
+          <button type="button" class="fsrs-rate-btn fsrs-again" data-id="${escapeHtml(id)}" data-fsrs-grade="1">忘了 <small>${escapeHtml(t1)}</small></button>
+          <button type="button" class="fsrs-rate-btn fsrs-hard" data-id="${escapeHtml(id)}" data-fsrs-grade="2">模糊 <small>${escapeHtml(t2)}</small></button>
+          <button type="button" class="fsrs-rate-btn fsrs-good" data-id="${escapeHtml(id)}" data-fsrs-grade="3">秒杀 <small>${escapeHtml(t3)}</small></button>
+        </div>
+      </div>`;
+  }
+
+  function updateCardFsrsUI(el, id, ratedGrade = 0) {
+    if (!el) return;
+    const bar = el.querySelector(".fsrs-rating-bar");
+    if (!bar) return;
+    const now = Date.now();
+    const tmp = document.createElement("div");
+    tmp.innerHTML = renderFsrsRatingBarHtml(id, now);
+    const nextBar = tmp.firstElementChild;
+    if (ratedGrade) {
+      const label = ratedGrade === 1 ? "已记为忘了（10m 后重学）" : ratedGrade === 2 ? "已记为模糊" : "已记为秒杀";
+      const meta = nextBar.querySelector(".fsrs-meta-line");
+      if (meta) {
+        const badge = document.createElement("span");
+        badge.className = `fsrs-rated-badge grade-${ratedGrade}`;
+        badge.textContent = label;
+        meta.appendChild(badge);
+      }
+    }
+    bar.replaceWith(nextBar);
+  }
+
   function cycleMastery(id, level) {
+    const now = Date.now();
+    const fsrs = fsrsApi();
     setMastery(id, level);
+    if (level === 0) {
+      delete srsMap[id];
+    } else if (level === 1) {
+      if (srsMap[id]) {
+        srsMap[id] = { ...srsMap[id], due: now, last: now };
+      } else {
+        srsMap[id] = fsrs
+          ? fsrs.migrateLegacy("handbook", 1, now)
+          : { state: "review", s: 1.2931, d: 6.0, due: now, last: now, interval: 1, reps: 1, lapses: 0 };
+      }
+    } else if (level === 2) {
+      srsMap[id] = fsrs
+        ? fsrs.migrateLegacy("handbook", 2, now)
+        : { state: "review", s: 7.0, d: 4.5, due: now + 7 * 86400000, last: now, interval: 7, reps: 1, lapses: 0 };
+    }
+    saveSrsMap();
     const el = document.getElementById(id);
-    if (el) updateMasteryButton(el, id);
+    if (el) {
+      updateMasteryButton(el, id);
+      updateCardFsrsUI(el, id);
+    }
     renderMasteryStats();
+    emitSummary(now);
     if (state.view === "review") {
-      renderReviewQueue();
+      updateReviewQueueMeta();
     } else if (state.reviewMode) {
       // re-filter: remove card if now mastered
       renderCards();
+    }
+  }
+
+  function rateCardFSRS(id, grade) {
+    if (!cardById.has(id)) return;
+    const now = Date.now();
+    const fsrs = fsrsApi();
+    const prev = srsMap[id] || null;
+    const g = Math.max(1, Math.min(3, Math.round(Number(grade) || 3)));
+    const nextState = fsrs
+      ? fsrs.next(prev, g, now)
+      : {
+          state: g === 1 ? "relearning" : "review",
+          s: g === 1 ? 0.212 : g === 2 ? 1.2931 : 7.0,
+          d: g === 1 ? 7.0 : g === 2 ? 6.0 : 4.5,
+          due: now + (g === 1 ? 600000 : (g === 2 ? 1 : 7) * 86400000),
+          last: now,
+          interval: g === 1 ? 0 : (g === 2 ? 1 : 7),
+          reps: (prev ? (prev.reps || 0) : 0) + 1,
+          lapses: (prev ? (prev.lapses || 0) : 0) + (g === 1 ? 1 : 0)
+        };
+    srsMap[id] = nextState;
+    saveSrsMap();
+    const mappedLevel = g === 3 ? 2 : 1;
+    setMastery(id, mappedLevel);
+    sessionReviewedIds.add(id);
+
+    const el = document.getElementById(id);
+    if (el) {
+      updateMasteryButton(el, id);
+      updateCardFsrsUI(el, id, g);
+    }
+    renderMasteryStats();
+    emitSummary(now);
+    if (state.view === "review") {
+      updateReviewQueueMeta();
+    } else if (state.reviewMode && mappedLevel === 2) {
+      renderCards();
+    }
+  }
+
+  function syncReviewControlsUI() {
+    document.querySelectorAll(".energy-tier-btn[data-tier]").forEach((btn) => {
+      const active = btn.dataset.tier === prefs.energyTier;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    const cueBtn = $("recallCueToggleBtn");
+    if (cueBtn) {
+      cueBtn.classList.toggle("active-mode", prefs.recallCueOnly);
+      cueBtn.setAttribute("aria-pressed", String(prefs.recallCueOnly));
+      cueBtn.textContent = prefs.recallCueOnly
+        ? "遮公式写一写 ON（点击公式揭开）"
+        : "遮公式写一写（看考点/条件召回公式）";
+    }
+    const rList = $("reviewQueue");
+    if (rList) rList.classList.toggle("recall-cue-mode", prefs.recallCueOnly);
+  }
+
+  function updateReviewQueueMeta() {
+    const meta = $("reviewQueueMeta");
+    if (!meta) return;
+    const now = Date.now();
+    const fsrs = fsrsApi();
+    const totalDue = cards.filter((c) => fsrs ? fsrs.isDueToday(srsMap[c.id], now) : getMastery(c.id) < 2).length;
+    const cap = ENERGY_CAPS[prefs.energyTier] || 12;
+    const qLen = currentItems.length;
+    const done = currentItems.filter((c) => sessionReviewedIds.has(c.id)).length;
+    meta.textContent = `当前档位：${ENERGY_LABELS[prefs.energyTier] || "普通 12 张"}（上限 ${cap}） · 本轮进度 ${done}/${qLen} · 全库今日到期 ${totalDue}/${cards.length}`;
+  }
+
+  function renderCauseCounts() {
+    const counts = { "概念": 0, "计算": 0, "思路": 0, "审题": 0 };
+    Object.values(errorNotes).forEach((item) => {
+      if (item && counts[item.cause] !== undefined) counts[item.cause]++;
+    });
+    document.querySelectorAll("[data-cause-count]").forEach((el) => {
+      const k = el.dataset.causeCount;
+      el.textContent = String(counts[k] || 0);
+    });
+    document.querySelectorAll(".cause-filter-btn[data-cause]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.cause === state.errorCause);
+    });
+  }
+
+  function renderCardErrorNoteBadgeHtml(cardId) {
+    const entry = errorNotes[cardId];
+    if (!entry || (!entry.cause && !(entry.note && entry.note.trim()))) return "";
+    const icon = entry.cause ? (CAUSE_ICON[entry.cause] || "📝") : "📝";
+    const causeSpan = entry.cause ? `<span class="err-note-cause">${escapeHtml(icon + " " + entry.cause)}</span>` : "";
+    const noteSpan = entry.note && entry.note.trim() ? `<span class="err-note-text">${escapeHtml(entry.note.trim())}</span>` : "";
+    return `<div class="card-error-note-badge">${causeSpan}${noteSpan}</div>`;
+  }
+
+  function updateCardErrorNoteUI(cardId) {
+    const cardEl = document.getElementById(cardId);
+    if (!cardEl) return;
+    const content = cardEl.querySelector(".flash-content");
+    if (!content) return;
+    const existing = content.querySelector(".card-error-note-badge");
+    const html = renderCardErrorNoteBadgeHtml(cardId);
+    if (existing) {
+      if (!html) existing.remove();
+      else {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        existing.replaceWith(tmp.firstElementChild);
+      }
+    } else if (html) {
+      const det = content.querySelector(".card-details-core");
+      if (det) det.insertAdjacentHTML("beforebegin", html);
+    }
+  }
+
+  function setCardErrorEntry(cardId, patch, savedEl) {
+    if (!cardById.has(cardId)) return;
+    const prev = errorNotes[cardId] || { cause: "", note: "", updatedAt: 0 };
+    const nextCause = patch.cause !== undefined ? (CAUSE_ICON[patch.cause] ? patch.cause : "") : prev.cause;
+    const nextNote = patch.note !== undefined ? String(patch.note).slice(0, 160) : prev.note;
+    if (!nextCause && !nextNote.trim()) {
+      delete errorNotes[cardId];
+    } else {
+      errorNotes[cardId] = { cause: nextCause, note: nextNote, updatedAt: Date.now() };
+    }
+    saveErrorNotes();
+    renderCauseCounts();
+    updateCardErrorNoteUI(cardId);
+    if (savedEl) {
+      savedEl.textContent = "已保存";
+      setTimeout(() => { if (savedEl.textContent === "已保存") savedEl.textContent = ""; }, 1200);
     }
   }
 
@@ -501,12 +868,16 @@
   }
 
   function init() {
+    reconcileSrsWithMastery();
     renderTags();
     renderNav();
     syncPinFavBtn();
+    syncReviewControlsUI();
+    renderCauseCounts();
     bindControls();
     switchView("cards");
     renderRecentBar();
+    emitSummary();
     // Load offline MathJax asynchronously right after first cards paint
     requestAnimationFrame(() => setTimeout(loadMathJaxAsync, 0));
     // Warm search index during idle time so first keystroke is instant
@@ -695,11 +1066,42 @@
       syncPinFavBtn();
       renderActiveView();
     });
-    on("reviewStartBtn", "click", () => switchView("review"));
+    on("reviewStartBtn", "click", () => {
+      if (state.view !== "review") switchView("review");
+      else renderReviewQueue(false);
+    });
     on("reviewShuffleBtn", "click", () => renderReviewQueue(true));
+    document.querySelectorAll(".energy-tier-btn[data-tier]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tier = btn.dataset.tier;
+        if (!ENERGY_CAPS[tier]) return;
+        prefs.energyTier = tier;
+        savePrefs();
+        syncReviewControlsUI();
+        if (state.view === "review") renderReviewQueue(false);
+      });
+    });
+    on("recallCueToggleBtn", "click", () => {
+      prefs.recallCueOnly = !prefs.recallCueOnly;
+      savePrefs();
+      syncReviewControlsUI();
+      if (state.view === "review") renderReviewQueue(false);
+    });
+    document.querySelectorAll(".cause-filter-btn[data-cause]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cause = btn.dataset.cause || "";
+        state.errorCause = state.errorCause === cause ? "" : cause;
+        state.errorType = "";
+        document.querySelectorAll(".error-tag").forEach(b => b.classList.remove("active"));
+        renderCauseCounts();
+        renderErrorCards();
+      });
+    });
     document.querySelectorAll(".error-tag").forEach((button) => {
       button.addEventListener("click", () => {
         state.errorType = button.dataset.error || "";
+        state.errorCause = "";
+        document.querySelectorAll(".cause-filter-btn[data-cause]").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".error-tag").forEach(b => b.classList.toggle("active", b === button));
         renderErrorCards();
       });
@@ -876,7 +1278,7 @@
     }
   }
 
-  function renderCardList(targetId, items, emptyMessage, infoText) {
+  function renderCardList(targetId, items, emptyMessage, infoText, preserveOrder = false) {
     const list = $(targetId);
     if (!list) return;
     if (activeSentinel && loadMoreObserver) {
@@ -888,11 +1290,14 @@
     clearMathForContainer(list);
 
     activeListId = targetId;
-    currentItems = sortCards(items);
+    currentItems = preserveOrder ? [...items] : sortCards(items);
     focusedIndex = -1;
     renderedCount = 0;
     setText("resultsInfo", infoText || `当前显示 ${currentItems.length} / ${cards.length} 张公式卡`);
     list.classList.toggle("flash-mode", state.flashMode);
+    if (targetId === "reviewQueue") {
+      list.classList.toggle("recall-cue-mode", prefs.recallCueOnly);
+    }
     if (!currentItems.length) {
       list.innerHTML = `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
       renderMasteryStats();
@@ -1158,33 +1563,72 @@
   }
 
   function buildReviewQueue(shuffle = false) {
-    const scored = cards
-      .filter(card => getMastery(card.id) < 2 || isFavorite(card.id))
+    const now = Date.now();
+    const fsrs = fsrsApi();
+    const cap = ENERGY_CAPS[prefs.energyTier] || 12;
+
+    const dueItems = cards
+      .filter((card) => {
+        const srs = srsMap[card.id];
+        return fsrs ? fsrs.isDueToday(srs, now) : getMastery(card.id) < 2;
+      })
       .map((card) => {
+        const srs = srsMap[card.id];
+        let rp = 1.0;
         let score = 0;
-        if (card.importance === "必背") score += 30;
-        if (card.importance === "常用") score += 18;
-        if (card.importance === "技巧") score += 12;
-        if (getMastery(card.id) === 0) score += 20;
-        if (getMastery(card.id) === 1) score += 14;
+        if (srs && srs.state === "relearning") {
+          rp = 0.2;
+          score += 1000;
+        } else if (srs && srs.state === "review") {
+          const elapsed = Math.max(0, (now - (srs.last || now)) / 86400000);
+          rp = fsrs ? fsrs.recallProb(elapsed, srs.s) : 0.5;
+          score += 60 + (1 - rp) * 120;
+        } else {
+          rp = 0.9;
+        }
+        if (card.importance === "必背") score += 40;
+        else if (card.importance === "常用") score += 20;
+        else if (card.importance === "技巧") score += 12;
+        if (getMastery(card.id) === 1) score += 15;
+        else if (getMastery(card.id) === 0) score += 5;
         if (isFavorite(card.id)) score += 25;
+        if (errorNotes[card.id]) score += 18;
         if (card.interactiveType && card.interactiveType !== "none") score += 4;
-        return { card, score };
+        return { card, score, rp };
       });
-    const items = shuffle
-      ? scored.sort(() => Math.random() - 0.5)
-      : scored.sort((a, b) => b.score - a.score || (originalIndex.get(a.card.id) ?? 0) - (originalIndex.get(b.card.id) ?? 0));
-    return items.slice(0, 60).map(item => item.card);
+
+    if (shuffle) {
+      const pool = [...dueItems];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      return pool.slice(0, cap).map((item) => item.card);
+    }
+
+    dueItems.sort((a, b) =>
+      (b.score - a.score) ||
+      (a.rp - b.rp) ||
+      ((originalIndex.get(a.card.id) ?? 0) - (originalIndex.get(b.card.id) ?? 0))
+    );
+    return dueItems.slice(0, cap).map((item) => item.card);
   }
 
   function renderReviewQueue(shuffle = false) {
+    sessionReviewedIds.clear();
+    syncReviewControlsUI();
     const items = buildReviewQueue(shuffle);
+    const tierLabel = ENERGY_LABELS[prefs.energyTier] || "普通 12 张";
     renderCardList(
       "reviewQueue",
       items,
-      "今日复习队列暂时为空：你已经把可复习卡都标成掌握了，或者还没有收藏卡。",
-      `今日复习 ${items.length} 张：必背未掌握、认识状态和收藏卡优先。`
+      "🎉 今日到期公式已全部完成！可以切换更高电量档位或明日再来。",
+      `今日复习 ${items.length} 张（${tierLabel}）：按重学 > 低召回率 > 必背 > 收藏优先级调度。`,
+      true
     );
+    updateReviewQueueMeta();
   }
 
   const ERROR_RULES = {
@@ -1199,11 +1643,25 @@
   };
 
   function renderErrorCards() {
+    renderCauseCounts();
+    if (state.errorCause) {
+      const items = cards
+        .filter((card) => errorNotes[card.id] && errorNotes[card.id].cause === state.errorCause)
+        .sort((a, b) => (errorNotes[b.id]?.updatedAt || 0) - (errorNotes[a.id]?.updatedAt || 0));
+      renderCardList(
+        "errorCards",
+        items,
+        `暂无标记为「${state.errorCause}」的公式卡。展开任意公式卡的详情即可一键归因并写下口诀/反例。`,
+        `个人错因「${CAUSE_ICON[state.errorCause] || ""} ${state.errorCause}」共 ${items.length} 张。`,
+        true
+      );
+      return;
+    }
     if (!state.errorType) {
       currentItems = [];
       focusedIndex = -1;
-      setHtml("errorCards", `<div class="empty-state">先点一个错题类型，我会把相关公式卡捞出来。</div>`);
-      setText("resultsInfo", "错题归因：按错误类型反查公式、条件和易错点。");
+      setHtml("errorCards", `<div class="empty-state">点选「我的错因笔记」或下方高频题型错因，我会把相关公式卡捞出来。</div>`);
+      setText("resultsInfo", "错题归因：按个人错因或高频错误类型反查公式、条件和易错点。");
       return;
     }
     const keywords = ERROR_RULES[state.errorType] || [];
@@ -1274,6 +1732,10 @@
     const lvl = getMastery(card.id);
     const flashCover = state.flashMode
       ? `<div class="flash-cover"><span>点击 / 按空格 揭开答案</span></div>` : "";
+    const isCueMasked = state.view === "review" && prefs.recallCueOnly;
+    const cueHintHtml = isCueMasked
+      ? `<div class="recall-cue-hint"><strong>考点与条件：</strong>${escapeHtml(card.conditions || card.intuition)}</div>`
+      : "";
 
     // ── 关联卡片 chips ──
     const rels = relMap.get(card.id) || [];
@@ -1287,6 +1749,9 @@
       : "";
 
     const hasDemo = Boolean(card.interactiveType && card.interactiveType !== "none");
+    const errNoteBadge = renderCardErrorNoteBadgeHtml(card.id);
+    const showFsrsBar = state.view === "review" || state.flashMode;
+    const fsrsBar = showFsrsBar ? renderFsrsRatingBarHtml(card.id) : "";
 
     return `
       <article class="formula-card" id="${escapeHtml(card.id)}" data-lab="${escapeHtml(card.interactiveType || "none")}">
@@ -1303,19 +1768,25 @@
             <button class="mastery-btn ${MASTERY_CLASS[lvl]}" data-id="${escapeHtml(card.id)}" aria-label="掌握度：${MASTERY_LABEL[lvl]}">${MASTERY_LABEL[lvl]}</button>
           </div>
         </div>
-        <div class="formula" data-formula-card="${escapeHtml(card.id)}">\\[\\begin{gathered}${escapeHtml(card.latex)}\\end{gathered}\\]</div>
+        ${cueHintHtml}
+        <div class="formula-wrap${isCueMasked ? " cue-masked" : ""}">
+          ${isCueMasked ? `<div class="formula-cue-cover" role="button" tabindex="0" aria-label="点击揭开公式"><span>✍️ 先看考点与条件默写公式 · 点击揭开</span></div>` : ""}
+          <div class="formula" data-formula-card="${escapeHtml(card.id)}">\\[\\begin{gathered}${escapeHtml(card.latex)}\\end{gathered}\\]</div>
+        </div>
         <div class="flash-body">
           ${flashCover}
           <div class="flash-content">
             <p class="intuition"><strong>一句话理解：</strong>${hl(card.intuition, q)}</p>
             <div class="tag-row">${tags}</div>
             ${relRow}
+            ${errNoteBadge}
             <details class="card-details-core" data-card-id="${escapeHtml(card.id)}" data-detail-kind="core">
-              <summary>展开：条件、用法、例子与易错点${hasDemo ? " · 含交互演示" : ""}</summary>
+              <summary>展开：条件、用法、例子、易错点与个人笔记${hasDemo ? " · 含交互演示" : ""}</summary>
               <div class="detail-grid dg-core"></div>
             </details>
           </div>
         </div>
+        ${fsrsBar}
       </article>
     `;
   }
@@ -1327,6 +1798,22 @@
     if (!card || !grid) return;
     detailsEl.dataset.hydrated = "true";
     recordRecentCard(card.id);
+
+    const savedNote = errorNotes[card.id] || { cause: "", note: "" };
+    const causePills = CAUSE_OPTIONS.map((opt) =>
+      `<button type="button" class="note-cause-pill${savedNote.cause === opt.key ? " active" : ""}" data-card="${escapeHtml(card.id)}" data-cause="${escapeHtml(opt.key)}">${opt.icon} ${opt.key}</button>`
+    ).join("");
+    const noteBlock = `
+      <div class="detail-block db-note" data-note-card="${escapeHtml(card.id)}">
+        <div class="db-note-head">
+          <h4>📝 个人错因归类与口诀/反例</h4>
+          <span class="db-note-saved" aria-live="polite"></span>
+        </div>
+        <div class="note-cause-pills" role="group" aria-label="错因归类">${causePills}</div>
+        <div class="note-input-row">
+          <input type="text" class="note-line-input" data-card="${escapeHtml(card.id)}" maxlength="160" placeholder="写一句防剧透个人口诀或反例（例：sin x−x 必须展到 3 阶）" value="${escapeHtml(savedNote.note || "")}" />
+        </div>
+      </div>`;
 
     const demoBlock = card.interactiveType && card.interactiveType !== "none"
       ? `<div class="detail-block interactive db-demo">
@@ -1340,6 +1827,7 @@
       <div class="detail-block db-ex"><h4>小例子</h4><p>${escapeHtml(card.example)}</p></div>
       <div class="detail-block db-mis"><h4>⚠ 易错点</h4><p>${escapeHtml(card.mistakes)}</p></div>
       <div class="detail-block db-proof"><h4>简短证明/来源</h4><p>${escapeHtml(card.miniProof)}</p></div>
+      ${noteBlock}
       ${demoBlock}`;
     grid.querySelectorAll(".demo-box[data-demo]").forEach(mountDemoBox);
     enqueueTypeset(grid, true);
@@ -1353,6 +1841,37 @@
     }
   }, true);
 
+  let noteSaveTimer = null;
+  document.addEventListener("input", (e) => {
+    const inp = e.target.closest(".note-line-input");
+    if (!inp) return;
+    const cardId = inp.dataset.card;
+    const savedEl = inp.closest(".db-note")?.querySelector(".db-note-saved");
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = setTimeout(() => {
+      setCardErrorEntry(cardId, { note: inp.value }, savedEl);
+    }, 250);
+  });
+
+  document.addEventListener("change", (e) => {
+    const inp = e.target.closest(".note-line-input");
+    if (!inp) return;
+    clearTimeout(noteSaveTimer);
+    const savedEl = inp.closest(".db-note")?.querySelector(".db-note-saved");
+    setCardErrorEntry(inp.dataset.card, { note: inp.value }, savedEl);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const cueCover = e.target.closest(".formula-cue-cover");
+    if (!cueCover) return;
+    e.preventDefault();
+    const wrap = cueCover.closest(".formula-wrap");
+    const cardEl = cueCover.closest(".formula-card");
+    if (wrap) wrap.classList.add("cue-revealed");
+    if (cardEl) enqueueTypeset(cardEl, true);
+  });
+
   document.addEventListener("click", (e) => {
     const loadMoreBtn = e.target.closest(".load-more-btn");
     if (loadMoreBtn) {
@@ -1362,6 +1881,36 @@
       } else {
         appendCardBatch(list, NEXT_BATCH_SIZE);
       }
+      return;
+    }
+
+    const cueCover = e.target.closest(".formula-cue-cover");
+    if (cueCover) {
+      const wrap = cueCover.closest(".formula-wrap");
+      const cardEl = cueCover.closest(".formula-card");
+      if (wrap) wrap.classList.add("cue-revealed");
+      if (cardEl) enqueueTypeset(cardEl, true);
+      return;
+    }
+
+    const fsrsBtn = e.target.closest(".fsrs-rate-btn");
+    if (fsrsBtn) {
+      rateCardFSRS(fsrsBtn.dataset.id, Number(fsrsBtn.dataset.fsrsGrade));
+      return;
+    }
+
+    const causePill = e.target.closest(".note-cause-pill");
+    if (causePill) {
+      const cardId = causePill.dataset.card;
+      const cause = causePill.dataset.cause;
+      const noteBlock = causePill.closest(".db-note");
+      const prevCause = (errorNotes[cardId] && errorNotes[cardId].cause) || "";
+      const nextCause = prevCause === cause ? "" : cause;
+      noteBlock?.querySelectorAll(".note-cause-pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.cause === nextCause);
+      });
+      const savedEl = noteBlock?.querySelector(".db-note-saved");
+      setCardErrorEntry(cardId, { cause: nextCause }, savedEl);
       return;
     }
 
@@ -1385,7 +1934,7 @@
 
     if (state.flashMode) {
       const article = e.target.closest(".formula-card");
-      if (article && !e.target.closest("details, summary, .demo-box, button, a, input, select, label")) {
+      if (article && !e.target.closest("details, summary, .demo-box, button, a, input, select, label, .fsrs-rating-bar, .formula-cue-cover")) {
         article.classList.toggle("flash-revealed");
       }
     }
@@ -2107,8 +2656,10 @@
         scene:'连续型总体、误差分布、CLT 的极限分布',
         warn:'标准化：Z=(X−μ)/σ ～ N(0,1)；千万别把 σ² 和 σ 混用',
         pts: (p,L,R,B,H) => {
+          const peak = npdf(0, 0, p);
+          const normPeak = Math.max(peak, 0.45);
           return Array.from({length:180},(_,i)=>-4+8*i/179).map(x=>{
-            const px=L+(x+4)/(8)*(R-L), py=B-Math.min(H-4,npdf(x,0,p)*(R-L)*0.5);
+            const px=L+(x+4)/(8)*(R-L), py=B-(npdf(x,0,p)/normPeak)*(H-12);
             return `${px.toFixed(1)},${py.toFixed(1)}`;
           });
         },
@@ -2387,14 +2938,22 @@
       { label: "(cos x−1)/x²", f: s => (Math.cos(s)-1)/(s**2),    target: -0.5  },
     ];
 
-    // 折线数据：在 log 坐标下画收敛曲线
-    const mkSvgLines = (fnDefs, colors, cx) => {
-      const xs = Array.from({length:80}, (_,i) => 0.005 + (0.79-0.005)*i/79);
+    // 折线数据：非重叠三分区 [24,168]、[194,338]、[364,504] 对数横坐标
+    const PANELS = [[24, 168], [194, 338], [364, 504]];
+    const X_LO = 0.005, X_HI = 0.8;
+    const logRatio = (val) => {
+      const clamped = clamp(Math.abs(val), X_LO, X_HI);
+      return Math.log10(clamped / X_LO) / Math.log10(X_HI / X_LO);
+    };
+    const mapPanelX = (val, [x0, x1]) => x0 + logRatio(val) * (x1 - x0);
+
+    const mkSvgLines = (fnDefs, colors, bounds) => {
+      const xs = Array.from({length:80}, (_,i) => X_LO * Math.pow(X_HI / X_LO, i / 79));
       return fnDefs.map((fd, fi) => {
         const pts = xs.map(x => {
           const v = fd.f(x);
-          const px = cx + Math.log10(x/0.005) / Math.log10(0.79/0.005) * 160 - 80;
-          const py = 100 - clamp((v - fd.target)*80, -85, 85);
+          const px = mapPanelX(x, bounds);
+          const py = 100 - clamp((v - fd.target)*80, -78, 78);
           return `${px.toFixed(1)},${py.toFixed(1)}`;
         }).join(" ");
         return `<polyline points="${pts}" fill="none" stroke="${colors[fi % colors.length]}" stroke-width="2" opacity="0.85"/>`;
@@ -2423,20 +2982,23 @@
         `<div class="ec-row"><span class="ec-row-label">${fd.label}</span><span class="ec-row-val">${fmt(fd.f(s), fd.target)}</span></div>`
       ).join("");
 
-      // SVG: 显示三个区域的极限收敛曲线
-      const axisX = `<line x1="20" y1="100" x2="520" y2="100" stroke="#ccc" stroke-width="1"/>`;
-      const linesEq   = mkSvgLines(eqFns,   ["#2563eb","#0ea5e9","#6366f1","#7c3aed"], 140);
-      const linesOrd  = mkSvgLines(ordFns,  ["#f59e0b","#d97706"], 310);
-      const linesTrap = mkSvgLines(trapFns, ["#ef4444","#dc2626","#f97316"], 450);
+      // SVG: 三个非重叠区域的极限收敛曲线 + 各区对数刻度指示点
+      const axisX = `<line x1="20" y1="100" x2="512" y2="100" stroke="#ccc" stroke-width="1"/>`;
+      const linesEq   = mkSvgLines(eqFns,   ["#2563eb","#0ea5e9","#6366f1","#7c3aed"], PANELS[0]);
+      const linesOrd  = mkSvgLines(ordFns,  ["#f59e0b","#d97706"], PANELS[1]);
+      const linesTrap = mkSvgLines(trapFns, ["#ef4444","#dc2626","#f97316"], PANELS[2]);
       const labels = [
-        `<text x="70" y="16" fill="#2563eb" font-size="10" text-anchor="middle">等价 →1</text>`,
-        `<text x="310" y="16" fill="#f59e0b" font-size="10" text-anchor="middle">同阶 →½</text>`,
-        `<text x="450" y="16" fill="#ef4444" font-size="10" text-anchor="middle">加减主项</text>`,
-        `<line x1="180" y1="5" x2="180" y2="195" stroke="#e5e7eb" stroke-dasharray="4"/>`,
-        `<line x1="380" y1="5" x2="380" y2="195" stroke="#e5e7eb" stroke-dasharray="4"/>`,
+        `<text x="96" y="16" fill="#2563eb" font-size="10" text-anchor="middle">等价 →1</text>`,
+        `<text x="266" y="16" fill="#f59e0b" font-size="10" text-anchor="middle">同阶 →½</text>`,
+        `<text x="434" y="16" fill="#ef4444" font-size="10" text-anchor="middle">加减主项</text>`,
+        `<line x1="181" y1="5" x2="181" y2="195" stroke="#e5e7eb" stroke-dasharray="4"/>`,
+        `<line x1="351" y1="5" x2="351" y2="195" stroke="#e5e7eb" stroke-dasharray="4"/>`,
       ].join("");
-      const dot = `<circle cx="${20 + (Math.abs(s)/0.8)*500}" cy="100" r="4" fill="#1e293b" opacity="0.6"/>`;
-      svg.innerHTML = axisX + labels + linesEq + linesOrd + linesTrap + dot;
+      const dots = PANELS.map((bounds) => {
+        const dx = mapPanelX(s, bounds);
+        return `<line x1="${dx.toFixed(1)}" y1="22" x2="${dx.toFixed(1)}" y2="188" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" opacity="0.55"/><circle cx="${dx.toFixed(1)}" cy="100" r="4" fill="#1e293b" opacity="0.75"/>`;
+      }).join("");
+      svg.innerHTML = axisX + labels + linesEq + linesOrd + linesTrap + dots;
     };
 
     inp.addEventListener("input", update);
@@ -2540,7 +3102,18 @@
       const errScale = 10;
       const errP = polyline(xs.map(x => mp(x, clamp(errFn(x)*errScale, -2, 2))));
       const termStr = terms.length
-        ? terms.map(([p,c,d], idx) => `${c<0?"−":idx===0?"":"+"}${Math.abs(c)===1&&p>0?"":Math.abs(c)+"/"+d+" "}x^${p}`).join(" ")
+        ? terms.map(([p,c,d], idx) => {
+            const sign = c < 0 ? (idx === 0 ? "−" : " − ") : (idx === 0 ? "" : " + ");
+            const absC = Math.abs(c);
+            if (p === 0) {
+              return sign + (d === 1 ? String(absC) : `${absC}/${d}`);
+            }
+            const xPart = p === 1 ? "x" : `x^${p}`;
+            if (absC === 1) {
+              return sign + (d === 1 ? xPart : `${xPart}/${d}`);
+            }
+            return sign + (d === 1 ? `${absC}${xPart}` : `${absC}${xPart}/${d}`);
+          }).join("")
         : "0";
       // first nonzero term
       const firstNZ = info.terms.find(([p]) => p > n);
@@ -2803,9 +3376,15 @@
       },
     ];
 
-    // 关键词 → 方法 id 的映射
+    // 关键词 → 方法 id 的映射（对齐全部 triggers 与 keys，保证 18 个特征标签零空命中）
     const KEY_MAP = {};
-    METHODS.forEach(m => m.keys.forEach(k => { KEY_MAP[k] = KEY_MAP[k] || []; KEY_MAP[k].push(m.id); }));
+    const normImpKey = (s) => String(s || "").replace(/ⁿ/g, "^n").toLowerCase();
+    METHODS.forEach((m) => {
+      [...m.triggers, ...m.keys].forEach((k) => {
+        KEY_MAP[k] = KEY_MAP[k] || [];
+        if (!KEY_MAP[k].includes(m.id)) KEY_MAP[k].push(m.id);
+      });
+    });
 
     root.innerHTML = `
       <div class="lab-shell imp-shell">
@@ -2867,7 +3446,14 @@
         const key = btn.dataset.key;
         if (!key) { activeId = null; renderTree([]); renderDetail(null); return; }
         btn.classList.add('imp-tag-active');
-        const hits = KEY_MAP[key] || [];
+        let hits = KEY_MAP[key] || [];
+        if (!hits.length) {
+          const nk = normImpKey(key);
+          hits = METHODS.filter((m) =>
+            m.triggers.some((t) => normImpKey(t) === nk || nk.includes(normImpKey(t))) ||
+            m.keys.some((k) => nk.includes(normImpKey(k)))
+          ).map((m) => m.id);
+        }
         // pick best match
         activeId = hits[0] || null;
         renderTree(hits);
@@ -2940,11 +3526,14 @@
     const update = () => {
       const v = Object.fromEntries([...inputs].map(i => [i.dataset.m, Number(i.value) || 0]));
       const {a, b, c, d} = v;
+      const isSym = Math.abs(b - c) < 1e-9;
       const tr = a + d, det = a*d - b*c;
       const discSq = (tr/2)**2 - det;
       const hasReal = discSq >= 0;
-      const disc = Math.sqrt(Math.max(0, discSq));
-      const l1 = tr/2 + disc, l2 = tr/2 - disc;
+      const realHalf = tr / 2;
+      const disc = hasReal ? Math.sqrt(discSq) : Math.sqrt(-discSq);
+      const l1 = hasReal ? realHalf + disc : realHalf;
+      const l2 = hasReal ? realHalf - disc : realHalf;
 
       // SVG coordinate helpers
       const W = 340, H = 280, cx = W/2, cy = H/2, sc = 55;
@@ -3003,31 +3592,53 @@
           ? `<text x="6" y="40" fill="#2563eb" font-size="10">蓝=λ₁特征向量</text><text x="6" y="52" fill="#15803d" font-size="10">绿=λ₂特征向量</text>`
           : `<text x="6" y="40" fill="#ef4444" font-size="10">⚠ 复特征值：旋转变换，无实特征向量</text>`}`;
 
-      // numeric panel
-      const posdef = l1 > 1e-9 && l2 > 1e-9;
-      const semidef = Math.min(l1, l2) >= -1e-9 && !posdef;
-      const defLabel = posdef ? `<span class="mel-pos">✅ 正定</span>` :
-        semidef ? `<span class="mel-semi">⚠ 半正定</span>` :
-        `<span class="mel-neg">❌ 非正定</span>`;
+      // numeric panel: complex conjugate eigenvalues + real symmetry check
+      const eig1Text = hasReal ? l1.toFixed(4) : `${realHalf.toFixed(3)} + ${disc.toFixed(3)}i`;
+      const eig2Text = hasReal ? l2.toFixed(4) : `${realHalf.toFixed(3)} − ${disc.toFixed(3)}i`;
+
+      // Symmetric part (A + A^T) / 2 for quadratic form x^T A x
+      const sOff = (b + c) / 2;
+      const detS = a * d - sOff * sOff;
+      const discS = Math.sqrt(((a - d) / 2) ** 2 + sOff * sOff);
+      const sl1 = tr / 2 + discS, sl2 = tr / 2 - discS;
+      const symPosDef = a > 1e-9 && detS > 1e-9 && sl1 > 1e-9 && sl2 > 1e-9;
+      const symSemiDef = Math.min(sl1, sl2) >= -1e-9 && !symPosDef;
+
+      let defLabel = "";
+      if (isSym && hasReal) {
+        const posdef = l1 > 1e-9 && l2 > 1e-9;
+        const semidef = Math.min(l1, l2) >= -1e-9 && !posdef;
+        defLabel = posdef ? `<span class="mel-pos">✅ 正定</span>` :
+          semidef ? `<span class="mel-semi">⚠ 半正定</span>` :
+          `<span class="mel-neg">❌ 非正定</span>`;
+      } else {
+        const symDesc = symPosDef ? "二次型正定" : symSemiDef ? "二次型半正定" : "二次型非正定";
+        defLabel = `<span class="${hasReal ? "mel-semi" : "mel-neg"}">⚠ 非对称矩阵：二次型正定看对称化 (A+Aᵀ)/2（${symDesc}）</span>`;
+      }
+
       numsEl.innerHTML = `
-        <div class="mel-num-row"><span>λ₁</span><code>${l1.toFixed(4)}</code></div>
-        <div class="mel-num-row"><span>λ₂</span><code>${l2.toFixed(4)}</code></div>
+        <div class="mel-num-row"><span>λ₁</span><code>${eig1Text}</code></div>
+        <div class="mel-num-row"><span>λ₂</span><code>${eig2Text}</code></div>
         <div class="mel-num-row"><span>det = λ₁λ₂</span><code>${det.toFixed(4)}</code></div>
         <div class="mel-num-row"><span>tr = λ₁+λ₂</span><code>${tr.toFixed(4)}</code></div>
-        <div class="mel-num-row"><span>复特征值？</span><code>${hasReal ? "否（实）" : "是（旋转）"}</code></div>
+        <div class="mel-num-row"><span>对称/实特征？</span><code>${isSym ? "实对称" : "非对称"} · ${hasReal ? "实" : "复共轭"}</code></div>
         <div class="mel-num-row mel-num-verdict">${defLabel}</div>`;
 
-      // Sylvester criterion
-      const s1ok = a > 0, s2ok = det > 0;
-      sylEl.innerHTML = `<div class="mel-sylvester-title">Sylvester 顺序主子式（正定判别）</div>
+      // Sylvester criterion (on A when symmetric, or on (A+A^T)/2 with warning when asymmetric)
+      const s1ok = a > 1e-9;
+      const s2Val = isSym ? det : detS;
+      const s2ok = s2Val > 1e-9;
+      sylEl.innerHTML = `<div class="mel-sylvester-title">${isSym ? "Sylvester 顺序主子式（正定判别）" : "对称化 (A+Aᵀ)/2 主子式（二次型判别）"}</div>
         <div class="mel-sylvester-row ${s1ok ? "sy-ok" : "sy-fail"}">
           D₁ = a₁₁ = ${a.toFixed(2)} ${s1ok ? "✅ >0" : "❌ ≤0"}
         </div>
         <div class="mel-sylvester-row ${s2ok ? "sy-ok" : "sy-fail"}">
-          D₂ = det(A) = ${det.toFixed(2)} ${s2ok ? "✅ >0" : "❌ ≤0"}
+          ${isSym ? "D₂ = det(A)" : "D₂((A+Aᵀ)/2)"} = ${s2Val.toFixed(2)} ${s2ok ? "✅ >0" : "❌ ≤0"}
         </div>
         <div class="mel-sylvester-concl">
-          正定 ⟺ D₁>0 且 D₂>0 &nbsp;→&nbsp; ${(s1ok && s2ok) ? "✅ 正定" : "❌ 不满足正定条件"}
+          ${isSym
+            ? `正定 ⟺ D₁>0 且 D₂>0 &nbsp;→&nbsp; ${(s1ok && s2ok) ? "✅ 正定" : "❌ 不满足正定条件"}`
+            : `非对称矩阵：二次型正定看对称化 (A+Aᵀ)/2 &nbsp;→&nbsp; ${(s1ok && s2ok) ? "二次型正定（A本身非对称）" : "❌ 二次型非正定"}`}
         </div>`;
     };
 
@@ -3200,15 +3811,24 @@
       return;
     }
     if (data.type === "KAOYAN_RELOAD_STORAGE") {
-      const pm2 = readJson(MASTERY_KEY, {});
-      mastery = (pm2 && typeof pm2 === "object" && !Array.isArray(pm2)) ? pm2 : {};
-      const pf2 = readJson(FAVORITE_KEY, []);
-      favorites = new Set(Array.isArray(pf2) ? pf2 : []);
-      const pr2 = readJson(RECENT_KEY, []);
-      recentIds = Array.isArray(pr2) ? pr2.filter((id) => cardById.has(id)).slice(0, MAX_RECENT) : [];
-      state.pinFavorites = readJson(PIN_FAV_KEY, true) !== false;
+      if (data.handbookStorage && typeof data.handbookStorage === "object") {
+        HANDBOOK_KEYS.forEach((k) => {
+          if (typeof data.handbookStorage[k] === "string") {
+            if (store) store.set(k, data.handbookStorage[k]);
+            else try { localStorage.setItem(k, data.handbookStorage[k]); } catch (_) {}
+          } else {
+            removeKey(k);
+          }
+        });
+      }
+      loadAllStateFromStorage();
+      reconcileSrsWithMastery();
+      sessionReviewedIds.clear();
       syncPinFavBtn();
+      syncReviewControlsUI();
+      renderCauseCounts();
       renderMasteryStats();
+      emitSummary();
       renderRecentBar();
       renderActiveView();
       return;

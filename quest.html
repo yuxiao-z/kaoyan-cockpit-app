@@ -19,7 +19,16 @@
     })();
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <script>
+    (function () {
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        var mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = './manifest.webmanifest';
+        document.head.appendChild(mLink);
+      }
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
@@ -2439,6 +2448,121 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* v3.1: Compact Today strip, collapsible details, FSRS flashcard controls & quota alert */
+    .compact-tip-strip {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .compact-tip-strip .week-plan-pill,
+    .compact-tip-strip .sop-tip-bar {
+      margin-top: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .diary-extra-details,
+    .boss-create-details {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      padding: 8px 12px;
+    }
+    .boss-create-details {
+      margin-top: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .diary-extra-details > summary,
+    .boss-create-details > summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .boss-create-details > summary {
+      font-size: 15px;
+      color: var(--text-main);
+    }
+    .diary-extra-details[open] > summary {
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+    .boss-create-details[open] > summary {
+      margin-bottom: 14px;
+    }
+    .fc-cloze {
+      display: inline-block;
+      border-bottom: 2.5px solid var(--primary);
+      padding: 0 8px;
+      margin: 0 3px;
+      color: var(--ink-primary);
+      font-weight: 800;
+    }
+    .fc-exam-prompt {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-main);
+      margin: auto 0;
+      line-height: 1.55;
+      letter-spacing: 0.2px;
+      padding: 0 6px;
+    }
+    .fc-sub-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 620px;
+      margin: 0 auto 10px;
+    }
+    .fc-chip-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .fc-subj-btn.active,
+    .fc-dir-btn.active,
+    .fc-filter.active {
+      background: var(--ink-accent-bg);
+      color: var(--ink-accent-fg);
+      border-color: transparent;
+    }
+    .conn-pill.quota-warn {
+      border-color: rgba(220, 38, 38, 0.65);
+      background: rgba(220, 38, 38, 0.16);
+      color: var(--ink-danger);
+      font-weight: 700;
+    }
+    .btn-quota-highlight {
+      border-color: var(--danger) !important;
+      background: rgba(220, 38, 38, 0.15) !important;
+      color: var(--ink-danger) !important;
+      font-weight: 800 !important;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -2497,6 +2621,14 @@
         <button class="btn btn-ghost btn-sm" id="btnFallbackImport" title="浏览器不支持直连时，可只读导入驾驶舱文件夹查看真实统计与错题">📁 只读导入</button>
         <input type="file" id="fallbackFolderInput" webkitdirectory multiple style="display:none;" />
         <button class="btn btn-ghost btn-sm" id="btnToggleDemoSample">🎭 演示样例</button>
+        <button class="btn btn-ghost btn-sm" id="btnExportLocalVault" title="导出本地存档与学习数据为 JSON 备份">⬇️ 导出本地存档 (.json)</button>
+        <button class="btn btn-ghost btn-sm" id="btnImportLocalVault" title="从 JSON 备份恢复本地存档">⬆️ 导入本地存档 (.json)</button>
+        <input type="file" id="importLocalVaultInput" accept=".json,application/json" style="display:none;" />
+        <button class="btn btn-ghost btn-sm" id="btnClearLocalVault" style="color:var(--ink-danger);" title="清空浏览器本地独立存档">🧹 清空本地存档</button>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted);cursor:pointer;padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated);" title="勾选后常规单文件保存先弹出 YAML 预览确认">
+          <input type="checkbox" id="chkPreviewBeforeWrite" style="accent-color:var(--primary);" />
+          <span>写前预览确认</span>
+        </label>
         <button class="btn btn-ghost btn-sm" id="btnReloadVault" style="display:none;">🔄 刷新</button>
         <button class="btn btn-ghost btn-sm" id="btnHideBanner" title="收起此横幅释放首屏空间（点击顶栏连接状态可再展开）">✕</button>
       </div>
@@ -2555,8 +2687,10 @@
             </div>
 
             <div class="task-allocation" id="modeTaskList"></div>
-            <div class="week-plan-pill" id="weekPlanBanner"></div>
-            <div class="sop-tip-bar" id="dayRhythmTip"></div>
+            <div class="compact-tip-strip">
+              <div class="week-plan-pill" id="weekPlanBanner"></div>
+              <div class="sop-tip-bar" id="dayRhythmTip"></div>
+            </div>
           </div>
 
           <!-- 保底线勾选 -->
@@ -2634,28 +2768,34 @@
                 <label>电路时长 (h)</label>
                 <input class="input" id="dCircuitH" type="number" min="0" step="0.5" value="0" />
               </div>
-              <div class="field">
-                <label>状态</label>
-                <select class="input" id="dMood">
-                  <option value="🔥">🔥 状态拉满</option>
-                  <option value="🙂" selected>🙂 稳步推进</option>
-                  <option value="😐">😐 平稳保底</option>
-                  <option value="🪫">🪫 低电量续航</option>
-                  <option value="🎉">🎉 破关斩将</option>
-                </select>
-              </div>
             </div>
 
-            <div class="grid-equal" style="margin-top:12px;">
-              <div class="field">
-                <label>错题速记</label>
-                <input class="input" id="dQuickMistake" type="text" placeholder="如：1000题T12 | 思路 | 先泰勒" />
+            <details id="diaryExtraDetails" class="diary-extra-details">
+              <summary>
+                <span>📝 选填：今日状态 · 错题速记 · 一句话复盘</span>
+                <span style="font-size:11.5px;font-weight:500;color:var(--text-dim);">点击展开</span>
+              </summary>
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div class="field">
+                  <label>状态</label>
+                  <select class="input" id="dMood">
+                    <option value="🔥">🔥 状态拉满</option>
+                    <option value="🙂" selected>🙂 稳步推进</option>
+                    <option value="😐">😐 平稳保底</option>
+                    <option value="🪫">🪫 低电量续航</option>
+                    <option value="🎉">🎉 破关斩将</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>错题速记</label>
+                  <input class="input" id="dQuickMistake" type="text" placeholder="如：1000题T12 | 思路 | 先泰勒" />
+                </div>
               </div>
               <div class="field">
                 <label>一句话复盘</label>
                 <input class="input" id="dOneSentence" type="text" placeholder="写下今日最关键卡点" />
               </div>
-            </div>
+            </details>
 
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;align-items:center;justify-content:space-between;">
               <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;">
@@ -2945,12 +3085,11 @@
 
       <!-- 快速建错题卡表单 -->
       <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">新建错题卡</div>
-            <div class="card-sub">仅对思路卡住 / 概念混淆建卡（纯计算粗心记在当日日记）｜文件名：<code id="newBossFilenamePreview">YYYYMMDD-讲次-题号.md</code></div>
-          </div>
-        </div>
+        <details id="createBossDetails" class="boss-create-details">
+          <summary>
+            <span>➕ 新建错题卡 <span style="font-size:12px;font-weight:500;color:var(--text-muted);">（仅对思路/概念建卡 · <code id="newBossFilenamePreview">YYYYMMDD-讲次-题号.md</code>）</span></span>
+            <span style="font-size:12px;color:var(--ink-primary);">展开 / 收起</span>
+          </summary>
 
         <div class="form-grid" style="margin-bottom:12px;">
           <div class="field">
@@ -3006,6 +3145,7 @@
         <div style="display:flex;justify-content:flex-end;">
           <button class="btn btn-primary" id="btnCreateBoss">生成错题卡</button>
         </div>
+        </details>
       </div>
     </section>
 
@@ -3014,27 +3154,43 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">口诀闪卡</div>
-            <div class="card-sub">内置 6 大工坊标杆口诀 + 自动提取错题卡 mantra｜标「模糊」的卡片优先高频出现</div>
+            <div class="card-title">口诀闪卡（FSRS-6 记忆调度）</div>
+            <div class="card-sub">36 张数一高频口诀 + 错题卡 mantra｜考场正向信号召回 + 遗忘曲线自动排期</div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="tag-pill" style="background:rgba(245,158,11,0.15);color:var(--ink-warning);">模糊 <span id="fcFuzzyCnt">0</span></span>
-            <span class="tag-pill" style="background:rgba(148,163,184,0.18);color:var(--text-muted);">未标 <span id="fcNewCnt">0</span></span>
-            <span class="tag-pill" style="background:rgba(16,185,129,0.15);color:var(--ink-success);">记住 <span id="fcKnownCnt">0</span></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="tag-pill" style="background:rgba(56,189,248,0.15);color:var(--ink-primary);">今日到期 <span id="fcDueCnt">0</span></span>
+            <span class="tag-pill" style="background:rgba(245,158,11,0.15);color:var(--ink-warning);">重学/模糊 <span id="fcFuzzyCnt">0</span></span>
+            <span class="tag-pill" style="background:rgba(148,163,184,0.18);color:var(--text-muted);">未学 <span id="fcNewCnt">0</span></span>
+            <span class="tag-pill" style="background:rgba(16,185,129,0.15);color:var(--ink-success);">已掌握 <span id="fcKnownCnt">0</span></span>
+            <button class="btn btn-ghost btn-sm" id="btnFcHandbookReview" type="button" title="跳转 494 公式台今日复习">494公式台 ↗</button>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;max-width:620px;margin:0 auto 10px;">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm fc-filter active" data-fcfilter="all">全部优先队列</button>
-            <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="fuzzy">只刷模糊</button>
+        <div class="fc-sub-toolbar">
+          <div class="fc-chip-group">
+            <button class="btn btn-ghost btn-sm fc-filter active" data-fcfilter="due">今日到期</button>
+            <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="all">全部队列</button>
+            <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="fuzzy">重学/模糊</button>
             <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="builtin">6大标杆</button>
-            <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="high94">94高频</button>
+            <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="high94">36高频</button>
             <button class="btn btn-ghost btn-sm fc-filter" data-fcfilter="mistake">错题口诀</button>
           </div>
+          <div class="fc-chip-group" id="fcSubjectChips">
+            <button class="btn btn-ghost btn-sm fc-subj-btn active" data-fcsubj="all">全科</button>
+            <button class="btn btn-ghost btn-sm fc-subj-btn" data-fcsubj="高数">高数</button>
+            <button class="btn btn-ghost btn-sm fc-subj-btn" data-fcsubj="线代">线代</button>
+            <button class="btn btn-ghost btn-sm fc-subj-btn" data-fcsubj="概率">概率</button>
+          </div>
+        </div>
+
+        <div class="fc-sub-toolbar">
+          <div class="fc-chip-group" id="fcDirToggle">
+            <button class="btn btn-ghost btn-sm fc-dir-btn active" data-fcdir="exam">🎯 考场正向</button>
+            <button class="btn btn-ghost btn-sm fc-dir-btn" data-fcdir="mantra">🪄 口诀反查</button>
+          </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:12px;color:var(--text-muted);" id="fcProgressText">第 1 / 6 张（点击卡片翻面）</span>
-            <button class="btn btn-ghost btn-sm" id="btnFcUndo" title="撤销上一次评级 (Z)" disabled>↩️ 撤销</button>
+            <span style="font-size:12px;color:var(--text-muted);" id="fcProgressText">第 1 / 36 张</span>
+            <button class="btn btn-ghost btn-sm" id="btnFcUndo" title="撤销上一次评级 (Z)" disabled>↩️ 撤销 (Z)</button>
           </div>
         </div>
 
@@ -3045,16 +3201,16 @@
             <div class="fc-face fc-front">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="tag-pill" id="fcSourceTag" style="background:rgba(56,189,248,0.15);color:var(--ink-primary);">工坊标杆</span>
-                <span class="tag-pill" id="fcStateTag" style="background:var(--glass-inset);color:var(--text-muted);">未标记</span>
+                <span class="tag-pill" id="fcStateTag" style="background:var(--glass-inset);color:var(--text-muted);">新卡</span>
               </div>
               <div class="fc-mantra" id="fcFrontMantra">微导连存</div>
-              <div style="text-align:center;font-size:12px;color:var(--text-muted);">👆 点击卡片翻面（快捷键：空格翻面 ｜ 1 模糊 ｜ 2 记住）</div>
+              <div id="fcFrontHint" style="text-align:center;font-size:12px;color:var(--text-muted);">空格翻面 ｜ 1 忘了 ｜ 2 模糊 ｜ 3 秒杀 ｜ Z 撤回</div>
             </div>
 
             <div class="fc-face fc-back">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-weight:800;color:var(--ink-purple);" id="fcBackTitle">微导连存</span>
-                <span style="font-size:11.5px;color:var(--text-muted);" id="fcBackPointBadge">口诀工坊升级版 · 0.5秒触发器</span>
+                <span style="font-size:11.5px;color:var(--text-muted);" id="fcBackPointBadge">FSRS-6 记忆调度 · 0.5秒触发器</span>
               </div>
               <div class="fc-rich-grid">
                 <div class="fc-rich-cell">
@@ -3075,17 +3231,20 @@
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:12px;color:var(--text-muted);">模糊卡自动排在队列最前</span>
-                <button class="btn btn-primary btn-sm" id="btnFcOpenLab" style="display:none;">🧪 进入数学实验室直观体验</button>
+                <span style="font-size:12px;color:var(--text-muted);" id="fcBackFSRSInfo">按遗忘曲线自动排期</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="btnFcOpenLab" style="display:none;">🧪 进入数学实验室</button>
+                  <button class="btn btn-ghost btn-sm" id="btnFcDoneReview" style="display:none;">去 494公式台复习 ↗</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div class="fc-controls-3">
-          <button class="btn btn-danger" id="btnFcForgot">🔁 忘了重来 (1)</button>
-          <button class="btn btn-ghost" id="btnFcFuzzy" style="border-color:rgba(217,119,6,0.45);color:var(--ink-warning);">🌫️ 模糊加练 (2)</button>
-          <button class="btn btn-success" id="btnFcKnown">⚡ 0.5秒秒杀 (3)</button>
+          <button class="btn btn-danger" id="btnFcForgot">🔁 忘了重来 · 10分钟 (1)</button>
+          <button class="btn btn-ghost" id="btnFcFuzzy" style="border-color:rgba(217,119,6,0.45);color:var(--ink-warning);">🌫️ 模糊加练 · 1天 (2)</button>
+          <button class="btn btn-success" id="btnFcKnown">⚡ 0.5秒秒杀 · 2天 (3)</button>
         </div>
 
         <details id="fcAtlasSection" style="margin-top:20px;border-top:1px dashed var(--border-light);padding-top:14px;">
@@ -3649,9 +3808,31 @@
     </div>
   </div>
 
+  <!-- 本地未同步脏数据冲突协调弹窗 -->
+  <div class="modal-backdrop" id="reconcileModal">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>⚠️ 发现未同步的本地修改</h3>
+        <button class="btn btn-ghost btn-sm" id="btnCloseReconcileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13.5px;color:var(--text-main);line-height:1.6;" id="reconcileModalDesc">
+          浏览器本地存档中有尚未推送到目标库的修改。为避免数据被覆盖丢失，请选择处理方式：
+        </div>
+        <div class="yaml-preview" id="reconcileDirtySummary" style="max-height:160px;"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-primary" id="btnReconcilePush">☁️ 同步本地修改到目标库（推荐）</button>
+          <button class="btn btn-ghost" id="btnReconcileBackupLoad">⬇️ 自动导出 JSON 备份，然后加载目标库</button>
+          <button class="btn btn-ghost" id="btnReconcileStayLocal">💾 暂留本地并导出 JSON 备份（取消切换）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 全局轻提示 -->
   <div class="toast" id="toastBox"></div>
 
+  <script src="./fsrs.js"></script>
   <script src="./shared-utils.js"></script>
   <script>
     /* =========================================================
@@ -4089,11 +4270,13 @@
       '【Day 2】填写 k_total / k_ok / k_hint，对照 SOP 闸门判定推进或最多补 1 天'
     ];
 
-    // 口诀工坊规范：内置 6 大标杆口诀（按升级版 画面/本质/边界/钩子/验证 全配齐）+ 94 手册高频口诀
+    // 口诀工坊规范：内置 6 大标杆口诀 + 30 条数一高频口诀（共 36 张精选数一卡：高数21 / 线代8 / 概率7）
     const BUILTIN_MANTRAS = [
       {
         id: 'builtin_1',
+        subject: '高数',
         mantra: '微导连存',
+        clozeHtml: '一元四性：<span class="fc-cloze">？</span>；二元十字反例提醒：<span class="fc-cloze">偏导存在 ⇏ 连续/可微</span>',
         point: '第03讲 / 第13讲 · 一元 vs 二元四性关系链',
         scene: '一元滑梯：可微⇔可导⇒连续⇒存在（一气顺滑）；二元十字路口：偏导存在却可能十字撕裂。',
         bound: '多元函数时，“偏导存在”推不出可微也推不出连续（反例 xy/(x²+y²)、√|xy|）；一元“可导”也推不出导函数连续（x²sin(1/x)）。',
@@ -4104,7 +4287,9 @@
       },
       {
         id: 'builtin_2',
+        subject: '高数',
         mantra: '顺原回对',
+        clozeHtml: '手绘 y = f⁻¹(x) 图像四步法：坐标系<span class="fc-cloze">____</span>，并注意反三角截取主值区间',
         point: '第01讲 · 反函数图像画法（左手翻纸等价）',
         scene: '把坐标纸顺时针拧 90° → 按原函数手感画图 → 拧回正 → 关于 y 轴“照镜翻折”。',
         bound: 'x = f⁻¹(y) 与原函数同曲线！只有写成 y = f⁻¹(x) 才关于 y=x 翻折；反三角必须先截主值区间 [-π/2, π/2]。',
@@ -4115,7 +4300,9 @@
       },
       {
         id: 'builtin_3',
+        subject: '高数',
         mantra: '偶极奇拐',
+        clozeHtml: '前低阶导数为 0 时，看首个非零导数阶数 n：<span class="fc-cloze">____</span>',
         point: '第05讲 · 高阶导数判极值点与拐点',
         scene: '偶数次像碗/桥顶（x², -x⁴）落底/顶峰得极值；奇数次像 S 形滑梯（x³）穿过水平切线变拐点。',
         bound: '必须前面低阶导数为 0，看“首个非零导数”阶数判奇偶！且极值点盯横坐标 x₀，拐点盯点对 (x₀, f(x₀))。',
@@ -4126,7 +4313,9 @@
       },
       {
         id: 'builtin_4',
+        subject: '高数',
         mantra: '导零罗尔，差拉格',
+        clozeHtml: '等式含 f(a)=f(b) 或积分造原函数用<span class="fc-cloze">？</span>；出现 f(b)-f(a) 或导数比值选<span class="fc-cloze">？</span>',
         point: '第06讲 · 中值定理选型与辅助函数构造',
         scene: '水平山头找平切线→罗尔；斜坡架弦找平行切线→拉格朗日；双曲线同步参数找比值→柯西。',
         bound: '闭连续+开可导+柯西分母导非零！仅某点可导（不知去心邻域可导）禁用洛必达；中值点 θ 极限不盲猜 1/2，先泰勒比系数（Ch6 T5）。',
@@ -4137,7 +4326,9 @@
       },
       {
         id: 'builtin_5',
+        subject: '高数',
         mantra: '反对幂三指',
+        clozeHtml: '分部积分 ∫u dv 谁越靠右谁先进 d(·)？口诀五字顺序：<span class="fc-cloze">____</span>',
         point: '第09讲 · 分部积分 u, dv 优先级',
         scene: '“反对幂三指”排排坐，越靠右越乖乖钻进 d(·) 后头，剩下的留外面当 u。',
         bound: '三角×指数（e^x sin x）靠后两个轮流钻，需连续分部两次“循环移项解方程”；∫x ln x dx 对在幂前 ⇒ 把 x 塞进 d(x²/2)。',
@@ -4147,7 +4338,9 @@
       },
       {
         id: 'builtin_6',
+        subject: '高数',
         mantra: '弦六切三',
+        clozeHtml: 'x→0 加减消去一阶项时，sin/arcsin 三阶系数为<span class="fc-cloze">∓1/6</span>，tan/arctan 为<span class="fc-cloze">±1/3</span>，口诀：<span class="fc-cloze">？</span>',
         point: '第01讲 / 第04讲 · 泰勒展开三次项系数',
         scene: '正弦/反正弦系数 1/6（符号交替），正切/反正切系数 1/3（全正或全交替），加减消一阶时三阶直接秒。',
         bound: 'sin/arcsin 为 ∓1/6（sin负、arcsin正），tan/arctan 为 ±1/3（tan正、arctan负）！加减型禁等价替换，必须展到消不掉的最低阶。',
@@ -4160,7 +4353,9 @@
     const HIGHFREQ_94_MANTRAS = [
       {
         id: 'h94_1',
+        subject: '高数',
         mantra: '连推离、离不推连',
+        clozeHtml: '已知数列极限 lim f(x_n)=A 能否反推 lim f(x)=A？海涅定理方向性：<span class="fc-cloze">____</span>',
         point: '第02讲 · 海涅定理方向性',
         scene: '连续大河上的小石子（数列）一定稳；光看石子都在 0，河水可能在缝里狂震荡。',
         bound: '镇宅反例：f(x)=sin(πx) 在整数 n 上全为 0，但 x→+∞ 无极限！数列求极限不能直接洛必达，必先海涅改 x。',
@@ -4170,7 +4365,9 @@
       },
       {
         id: 'h94_2',
+        subject: '高数',
         mantra: '一静一动配定义',
+        clozeHtml: '分子同时出现两个动点 f(x₀+a)-f(x₀-b) 时判可导，口诀：<span class="fc-cloze">____</span>',
         point: '第03讲 · 导数定义变形与可导判别',
         scene: '分子里必须抓着一个不动的锚点 f(x₀)，两头都在跑就加减 f(x₀) 拆开！',
         bound: '反问“能否推出可导”时：出现两动点、恒正增量（如 h², 1-cos h）或离散 1/n，全都推不出可导！',
@@ -4180,7 +4377,9 @@
       },
       {
         id: 'h94_3',
+        subject: '高数',
         mantra: '尖点乘零磨平，绝零导零可导',
+        clozeHtml: '可导 g(x) 乘不可导 |x-a| 在 x=a 可导 ⇔ <span class="fc-cloze">g(a)=0</span>；|f(x)| 在零点可导 ⇔ <span class="fc-cloze">f\'(x₀)=0</span>',
         point: '第03讲 · 绝对值与乘积可导秒杀',
         scene: '拿把锉刀（因子 g(a)=0）贴在尖角 |x| 上，把尖刺磨平顺滑就能导！',
         bound: 'f 可导且 f(x₀)=0 时，|f(x)| 在 x₀ 可导 ⇔ f\'(x₀)=0；若 f(x₀)≠0 则局部直接去绝对值可导。',
@@ -4190,7 +4389,9 @@
       },
       {
         id: 'h94_4',
+        subject: '高数',
         mantra: '先导再除 x\'(t)',
+        clozeHtml: '参数方程求二阶导 d²y/dx² = d(y\'_x)/dt 后千万别漏：<span class="fc-cloze">____</span>',
         point: '第04讲 · 参数方程二阶导铁律',
         scene: '先算出斜率 y\'_x，再求二阶导时别忘了给分子除一个 x\'(t) 才变回 dx！',
         bound: '考研历史第一漏除重灾区！遇到参数方程带 |t| 禁用公式直接导，必按 t≥0 / t<0 拆段算单侧极限。',
@@ -4200,7 +4401,9 @@
       },
       {
         id: 'h94_5',
+        subject: '高数',
         mantra: '大一大、小小小，等于 1 全发散',
+        clozeHtml: '反常积分 ∫_1^∞ 1/x^p dx 收敛条件为 <span class="fc-cloze">p &gt; 1</span>，∫_0^1 1/x^p dx 收敛条件为 <span class="fc-cloze">p &lt; 1</span>',
         point: '第08讲 · 反常积分 p 判敛原型',
         scene: '区间无限大（→+∞）要压得快 p>1；瑕点区间小（→0⁺）不能爆太猛 p<1。',
         bound: '对称无穷限 ∫_{-∞}^{+∞} 必须两端分别收敛才能用奇函数归零！区间内部暗藏瑕点（如 1/(x-1)）必须先拆段！',
@@ -4210,7 +4413,9 @@
       },
       {
         id: 'h94_6',
+        subject: '高数',
         mantra: '奇变偶任下限，偶变奇须下限 0',
+        clozeHtml: '变限积分 F(x)=∫_a^x f(t)dt：f 奇时 F(x) 必偶；f 偶时 F(x) 为奇必须满足<span class="fc-cloze">____</span>',
         point: '第08讲 · 变限积分奇偶性秒验',
         scene: '心算 1 秒原型：∫_a^x t dt = (x²-a²)/2（总偶）；∫_a^x 1 dt = x-a（只有 a=0 才奇）！',
         bound: '若被积函数出现 |f(t)|，记得 |奇|=偶，先化简奇偶再套下限条件！',
@@ -4220,7 +4425,9 @@
       },
       {
         id: 'h94_7',
+        subject: '高数',
         mantra: '根号出绝对，伪牛莱拆间断',
+        clozeHtml: '积分遇 √(x²) 与分段/跳跃点（如 2^(1/x) 跨 0）铁律：<span class="fc-cloze">____</span>',
         point: '第09讲 · 积分计算四大暗坑',
         scene: '看到 √(x²) 立马套上防护罩 |x|；看到被积含 1/x 或 2^(1/x) 先查区间有没有跳跃！',
         bound: 'Ch9 T17 中 x<0 时 √(x²)=-x；Ch9 T24 伪 N-L 在 x=0 跳跃，不能直接代 ±1 必须拆 [-1,0⁻]+[0⁺,1]！',
@@ -4230,7 +4437,9 @@
       },
       {
         id: 'h94_8',
+        subject: '高数',
         mantra: '绕 x 圆盘、绕 y 柱壳',
+        clozeHtml: '曲线 y=f(x) 绕 x 轴体积用 π∫y²dx；绕 y 轴免反解直接用<span class="fc-cloze">2π∫|x|·|y|dx</span>，口诀：<span class="fc-cloze">？</span>',
         point: '第10讲 · 旋转体体积与侧面积选型',
         scene: '绕 x 像切薄圆饼 π∫y²dx；绕 y 像套蛋卷筒 2π∫x|y|dx（免反解 x(y)！）。',
         bound: '绕偏轴 x=m 把半径换成距离 |x-m|；侧面积统一式 2π∫r·ds，别漏 ds=√(1+y\'²)dx！',
@@ -4240,7 +4449,9 @@
       },
       {
         id: 'h94_9',
+        subject: '高数',
         mantra: '奇零偶倍轮换对称',
+        clozeHtml: '二重/三重积分区域 D 关于 y 轴对称且被积关于 x 奇时直接归零，遇 x, y 互换域不变用：<span class="fc-cloze">____</span>',
         point: '第14讲 · 二重积分对称化简起手式',
         scene: '动手积分前先照镜子：区域关于 y 轴对称看 x 奇偶；x 与 y 可互换就直接对调取平均。',
         bound: '区域中心不在原点时不可硬套（如 [0,1] 上 ∫x dx ≠ 0），须先平移 u=x-a 再判奇偶！',
@@ -4250,7 +4461,9 @@
       },
       {
         id: 'h94_10',
+        subject: '高数',
         mantra: '先验通项趋于零',
+        clozeHtml: '常数项级数 ∑u_n 审敛第一反应：<span class="fc-cloze">先看 lim u_n 是否为 0</span>（必要非充分！）',
         point: '第16讲 · 常数项级数审敛第一关',
         scene: '看到级数先瞄一眼 lim u_n，不等于 0 直接盖章发散，绝不浪费时间套比值法！',
         bound: '必要非充分！镇宅反例：调和级数 ∑(1/n) 通项趋 0 却依然发散！',
@@ -4260,7 +4473,9 @@
       },
       {
         id: 'h94_11',
+        subject: '高数',
         mantra: '交错查减与趋零',
+        clozeHtml: '∑(-1)^n a_n (a_n≥0) 满足莱布尼茨收敛的两条件：<span class="fc-cloze">____</span>',
         point: '第16讲 · 莱布尼茨交错审敛准则',
         scene: '(-1)^n · a_n 型级数，只要正项 a_n 单调不增且趋于 0 就稳收敛。',
         bound: '警惕拼装级数：若 a_n 不单调减（如加振荡小扰动），即使趋 0 也可能发散；条件收敛严禁乱换项序！',
@@ -4270,7 +4485,9 @@
       },
       {
         id: 'h94_12',
+        subject: '高数',
         mantra: '幂级两端必单验',
+        clozeHtml: '算出幂级数收敛半径 R 后，决定区间开闭的铁律：<span class="fc-cloze">____</span>',
         point: '第16讲 · 幂级数收敛域收官铁律',
         scene: '算出收敛半径 R 后，把 x = ±R 单独代回原级数当常数项再判一次敛散，决定方括号还是圆括号。',
         bound: '切勿闭眼写开区间！例如 ∑ x^n/n 收敛域是 [-1, 1)（左闭右开）。',
@@ -4280,7 +4497,9 @@
       },
       {
         id: 'h94_13',
+        subject: '高数',
         mantra: '先导后积配初值',
+        clozeHtml: '幂级数求和分子含 (n+1) 先积分、分母含 (n+1) 先求导，复原常数千万别忘：<span class="fc-cloze">____</span>',
         point: '第16讲 · 幂级数求和函数两板斧',
         scene: '分母有 (n+1) 先求导消掉，分子有 (n+1) 先积分消掉；复原时别忘代 x=0 定常数 C！',
         bound: '若首项从 n=1 或 n=2 起步，务必写清分段处 x=0 的值并核对和函数是否连续。',
@@ -4290,11 +4509,205 @@
       },
       {
         id: 'h94_14',
+        subject: '高数',
         mantra: '补面减面外法线',
+        clozeHtml: '第二类曲面积分非封闭曲面想用高斯公式：口诀<span class="fc-cloze">____</span>（注意内/下侧负号与奇点挖洞）',
         point: '第18讲 · 高斯与格林公式应用铁律',
         scene: '非闭曲面先盖个平盖子变封闭，上完高斯三重积分再减去盖子的简单积分。',
         bound: '内部藏奇点（如 r=0 处的 1/r³）禁用高斯，须挖掉小球；下侧/内侧务必加负号！',
         hook: '空间曲线闭路对应斯托克斯公式；一型线面先代方程化简。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'h94_15',
+        subject: '高数',
+        mantra: '欧拉方程代换 |x| = e^t',
+        clozeHtml: '解欧拉方程 x²y\'\'+axy\'+by=f(x) 时，全定义域统一代换为 <span class="fc-cloze">|x| = e^t</span>（x&gt;0 令 x=e^t，x&lt;0 令 x=-e^t）',
+        point: '第15讲 · 欧拉微分方程（数一专属）',
+        scene: '用 |x|=e^t 把 x^k y^(k) 化为算子 D(D-1)...(D-k+1)y，瞬间降维为常系数线性 ODE！',
+        bound: '严谨前提：x>0 时取 x = e^t，x<0 时取 x = -e^t（即 |x| = e^t）！切忌当 x<0 时硬写 ln x 无意义，最终通解统一回代为 |x|。',
+        hook: 'Ch15 T21；xy\'=Dy, x²y\'\'=D(D-1)y, x³y\'\'\'=D(D-1)(D-2)y。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_1',
+        subject: '线代',
+        mantra: '乘零秩和不超内维 n',
+        clozeHtml: '矩阵乘积 A_{m×n} B_{n×s} = O ⇒ <span class="fc-cloze">r(A) + r(B) ≤ n</span>（必须锁死公共内维 n！）',
+        point: '线代第02讲 · 矩阵乘积为零与秩不等式',
+        scene: 'B 的列全在 Ax=0 解空间内，而解空间维数恰好是 n - r(A)，故 r(B) ≤ n - r(A)。',
+        bound: '只对乘积公共内维 n 成立！若 A_{3×4} B_{4×2} = O，上界是内维 4 而非 3 或 2；只有方阵乘零才都按阶数 n。',
+        hook: 'Ch2 T14；非零矩阵乘积为 O 可立即得 |A|=0 或列相关含参方程。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_2',
+        subject: '线代',
+        mantra: '伴随缩尺，A* = |A|A⁻¹',
+        clozeHtml: 'n 阶阵伴随秩 r(A*)：r(A)=n 取 n；r(A)=n-1 取 <span class="fc-cloze">1</span>；r(A)&lt;n-1 取 <span class="fc-cloze">0</span>',
+        point: '线代第02讲 · 伴随矩阵公式与秩阶梯',
+        scene: 'AA* = |A|E 永远成立（不要求 A 可逆！），可逆时 A* = |A|A⁻¹，特征值对应 |A|/λ。',
+        bound: '切勿在未验证 |A|≠0 时乱除 |A| 或写 A⁻¹；副对角分块伴随需先求逆再调换主/副位置并乘外行列式。',
+        hook: 'Ch2 T7 / Ch5 T21；|A*| = |A|^(n-1)，(A*)⁻¹ = A/|A|。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_3',
+        subject: '线代',
+        mantra: '向量组等价看三秩相等',
+        clozeHtml: '向量组 (I) 与 (II) 等价 ⇔ <span class="fc-cloze">r(A) = r(B) = r(A, B)</span>；矩阵等价仅需同型且 <span class="fc-cloze">r(A)=r(B)</span>',
+        point: '线代第03讲 · 向量组等价 vs 矩阵等价',
+        scene: '向量组等价要能互相线性表示，必须把 B 拼到 A 旁边增广秩也不涨，即三秩相等！',
+        bound: '大坑预警：同型矩阵 r(A)=r(B) 只推矩阵等价，推不出向量组等价！只有单向被表示加上“同秩”才直接推等价。',
+        hook: 'Ch3 T12 / T15；数一过渡矩阵由 [A|B] 初等行变换化 [E|P] 直接读出。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_4',
+        subject: '线代',
+        mantra: '通解系数和 1 非齐、和 0 齐次',
+        clozeHtml: '非齐次 Ax=b 特解线性组合仍是 Ax=b 的解 ⇔ 组合系数和为 <span class="fc-cloze">1</span>；仍是 Ax=0 的解 ⇔ 和为 <span class="fc-cloze">0</span>',
+        point: '线代第04讲 · 线性方程组解的结构',
+        scene: '右端 b 像重力，系数加起来刚好 1 倍 b 才能留在非齐次；加起来 0 倍 b 就落回齐次。',
+        bound: '记住 Ax=0 与 A^T A x=0 永远同解！基础解系含 s = n - r(A) 个线性无关解向量。',
+        hook: 'Ch4 T4 / T7 / T14；新增方程仍同解只需把原通解代入新方程令自由变量系数全 0。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_5',
+        subject: '线代',
+        mantra: '特征和等于迹，积等于行列式',
+        clozeHtml: 'n 阶矩阵特征值满足 ∑λ_i = <span class="fc-cloze">tr(A)</span>，∏λ_i = <span class="fc-cloze">|A|</span>；异特征值向量必<span class="fc-cloze">线性无关</span>',
+        point: '线代第05讲 · 特征值不变量与对角化',
+        scene: '主对角线之和锁死特征值和，行列式锁死特征值积；不同特征值各自的特征向量拼在一起绝不相关。',
+        bound: '可对角化变换阵 P 的各列必须是对应特征向量，绝不可把不同特征值的特征向量相加凑列！',
+        hook: 'Ch5 T3 / T6 / T14；f(A) 的特征值为 f(λ_i)，可逆时 AB 与 BA 相似。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_6',
+        subject: '线代',
+        mantra: '实对称必正交对角，异值必正交',
+        clozeHtml: '若 <span class="fc-cloze">A^T = A</span>（实对称），则不同特征值的特征向量必<span class="fc-cloze">正交</span>，且必存在正交阵 Q 使 Q^T A Q = Λ',
+        point: '线代第05讲 · 实对称矩阵谱定理',
+        scene: '实对称矩阵天生高贵：特征值全实、重根几何重数必等于代数重数、异根自动垂直。',
+        bound: '普通矩阵只推异特征值向量无关，不推正交！仅重特征值内部需要手动施密特正交化。',
+        hook: 'Ch5 T12 / T23；行和相等必有特征向量 (1,1,...,1)^T。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_7',
+        subject: '线代',
+        mantra: '正定合同先核实对称 A^T = A',
+        clozeHtml: '顺序主子式全正 / 惯性定理 / 特征值全正判正定，必须先满足前提：<span class="fc-cloze">实对称矩阵 A^T = A</span>',
+        point: '线代第06讲 · 二次型正定与惯性定理',
+        scene: '任何矩阵的二次型 x^T A x 都可以先对称化为 x^T [(A+A^T)/2] x；判正定/求惯性指数一律只看实对称矩阵！',
+        bound: '大坑预警：非对称矩阵即使所有顺序主子式全正或特征值全正，也不代表实二次型正定或可套用合同惯性定理（必须检查 A^T = A）！',
+        hook: 'Ch6 T11 / T14；正定充要：实对称 + 全特征值 > 0（或全顺序主子式 > 0）。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'xd_8',
+        subject: '线代',
+        mantra: '实对称下相似推合同，合同仅看正负惯性',
+        clozeHtml: '两实对称阵相似 ⇒ 必<span class="fc-cloze">合同</span>（正负惯性指数相同）；反之合同<span class="fc-cloze">不能推出</span>相似',
+        point: '线代第06讲 · 相似与合同关系辨析',
+        scene: '相似要求全部特征值一模一样（含大小）；合同只要求正特征值个数 p、负特征值个数 q 相同。',
+        bound: '相似推动合同需基于“实对称矩阵”前提（因为相似矩阵可能非对称）；合同不相似只需正负个数同但特征值数值不同。',
+        hook: 'Ch6 T14 / T16；瑞利商最大值等于实对称阵最大特征值。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_1',
+        subject: '概率',
+        mantra: '独立看积，互斥看和',
+        clozeHtml: 'P(A)&gt;0 且 P(B)&gt;0 时，A, B 独立与互斥能否同时成立？<span class="fc-cloze">绝不同时成立</span>（独立 P(AB)=P(A)P(B)&gt;0）',
+        point: '概率第01讲 · 事件独立性与互斥辨析',
+        scene: '互斥是两个圈不相交（P(AB)=0）；独立是条件概率等于原概率（P(B|A)=P(B)）。',
+        bound: 'P(A-B)=0 推不出 A⊂B，仅能推出 P(A)≤P(AB)；独立传递：A, B 独立 ⇔ P(B|A)+P(B̄|Ā)=1。',
+        hook: 'Ch1 T5 / T12 / T14；条件概率 P(·|A) 视作固定样本空间的新概率。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_2',
+        subject: '概率',
+        mantra: '全概率切块求和，贝叶斯逆推原因',
+        clozeHtml: '求结果概率按完备事件组展开用<span class="fc-cloze">全概率公式</span>；已知结果反推由哪块引起用<span class="fc-cloze">贝叶斯公式</span>',
+        point: '概率第01讲 · 全概率与贝叶斯公式',
+        scene: '全概率顺着“原因→结果”把所有分支加起来；贝叶斯把目标分支放在分子上算后验占比。',
+        bound: '选完备事件组必须互斥且并集为全空间 Ω；多维混搭（离散+连续）同样可按离散取值全概率切片！',
+        hook: 'Ch3 T3 / T13；离散 B 遇连续 Y 求和直接先固定离散取值切片。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_3',
+        subject: '概率',
+        mantra: '非单调函数用分布函数法分段剥壳',
+        clozeHtml: '已知 X 求非单调函数 Y=g(X)（如 Y=X² 或混合型 Y=X+|X|）的分布，通法：<span class="fc-cloze">F_Y(y)=P{g(X)≤y}</span>再求导',
+        point: '概率第02讲 · 随机变量函数分布',
+        scene: '单调可直接代公式 f_Y(y)=f_X(h(y))|h\'(y)|；一旦非单调或分段，老实用分布函数法画不等式范围积分最稳。',
+        bound: '混合型随机变量（如 Y=X+|X| 在 y=0 有跳跃概率 0.5）既有离散点又有连续密度，切忌漏掉跳跃点！',
+        hook: 'Ch2 T3 / T7 / T11；X~U(0,1) 则 -ln X ~ E(1)。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_4',
+        subject: '概率',
+        mantra: '非矩形域直判不独立',
+        clozeHtml: '二维连续 (X,Y) 相互独立的必要条件：联合密度非零支撑域必须是<span class="fc-cloze">矩形（各变量上下限互不依赖）</span>',
+        point: '概率第03讲 · 二维随机变量独立性与边缘分布',
+        scene: '先看支撑域形状（三角域/圆域一眼不独立），矩形域再看 f(x,y) 能否拆成 g(x)h(y)。',
+        bound: '求边缘密度积分上下限时，固定 x 扫 y（切勿把变量写反）；独立正态差绝对值 |X-Y| 密度折叠别忘乘 2。',
+        hook: 'Ch3 T7 / T10 / T12；Z=XY 或 X+Y 优先用分布函数法画区域切角。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_5',
+        subject: '概率',
+        mantra: '不相关 ρ=0，二维正态才等价独立',
+        clozeHtml: 'ρ_XY = 0 ⇔ X, Y 独立 仅对<span class="fc-cloze">联合二维正态 (X,Y) ~ N(μ₁, μ₂; σ₁², σ₂², ρ)</span>成立！反例：<span class="fc-cloze">X~U(-1,1), Y=X²</span>',
+        point: '概率第04讲 · 相关系数与独立性边界（核心陷阱）',
+        scene: 'ρ=0 只管线性无关，管不住平方/绝对值等非线性依赖；只有联合二维正态线性结构才锁死 ρ=0 ⇔ 独立。',
+        bound: '镇宅反例：X ~ U(-1,1), Y = X² 有 E(XY)=E(X³)=0 ⇒ Cov(X,Y)=0 ⇒ ρ=0，但 Y 完全由 X 决定，显然不独立！且不能仅知边缘正态，必须“联合二维正态”！',
+        hook: 'Ch4 T14 / T17 / T21；切记 D(X±Y) = DX + DY ± 2Cov(X,Y)。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_6',
+        subject: '概率',
+        mantra: '无偏看期望，MLE 边界单调找极值',
+        clozeHtml: '似然函数 L(θ) 对 θ 单调（如含示性函数 θ ≤ min X_i）导数不为 0 时，极大似然估计 θ̂ 取在：<span class="fc-cloze">____</span>',
+        point: '概率第07讲 · 矩估计、MLE 与无偏性',
+        scene: '光滑内部点令 d(ln L)/dθ = 0；一旦参数卡在样本范围端点（如 U(0,θ) 中 θ ≥ max X_i），L(θ) 单调就直接取端点！',
+        bound: 'θ ≥ max X_i 且 L(θ)=1/θⁿ 单调减 ⇒ 取 θ̂ = max X_i（有偏！）；记得 MLE 具有不变性 g(θ) 的 MLE 即 g(θ̂)。',
+        hook: 'Ch6 T11 / T15 / T20；无偏只需 E(θ̂) = θ，均方误差看方差+偏差平方。',
+        tier: 'high94',
+        builtin: true
+      },
+      {
+        id: 'gl_7',
+        subject: '概率',
+        mantra: '三大抽样分清自由度，两类错误弃真取伪',
+        clozeHtml: '假设检验中：第一类错误 α = P(<span class="fc-cloze">拒绝H₀ | H₀真</span>)（弃真）；第二类错误 β = P(<span class="fc-cloze">接受H₀ | H₁真</span>)（取伪）',
+        point: '概率第06讲 · 抽样分布与假设检验（数一全考）',
+        scene: 'χ²(n) 是 n 个标准正态平方和；t(n) = Z/√(Y/n) 且 t(n)² ~ F(1,n)；F(n₁,n₂) 互为倒数。',
+        bound: '检验统计量分母是 S² 时别漏除 (n-1) 才配出 χ²(n-1)；样本容量固定时 α 与 β 此消彼长！',
+        hook: 'Ch6 T2 / T5 / T23（数一专属区间估计与两类错误计算）。',
         tier: 'high94',
         builtin: true
       }
@@ -4350,6 +4763,23 @@
     }
 
     const memStore = {};
+    function triggerQuotaWarning() {
+      if (typeof state !== 'undefined') state.quotaExceeded = true;
+      const btnTop = document.getElementById('btnConnectTop');
+      const txtTop = document.getElementById('connStatusText');
+      if (btnTop) btnTop.classList.add('quota-warn');
+      if (txtTop) txtTop.textContent = '存储已满';
+      const expBtn = document.getElementById('btnExportLocalVault');
+      if (expBtn) expBtn.classList.add('btn-quota-highlight');
+      const bannerEl = document.getElementById('connectBanner');
+      if (bannerEl) bannerEl.style.display = 'block';
+      showToast('⚠️ 本地存储已满，请导出 JSON 备份');
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('kaoyan:storage-quota', triggerQuotaWarning);
+    }
+
     function safeGetItem(k, fallback = null) {
       if (window.KaoyanShared && window.KaoyanShared.storage) {
         return window.KaoyanShared.storage.get(k, fallback);
@@ -4363,11 +4793,27 @@
     }
     function safeSetItem(k, v) {
       if (window.KaoyanShared && window.KaoyanShared.storage) {
-        window.KaoyanShared.storage.set(k, v);
-        return;
+        const ok = window.KaoyanShared.storage.set(k, v);
+        if (!ok) triggerQuotaWarning();
+        return ok;
       }
       memStore[k] = String(v);
-      try { window.localStorage.setItem(k, String(v)); } catch (_) {}
+      try {
+        window.localStorage.setItem(k, String(v));
+        return true;
+      } catch (err) {
+        const isQuota = err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014);
+        if (isQuota) triggerQuotaWarning();
+        return false;
+      }
+    }
+    function safeRemoveItem(k) {
+      if (window.KaoyanShared && window.KaoyanShared.storage) {
+        window.KaoyanShared.storage.remove(k);
+        return;
+      }
+      delete memStore[k];
+      try { window.localStorage.removeItem(k); } catch (_) {}
     }
 
     function showToast(msg) {
@@ -4866,6 +5312,7 @@
       isDemo: true,
       syncMode: 'none',        // 'none' | 'local' | 'github'
       demoSampleLoaded: false, // false = 真实空白初始态(0题/0Boss); true = 用户手动点过「预览演示样例」
+      quotaExceeded: false,
       savedHandle: null,       // IndexedDB 中保存的句柄（可能需一键恢复权限）
       cockpitHandle: null,     // 已授权的「考研驾驶舱」目录句柄
       ghConfig: null,          // GitHub 云同步配置 { owner, repo, branch, token }
@@ -4873,7 +5320,7 @@
       ghSyncing: false,        // 同步互斥锁
       ghLastSyncedAt: null,    // 最近成功同步时间戳
       deferredPwaPrompt: null, // PWA 安装提示事件
-      lectures: [],            // 18 讲对象数组
+      lectures: [],            // 30 讲对象数组
       diaries: new Map(),      // key: YYYY-MM-DD -> { fileName, parsed, data }
       mistakes: [],            // 错题卡数组 -> { fileName, parsed, data }
       engCircuitDoc: null,     // 进度-英语与电路.md 解析缓存
@@ -4881,12 +5328,300 @@
       mapSubject: 'math',
       bannerDismissed: true,
       bossFilter: 'due',
-      fcFilter: 'all',
+      fcFilter: 'due',
+      fcSubject: 'all',
+      fcDirection: 'exam',
       fcQueue: [],
+      fcSessionTotal: 0,
       fcIndex: 0,
       fcFlipped: false,
       pendingWriteJob: null
     };
+
+    /* =========================================================
+       分区 4.2：本地优先持久化（kaoyan_local_vault_v1）、fastWrite 与脏数据协调
+       ========================================================= */
+    const LOCAL_VAULT_KEY = 'kaoyan_local_vault_v1';
+    const FAST_WRITE_KEY = 'kaoyan_fast_write_v1';
+
+    function isFastWriteEnabled() {
+      return safeGetItem(FAST_WRITE_KEY, 'true') !== 'false';
+    }
+
+    function setFastWriteEnabled(enabled) {
+      safeSetItem(FAST_WRITE_KEY, enabled ? 'true' : 'false');
+    }
+
+    function emptyLocalVaultSchema() {
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        diaries: {},
+        lectures: {},
+        mistakes: {},
+        engCircuitRaw: '',
+        dirty: { diaries: [], lectures: [], mistakes: [], engCircuit: false }
+      };
+    }
+
+    function normalizeLocalVault(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return null;
+      const d = rawObj.dirty && typeof rawObj.dirty === 'object' ? rawObj.dirty : {};
+      return {
+        version: 1,
+        updatedAt: String(rawObj.updatedAt || new Date().toISOString()),
+        diaries: (rawObj.diaries && typeof rawObj.diaries === 'object' && !Array.isArray(rawObj.diaries)) ? { ...rawObj.diaries } : {},
+        lectures: (rawObj.lectures && typeof rawObj.lectures === 'object' && !Array.isArray(rawObj.lectures)) ? { ...rawObj.lectures } : {},
+        mistakes: (rawObj.mistakes && typeof rawObj.mistakes === 'object' && !Array.isArray(rawObj.mistakes)) ? { ...rawObj.mistakes } : {},
+        engCircuitRaw: typeof rawObj.engCircuitRaw === 'string' ? rawObj.engCircuitRaw : '',
+        dirty: {
+          diaries: Array.isArray(d.diaries) ? [...new Set(d.diaries.map(String))] : [],
+          lectures: Array.isArray(d.lectures) ? [...new Set(d.lectures.map(String))] : [],
+          mistakes: Array.isArray(d.mistakes) ? [...new Set(d.mistakes.map(String))] : [],
+          engCircuit: Boolean(d.engCircuit)
+        }
+      };
+    }
+
+    function readLocalVault() {
+      try {
+        const raw = safeGetItem(LOCAL_VAULT_KEY, '');
+        if (!raw) return null;
+        return normalizeLocalVault(JSON.parse(raw));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLocalVault(vault) {
+      const normalized = normalizeLocalVault(vault) || emptyLocalVaultSchema();
+      normalized.version = 1;
+      normalized.updatedAt = new Date().toISOString();
+      return safeSetItem(LOCAL_VAULT_KEY, JSON.stringify(normalized));
+    }
+
+    function hasDirtyLocalVault(vault) {
+      if (!vault || !vault.dirty) return false;
+      return Boolean(
+        (vault.dirty.diaries && vault.dirty.diaries.length > 0) ||
+        (vault.dirty.lectures && vault.dirty.lectures.length > 0) ||
+        (vault.dirty.mistakes && vault.dirty.mistakes.length > 0) ||
+        vault.dirty.engCircuit
+      );
+    }
+
+    function getDirtyCount(vault) {
+      if (!vault || !vault.dirty) return 0;
+      return (vault.dirty.diaries?.length || 0) +
+        (vault.dirty.lectures?.length || 0) +
+        (vault.dirty.mistakes?.length || 0) +
+        (vault.dirty.engCircuit ? 1 : 0);
+    }
+
+    function commitToLocalVault({ subdir, rootFile, fileName, fullContent, markDirty = true }) {
+      if (state.syncMode !== 'none' || state.demoSampleLoaded) return true;
+      const vault = readLocalVault() || emptyLocalVaultSchema();
+      if (rootFile === '进度-英语与电路.md') {
+        vault.engCircuitRaw = fullContent;
+        if (markDirty) vault.dirty.engCircuit = true;
+      } else if (subdir === '日记') {
+        vault.diaries[fileName] = fullContent;
+        if (markDirty && !vault.dirty.diaries.includes(fileName)) vault.dirty.diaries.push(fileName);
+      } else if (subdir === '闯关卡') {
+        vault.lectures[fileName] = fullContent;
+        if (markDirty && !vault.dirty.lectures.includes(fileName)) vault.dirty.lectures.push(fileName);
+      } else if (subdir === '错题卡') {
+        vault.mistakes[fileName] = fullContent;
+        if (markDirty && !vault.dirty.mistakes.includes(fileName)) vault.dirty.mistakes.push(fileName);
+      } else {
+        return true;
+      }
+      return saveLocalVault(vault);
+    }
+
+    function restoreFromLocalVault(vault) {
+      if (!vault) return false;
+      applyRawDictToState({
+        lecturesRaw: vault.lectures || {},
+        diariesRaw: vault.diaries || {},
+        mistakesRaw: vault.mistakes || {},
+        engCircuitRaw: vault.engCircuitRaw || ''
+      });
+      state.isDemo = true;
+      state.syncMode = 'none';
+      state.demoSampleLoaded = false;
+      return true;
+    }
+
+    function buildExportVaultPayload() {
+      const vault = readLocalVault();
+      if (vault) return vault;
+      const out = emptyLocalVaultSchema();
+      if (!state.demoSampleLoaded) {
+        state.diaries.forEach((entry) => {
+          out.diaries[entry.fileName] = buildUpdatedMarkdown(entry.parsed, {}, DIARY_SCHEMA_ORDER).fullContent;
+        });
+        state.mistakes.forEach((m) => {
+          out.mistakes[m.fileName] = buildUpdatedMarkdown(m.parsed, {}, MISTAKE_SCHEMA_ORDER).fullContent;
+        });
+        if (state.engCircuitDoc && state.engCircuitDoc.rawText) {
+          out.engCircuitRaw = state.engCircuitDoc.rawText;
+        }
+      }
+      return out;
+    }
+
+    function exportLocalVaultJson() {
+      const payload = buildExportVaultPayload();
+      const json = JSON.stringify(payload, null, 2);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kaoyan-local-vault-${formatLocalDate()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('⬇️ 已导出本地存档 JSON 备份');
+      return payload;
+    }
+
+    async function importLocalVaultJson(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const rawObj = JSON.parse(text);
+        if (!rawObj || typeof rawObj !== 'object' || Number(rawObj.version) !== 1) {
+          showToast('⚠️ 无效的本地存档 JSON（需要 version: 1）');
+          return;
+        }
+        const vault = normalizeLocalVault(rawObj);
+        saveLocalVault(vault);
+        state.demoSampleLoaded = false;
+        if (state.syncMode === 'none') {
+          restoreFromLocalVault(vault);
+        } else {
+          // 若当前已连接外部库，也保留 dirty 提示或切换回本地视图由用户决定
+          restoreFromLocalVault(vault);
+        }
+        updateConnectionUI();
+        refreshAllViews();
+        showToast(`⬆️ 已导入本地存档（${Object.keys(vault.diaries).length} 篇日记 / ${Object.keys(vault.mistakes).length} 张错题卡）`);
+      } catch (err) {
+        showToast('❌ 导入本地存档失败：' + (err.message || err));
+      }
+    }
+
+    function handleClearLocalVaultRequest() {
+      const vault = readLocalVault();
+      const dCnt = vault ? Object.keys(vault.diaries).length : 0;
+      const lCnt = vault ? Object.keys(vault.lectures).length : 0;
+      const mCnt = vault ? Object.keys(vault.mistakes).length : 0;
+      const previewText = [
+        `即将永久清除浏览器 localStorage 中的独立存档 (${LOCAL_VAULT_KEY})：`,
+        `- 日记：${dCnt} 篇`,
+        `- 闯关卡修改：${lCnt} 讲`,
+        `- 错题卡：${mCnt} 张`,
+        `- 进度-英语与电路：${vault && vault.engCircuitRaw ? '已保存' : '无'}`,
+        '',
+        '建议先点击「⬇️ 导出本地存档 (.json)」备份后再清空。此操作不可撤销！'
+      ].join('\n');
+
+      document.getElementById('confirmModalTitle').textContent = '🧹 确认清空本地存档';
+      document.getElementById('confirmModalDesc').innerHTML = '此操作将清除浏览器独立存档 <code>kaoyan_local_vault_v1</code>，不会影响已连接的 Obsidian 目录或 GitHub 远端库。';
+      document.getElementById('confirmSafetyNote').textContent = '⚠️ 高危操作提示：清空本地存档前请确认已备份 JSON 或已同步到 Obsidian / GitHub。';
+      document.getElementById('confirmYamlPreview').textContent = previewText;
+      const dlBtn = document.getElementById('btnDownloadMd');
+      if (dlBtn) dlBtn.style.display = 'none';
+
+      state.pendingWriteJob = async () => {
+        safeRemoveItem(LOCAL_VAULT_KEY);
+        state.quotaExceeded = false;
+        const expBtn = document.getElementById('btnExportLocalVault');
+        if (expBtn) expBtn.classList.remove('btn-quota-highlight');
+        if (state.syncMode === 'none') {
+          createEmptyBaselineData();
+        }
+        closeConfirmModal();
+        updateConnectionUI();
+        refreshAllViews();
+        showToast('🧹 已清空本地存档并恢复空白初始态');
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function openReconcileModal({ targetLabel, vault, onPushDirty, onBackupAndLoad, onStayLocal }) {
+      const d = vault.dirty || {};
+      const lines = [];
+      if (d.diaries?.length) lines.push(`日记 (${d.diaries.length}): ${d.diaries.join(', ')}`);
+      if (d.lectures?.length) lines.push(`闯关卡 (${d.lectures.length}): ${d.lectures.join(', ')}`);
+      if (d.mistakes?.length) lines.push(`错题卡 (${d.mistakes.length}): ${d.mistakes.join(', ')}`);
+      if (d.engCircuit) lines.push('进度清单: 进度-英语与电路.md');
+      document.getElementById('reconcileModalDesc').innerHTML =
+        `检测到浏览器本地存档中有 <strong>${getDirtyCount(vault)}</strong> 项未同步修改，即将连接「<strong>${escapeHtml(targetLabel)}</strong>」。请选择如何处理本地修改：`;
+      document.getElementById('reconcileDirtySummary').textContent = lines.join('\n') || '（检测到未同步改动）';
+
+      const modal = document.getElementById('reconcileModal');
+      const closeReconcile = () => modal.classList.remove('open');
+
+      document.getElementById('btnReconcilePush').onclick = async () => {
+        closeReconcile();
+        await onPushDirty();
+      };
+      document.getElementById('btnReconcileBackupLoad').onclick = async () => {
+        exportLocalVaultJson();
+        const v = readLocalVault();
+        if (v) {
+          v.dirty = { diaries: [], lectures: [], mistakes: [], engCircuit: false };
+          saveLocalVault(v);
+        }
+        closeReconcile();
+        await onBackupAndLoad();
+      };
+      document.getElementById('btnReconcileStayLocal').onclick = () => {
+        exportLocalVaultJson();
+        closeReconcile();
+        if (onStayLocal) onStayLocal();
+      };
+      document.getElementById('btnCloseReconcileModal').onclick = () => {
+        closeReconcile();
+        if (onStayLocal) onStayLocal();
+      };
+
+      modal.classList.add('open');
+    }
+
+    async function pushDirtyVaultToLocalHandle(cockpitHandle, vault) {
+      const d = vault.dirty || {};
+      const writeOne = async (subdir, fileName, content) => {
+        if (!content) return;
+        const dir = subdir ? await cockpitHandle.getDirectoryHandle(subdir, { create: true }) : cockpitHandle;
+        const fh = await dir.getFileHandle(fileName, { create: true });
+        const w = await fh.createWritable();
+        await w.write(content);
+        await w.close();
+      };
+      for (const fn of (d.diaries || [])) await writeOne('日记', fn, vault.diaries[fn]);
+      for (const fn of (d.lectures || [])) await writeOne('闯关卡', fn, vault.lectures[fn]);
+      for (const fn of (d.mistakes || [])) await writeOne('错题卡', fn, vault.mistakes[fn]);
+      if (d.engCircuit && vault.engCircuitRaw) await writeOne(null, '进度-英语与电路.md', vault.engCircuitRaw);
+      vault.dirty = { diaries: [], lectures: [], mistakes: [], engCircuit: false };
+      saveLocalVault(vault);
+    }
+
+    async function pushDirtyVaultToGitHub(vault) {
+      const d = vault.dirty || {};
+      const items = [];
+      for (const fn of (d.diaries || [])) if (vault.diaries[fn]) items.push([`考研驾驶舱/日记/${fn}`, vault.diaries[fn]]);
+      for (const fn of (d.lectures || [])) if (vault.lectures[fn]) items.push([`考研驾驶舱/闯关卡/${fn}`, vault.lectures[fn]]);
+      for (const fn of (d.mistakes || [])) if (vault.mistakes[fn]) items.push([`考研驾驶舱/错题卡/${fn}`, vault.mistakes[fn]]);
+      if (d.engCircuit && vault.engCircuitRaw) items.push(['考研驾驶舱/进度-英语与电路.md', vault.engCircuitRaw]);
+      for (const [relPath, content] of items) {
+        await updateSnapshotEntry(relPath, content);
+        await pushOrQueueGitHubWrite(relPath, content);
+      }
+      vault.dirty = { diaries: [], lectures: [], mistakes: [], engCircuit: false };
+      saveLocalVault(vault);
+    }
 
     /* =========================================================
        分区 4.5：GitHub 私有库双向云同步引擎 + 离线队列 + 快照
@@ -5035,6 +5770,13 @@
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
+      if (state.syncMode === 'none') {
+        state.lectures.forEach(l => {
+          if (l.no <= 5 && !lecturesByNo.has(l.no)) {
+            l.data.stage = '回炉中';
+          }
+        });
+      }
 
       const diaries = new Map();
       Object.entries(diariesRaw || {}).forEach(([name, text]) => {
@@ -5183,9 +5925,33 @@
       return { pushed, remaining: failed.length };
     }
 
-    async function loadAllFromGitHub({ silent = false } = {}) {
+    async function loadAllFromGitHub({ silent = false, skipReconcile = false } = {}) {
       const cfg = state.ghConfig || loadGhConfig();
       if (!cfg || state.ghSyncing) return false;
+      if (!skipReconcile) {
+        const localVault = readLocalVault();
+        if (hasDirtyLocalVault(localVault)) {
+          state.ghConfig = cfg;
+          openReconcileModal({
+            targetLabel: `GitHub 云同步 (${cfg.owner}/${cfg.repo})`,
+            vault: localVault,
+            onPushDirty: async () => {
+              await pushDirtyVaultToGitHub(localVault);
+              await loadAllFromGitHub({ silent, skipReconcile: true });
+            },
+            onBackupAndLoad: async () => {
+              await loadAllFromGitHub({ silent, skipReconcile: true });
+            },
+            onStayLocal: () => {
+              state.syncMode = 'none';
+              state.isDemo = true;
+              updateConnectionUI();
+              refreshAllViews();
+            }
+          });
+          return false;
+        }
+      }
       state.ghConfig = cfg;
       state.ghSyncing = true;
       updateConnectionUI();
@@ -5642,6 +6408,13 @@
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
+      if (state.syncMode === 'none') {
+        state.lectures.forEach(l => {
+          if (l.no <= 5 && !lecturesByNo.has(l.no)) {
+            l.data.stage = '回炉中';
+          }
+        });
+      }
 
       // 2. 读取 日记/
       const diaries = new Map();
@@ -5741,6 +6514,13 @@
         const parsed = parseMarkdownFile(fallbackMd);
         return { no: cat.no, fileName, info: cat.info, parsed, data: parsed.data };
       });
+      if (state.syncMode === 'none') {
+        state.lectures.forEach(l => {
+          if (l.no <= 5 && !lecturesByNo.has(l.no)) {
+            l.data.stage = '回炉中';
+          }
+        });
+      }
 
       mistakes.sort((a, b) => a.fileName.localeCompare(b.fileName));
       state.diaries = diaries;
@@ -5753,7 +6533,7 @@
     }
 
     // 统一写入前弹窗确认入口（绝不触碰「考研驾驶舱/」及白名单以外的任何路径）
-    function requestConfirmedWrite({ subdir, rootFile, fileName, isNew, previewText, fullContent, safetyNote, onCommitted }) {
+    function requestConfirmedWrite({ subdir, rootFile, fileName, isNew, previewText, fullContent, safetyNote, onCommitted, allowFastWrite = false }) {
       const isRootAllowed = Boolean(rootFile && ALLOWED_ROOT_FILES.has(rootFile) && !subdir);
       if (!isRootAllowed && (!ALLOWED_SUBDIRS.has(subdir) || !fileName.endsWith('.md') || fileName.includes('..') || fileName.includes('/') || fileName.includes('\\'))) {
         showToast('❌ 安全拦截：禁止写入考研驾驶舱允许目录以外的路径');
@@ -5762,31 +6542,8 @@
 
       const relPath = isRootAllowed ? `考研驾驶舱/${rootFile}` : `考研驾驶舱/${subdir}/${fileName}`;
       const actualFileName = isRootAllowed ? rootFile : fileName;
-      document.getElementById('confirmModalTitle').textContent = isNew ? '🆕 确认新建 Markdown 文件' : '📝 确认更新笔记文件';
-      document.getElementById('confirmModalDesc').innerHTML =
-        `目标路径：<strong style="color:var(--text-main);font-family:var(--font-mono);">${relPath}</strong>` +
-        (state.isDemo ? ' <span style="color:var(--ink-purple);">（当前为内存/降级模式，可点「导出 .md」下载保存，或点确认更新内存视图）</span>' : '');
-      document.getElementById('confirmSafetyNote').textContent = safetyNote || (isNew
-        ? '🔒 安全校验通过：仅在「考研驾驶舱/」下新建文件，严格遵循官方模板英文字段。'
-        : '🔒 安全校验通过：仅更新目标字段/勾选位，原文件其余 Markdown 正文、表格与注释将 100% 字节级原样保留。');
-      document.getElementById('confirmYamlPreview').textContent = previewText;
 
-      const dlBtn = document.getElementById('btnDownloadMd');
-      if (dlBtn) {
-        dlBtn.style.display = state.isDemo ? 'inline-flex' : 'none';
-        dlBtn.onclick = () => {
-          const blob = new Blob([fullContent], { type: 'text/markdown;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = actualFileName;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast(`⬇️ 已导出 ${actualFileName}`);
-        };
-      }
-
-      state.pendingWriteJob = async () => {
+      const executeWriteJob = async () => {
         if (state.syncMode === 'local' && !state.isDemo && state.cockpitHandle) {
           const targetDir = isRootAllowed
             ? state.cockpitHandle
@@ -5810,11 +6567,49 @@
           return;
         }
         onCommitted(fullContent);
+        const savedOk = commitToLocalVault({ subdir, rootFile, fileName: actualFileName, fullContent, markDirty: true });
         closeConfirmModal();
+        updateConnectionUI();
         refreshAllViews();
-        showToast(`✅ 内存状态已更新：${actualFileName}`);
+        if (state.demoSampleLoaded) {
+          showToast(`✅ 演示内存已更新（不写入本地存档）：${actualFileName}`);
+        } else if (savedOk) {
+          showToast(`💾 已保存至本地存档：${actualFileName}`);
+        }
       };
 
+      if (allowFastWrite && isFastWriteEnabled()) {
+        executeWriteJob().catch((err) => {
+          showToast('❌ 保存失败：' + (err && err.message ? err.message : err));
+        });
+        return;
+      }
+
+      document.getElementById('confirmModalTitle').textContent = isNew ? '🆕 确认新建 Markdown 文件' : '📝 确认更新笔记文件';
+      document.getElementById('confirmModalDesc').innerHTML =
+        `目标路径：<strong style="color:var(--text-main);font-family:var(--font-mono);">${relPath}</strong>` +
+        (state.syncMode === 'none' ? ' <span style="color:var(--ink-purple);">（独立模式：将保存至浏览器本地存档，也可点「导出 .md」）</span>' : '');
+      document.getElementById('confirmSafetyNote').textContent = safetyNote || (isNew
+        ? '🔒 安全校验通过：仅在「考研驾驶舱/」下新建文件，严格遵循官方模板英文字段。'
+        : '🔒 安全校验通过：仅更新目标字段/勾选位，原文件其余 Markdown 正文、表格与注释将 100% 字节级原样保留。');
+      document.getElementById('confirmYamlPreview').textContent = previewText;
+
+      const dlBtn = document.getElementById('btnDownloadMd');
+      if (dlBtn) {
+        dlBtn.style.display = (state.isDemo || state.syncMode === 'none') ? 'inline-flex' : 'none';
+        dlBtn.onclick = () => {
+          const blob = new Blob([fullContent], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = actualFileName;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`⬇️ 已导出 ${actualFileName}`);
+        };
+      }
+
+      state.pendingWriteJob = executeWriteJob;
       document.getElementById('confirmModal').classList.add('open');
     }
 
@@ -5832,12 +6627,23 @@
       const btnGh = document.getElementById('btnOpenGhModal');
       const btnToggleDemo = document.getElementById('btnToggleDemoSample');
       const btnReload = document.getElementById('btnReloadVault');
+      const btnExportVault = document.getElementById('btnExportLocalVault');
+      const chkPreview = document.getElementById('chkPreviewBeforeWrite');
       const bannerEl = document.getElementById('connectBanner');
       if (bannerEl) bannerEl.style.display = state.bannerDismissed ? 'none' : 'block';
       if (btnGh) btnGh.style.display = 'inline-flex';
+      if (chkPreview) chkPreview.checked = !isFastWriteEnabled();
+      if (btnExportVault) btnExportVault.classList.toggle('btn-quota-highlight', Boolean(state.quotaExceeded));
       updateGhQueueUI();
 
       btnTop.className = 'conn-pill';
+
+      const applyQuotaBadgeIfNeeded = () => {
+        if (state.quotaExceeded) {
+          btnTop.classList.add('quota-warn');
+          txtTop.textContent = '存储已满';
+        }
+      };
 
       // 优先展示 GitHub 云同步状态（桌面与安卓通用）
       if (state.syncMode === 'github') {
@@ -5864,30 +6670,37 @@
         btnToggleDemo.style.display = 'none';
         btnReload.style.display = 'inline-flex';
         if (btnGh) btnGh.textContent = '☁️ 云同步设置';
+        applyQuotaBadgeIfNeeded();
         return;
       }
 
       if (btnGh) btnGh.textContent = '☁️ GitHub 云同步';
       btnPick.style.display = state.fsSupported ? 'inline-flex' : 'none';
 
+      const localVault = readLocalVault();
+      const dirtyCnt = getDirtyCount(localVault);
+
       if (!state.fsSupported) {
-        btnTop.classList.add('demo');
-        txtTop.textContent = state.demoSampleLoaded ? '样例' : '未同步';
+        btnTop.classList.add(dirtyCnt > 0 ? 'pending' : 'demo');
+        txtTop.textContent = state.demoSampleLoaded ? '样例' : (dirtyCnt > 0 ? `本地 ${dirtyCnt}改` : (localVault ? '本地存档' : '未同步'));
         bannerMsg.innerHTML = state.demoSampleLoaded
-          ? '<strong>🎭 当前为内置演示样例（非你的真实记录）</strong>：安卓手机/平板推荐点击「<strong>☁️ GitHub 云同步</strong>」绑定私有库 Token 实现跨端实时同步！'
-          : '<strong>📱 安卓手机 / 平板推荐模式</strong>：点击「<strong>☁️ GitHub 云同步</strong>」填入你的私有库 Token，即可与电脑 Obsidian 实时双向同步（断网也可离线打卡）。';
+          ? '<strong>🎭 当前为内置演示样例（不写入本地存档）</strong>：安卓手机/平板推荐点击「<strong>☁️ GitHub 云同步</strong>」绑定私有库，或点「🧹 清空演示数据」回到本地存档。'
+          : (localVault
+            ? `<strong>💾 本地独立存档运行中</strong>：已保存 <strong>${state.diaries.size}</strong> 篇日记、<strong>${state.mistakes.length}</strong> 张错题卡${dirtyCnt > 0 ? `（含 <strong>${dirtyCnt}</strong> 项未传修改）` : ''}。可随时导出 JSON 或连接 GitHub 云同步。`
+            : '<strong>📱 本地独立存档已就绪</strong>：所有打卡与错题自动保存至本机浏览器；也可绑定「<strong>☁️ GitHub 云同步</strong>」跨端同步。');
         btnPick.style.display = 'none';
         btnReconnect.style.display = 'none';
         btnReload.style.display = 'none';
         btnToggleDemo.style.display = 'inline-flex';
         btnToggleDemo.textContent = state.demoSampleLoaded ? '🧹 清空演示数据' : '🎭 预览演示样例';
+        applyQuotaBadgeIfNeeded();
         return;
       }
 
       if (state.syncMode === 'local' && !state.isDemo && state.cockpitHandle) {
         btnTop.classList.add('connected');
         txtTop.textContent = '已连接';
-        bannerMsg.innerHTML = `<strong>🟢 已直连本地「考研驾驶舱」</strong>：真实读取 <strong>${state.lectures.length}</strong> 张闯关卡、<strong>${state.mistakes.length}</strong> 张错题卡、<strong>${state.diaries.size}</strong> 篇打卡日记。每次写入前均会弹窗确认。`;
+        bannerMsg.innerHTML = `<strong>🟢 已直连本地「考研驾驶舱」</strong>：真实读取 <strong>${state.lectures.length}</strong> 张闯关卡、<strong>${state.mistakes.length}</strong> 张错题卡、<strong>${state.diaries.size}</strong> 篇打卡日记。`;
         btnReconnect.style.display = 'none';
         btnToggleDemo.style.display = 'none';
         btnReload.style.display = 'inline-flex';
@@ -5895,28 +6708,59 @@
       } else if (state.demoSampleLoaded) {
         btnTop.classList.add('demo');
         txtTop.textContent = '样例';
-        bannerMsg.innerHTML = '<strong>🎭 当前为内置演示样例（不是你的真实记录）</strong>：用于提前看满数据时的排行榜与图表效果。点击「<strong>🧹 清空演示数据</strong>」立即归零，或连接本地库 / GitHub 云同步。';
+        bannerMsg.innerHTML = '<strong>🎭 当前为内置演示样例（不写入本地存档）</strong>：用于提前看满数据时的排行榜与图表效果。点击「<strong>🧹 清空演示数据</strong>」立即恢复本地存档或归零。';
         btnReconnect.style.display = state.savedHandle ? 'inline-flex' : 'none';
         btnReload.style.display = 'none';
         btnToggleDemo.style.display = 'inline-flex';
         btnToggleDemo.textContent = '🧹 清空演示数据';
       } else if (state.savedHandle) {
         btnTop.classList.add('pending');
-        txtTop.textContent = '待恢复';
-        bannerMsg.innerHTML = `<strong>🔗 已记住上次目录「${state.savedHandle.name}」</strong>：浏览器重启后需要点击一次授权，当前为空白初始态（<strong>0 题 / 0 Boss / 0 XP</strong>）。点「<strong>🔗 一键恢复上次目录</strong>」读取真实笔记，或用「<strong>☁️ GitHub 云同步</strong>」。`;
+        txtTop.textContent = dirtyCnt > 0 ? `本地 ${dirtyCnt}改` : '待恢复';
+        bannerMsg.innerHTML = `<strong>🔗 已记住上次目录「${escapeHtml(state.savedHandle.name)}」</strong>：${localVault ? `当前展示本地存档（${state.diaries.size} 篇日记 / ${state.mistakes.length} 张错题卡${dirtyCnt > 0 ? `，含 ${dirtyCnt} 项未同步` : ''}）` : '当前为空白初始态'}。点「<strong>🔗 恢复上次目录</strong>」连接 Obsidian 库。`;
         btnReconnect.style.display = 'inline-flex';
         btnReload.style.display = 'none';
         btnToggleDemo.style.display = 'inline-flex';
         btnToggleDemo.textContent = '🎭 预览演示样例';
       } else {
-        btnTop.classList.add('demo');
-        txtTop.textContent = '未同步';
-        bannerMsg.innerHTML = '<strong>⚪ 当前为空白初始态（0 题 / 0 Boss / 0 XP）</strong>：桌面端可点「<strong>📂 连接库目录</strong>」，手机/平板可点「<strong>☁️ GitHub 云同步</strong>」绑定私有库。';
+        btnTop.classList.add(dirtyCnt > 0 ? 'pending' : 'demo');
+        txtTop.textContent = dirtyCnt > 0 ? `本地 ${dirtyCnt}改` : (localVault ? '本地存档' : '未同步');
+        bannerMsg.innerHTML = localVault
+          ? `<strong>💾 本地独立存档运行中</strong>：已保存 <strong>${state.diaries.size}</strong> 篇日记、<strong>${state.mistakes.length}</strong> 张错题卡${dirtyCnt > 0 ? `（含 <strong>${dirtyCnt}</strong> 项未同步修改）` : ''}。可随时导出 JSON 或连接 Obsidian / GitHub。`
+          : '<strong>⚪ 本地独立存档已就绪（0 题 / 0 Boss）</strong>：常规打卡自动落盘本机，也可点「<strong>📂 连接库目录</strong>」或「<strong>☁️ GitHub 云同步</strong>」。';
         btnReconnect.style.display = 'none';
         btnReload.style.display = 'none';
         btnToggleDemo.style.display = 'inline-flex';
         btnToggleDemo.textContent = '🎭 预览演示样例';
       }
+      applyQuotaBadgeIfNeeded();
+    }
+
+    async function connectLocalHandleWithReconcile(cockpit) {
+      const localVault = readLocalVault();
+      if (hasDirtyLocalVault(localVault)) {
+        openReconcileModal({
+          targetLabel: `本地 Obsidian 目录 (${cockpit.name})`,
+          vault: localVault,
+          onPushDirty: async () => {
+            await pushDirtyVaultToLocalHandle(cockpit, localVault);
+            await loadAllFromCockpitHandle(cockpit);
+            showToast('🎉 已同步本地修改并连接「考研驾驶舱」目录！');
+          },
+          onBackupAndLoad: async () => {
+            await loadAllFromCockpitHandle(cockpit);
+            showToast('🎉 已备份本地 JSON 并连接「考研驾驶舱」目录！');
+          },
+          onStayLocal: () => {
+            state.syncMode = 'none';
+            state.isDemo = true;
+            updateConnectionUI();
+            refreshAllViews();
+          }
+        });
+        return;
+      }
+      await loadAllFromCockpitHandle(cockpit);
+      showToast('🎉 成功连接「考研驾驶舱」目录！');
     }
 
     async function handlePickDirectory() {
@@ -5929,8 +6773,7 @@
         const cockpit = await resolveCockpitDirHandle(picked);
         await saveDirHandleToIDB(cockpit);
         state.savedHandle = cockpit;
-        await loadAllFromCockpitHandle(cockpit);
-        showToast('🎉 成功连接「考研驾驶舱」目录！');
+        await connectLocalHandleWithReconcile(cockpit);
       } catch (err) {
         if (err && err.name !== 'AbortError') {
           alert(err.message || '连接目录失败');
@@ -5944,10 +6787,9 @@
         const perm = await state.savedHandle.requestPermission({ mode: 'readwrite' });
         if (perm === 'granted') {
           const cockpit = await resolveCockpitDirHandle(state.savedHandle);
-          await loadAllFromCockpitHandle(cockpit);
-          showToast('🔗 已恢复本地库连接！');
+          await connectLocalHandleWithReconcile(cockpit);
         } else {
-          showToast('未授予目录读写权限，仍处于演示模式');
+          showToast('未授予目录读写权限，仍处于本地模式');
         }
       } catch (err) {
         alert('恢复连接失败，请重新选择目录：' + (err.message || err));
@@ -6306,7 +7148,8 @@
       const msg = Object.assign({ type: 'KAOYAN_OPEN_HANDBOOK' }, payload || {});
       if (window.parent && window.parent !== window) {
         try {
-          window.parent.postMessage(msg, '*');
+          const targetOrigin = window.location.protocol === 'file:' ? '*' : window.location.origin;
+          window.parent.postMessage(msg, targetOrigin);
           return;
         } catch (_) {}
       }
@@ -6349,6 +7192,7 @@
           subdir: '日记',
           fileName,
           isNew: false,
+          allowFastWrite: true,
           previewText: yamlPreview,
           fullContent,
           onCommitted: (written) => {
@@ -6406,6 +7250,7 @@
           subdir: '日记',
           fileName,
           isNew: true,
+          allowFastWrite: true,
           previewText: templateDoc,
           fullContent: templateDoc,
           onCommitted: (written) => {
@@ -6580,6 +7425,7 @@
         rootFile: '进度-英语与电路.md',
         fileName: '进度-英语与电路.md',
         isNew: false,
+        allowFastWrite: true,
         previewText,
         fullContent,
         safetyNote: '🔒 安全校验通过：仅外科手术式替换「考研驾驶舱/进度-英语与电路.md」内对应勾选符，完整保留 YAML、标题与所有 [[双链]]。',
@@ -6878,6 +7724,7 @@
         subdir: '闯关卡',
         fileName: lec.fileName,
         isNew: false,
+        allowFastWrite: true,
         previewText,
         fullContent,
         safetyNote: '🔒 安全校验通过：仅更新 YAML Frontmatter 与「## 🎨 三色记录」三行题号，其余正文、Markdown 表格、闯关清单与注释 100% 字节级原样保留。',
@@ -7001,17 +7848,24 @@
       state.pendingWriteJob = async () => {
         for (const p of plan) {
           const { fullContent } = buildUpdatedMarkdown(p.m.parsed, { next_redo: p.nextRedo }, MISTAKE_SCHEMA_ORDER);
-          if (!state.isDemo && state.cockpitHandle) {
+          if (state.syncMode === 'local' && !state.isDemo && state.cockpitHandle) {
             const dir = await state.cockpitHandle.getDirectoryHandle('错题卡', { create: true });
             const fh = await dir.getFileHandle(p.m.fileName, { create: false });
             const w = await fh.createWritable();
             await w.write(fullContent);
             await w.close();
+          } else if (state.syncMode === 'github') {
+            const relPath = `考研驾驶舱/错题卡/${p.m.fileName}`;
+            await updateSnapshotEntry(relPath, fullContent);
+            await pushOrQueueGitHubWrite(relPath, fullContent);
+          } else {
+            commitToLocalVault({ subdir: '错题卡', fileName: p.m.fileName, fullContent, markDirty: true });
           }
           p.m.parsed = parseMarkdownFile(fullContent);
           p.m.data = p.m.parsed.data;
         }
         closeConfirmModal();
+        updateConnectionUI();
         refreshAllViews();
         showToast(`⚖️ 已削峰顺延 ${plan.length} 道错题，今天专注打掉前 5 道就稳了！`);
       };
@@ -7108,6 +7962,12 @@
       const navBadge = document.getElementById('bossNavBadge');
       navBadge.textContent = dueList.length;
       navBadge.style.display = dueList.length > 0 ? 'inline-block' : 'none';
+
+      const createBossDetails = document.getElementById('createBossDetails');
+      if (createBossDetails && state._lastBossAutoCount !== state.mistakes.length) {
+        state._lastBossAutoCount = state.mistakes.length;
+        createBossDetails.open = state.mistakes.length === 0;
+      }
 
       const activeListRaw = state.bossFilter === 'due' ? dueList : (state.bossFilter === 'cooling' ? coolList : slainList);
       const qSearch = (document.getElementById('bossSearchInput')?.value || '').trim().toLowerCase();
@@ -7228,6 +8088,7 @@
         subdir: '错题卡',
         fileName: m.fileName,
         isNew: false,
+        allowFastWrite: true,
         previewText: diffBanner + yamlPreview,
         fullContent,
         onCommitted: (written) => {
@@ -7317,6 +8178,7 @@
         subdir: '错题卡',
         fileName,
         isNew: true,
+        allowFastWrite: true,
         previewText: mdContent,
         fullContent: mdContent,
         onCommitted: (written) => {
@@ -7335,9 +8197,10 @@
     }
 
     /* =========================================================
-       分区 9：模块四 —— 口诀闪卡（内置 6 标杆 + 错题卡 mantra，模糊优先）
+       分区 9：模块四 —— 口诀闪卡（FSRS-6 调度 · 双向主动召回 · 36 张数一高频卡片）
        ========================================================= */
     const FC_STORAGE_KEY = 'kaoyan_flashcard_marks_v1';
+    const FC_FSRS_KEY = 'kaoyan_fc_fsrs_v1';
 
     function getFcMarks() {
       try {
@@ -7347,17 +8210,41 @@
       }
     }
 
+    function getFcFsrsMap() {
+      const raw = safeGetItem(FC_FSRS_KEY, '');
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+        } catch (_) {}
+      }
+      // 从旧版 kaoyan_flashcard_marks_v1 确定性迁移到 FSRS-6
+      const legacy = getFcMarks();
+      const migrated = {};
+      const now = Date.now();
+      let changed = false;
+      Object.entries(legacy).forEach(([id, mark]) => {
+        if (window.KaoyanFSRS && typeof window.KaoyanFSRS.migrateLegacy === 'function') {
+          const entry = window.KaoyanFSRS.migrateLegacy('quest', mark, now);
+          if (entry) {
+            migrated[id] = entry;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        safeSetItem(FC_FSRS_KEY, JSON.stringify(migrated));
+      }
+      return migrated;
+    }
+
+    function saveFcFsrsMap(map) {
+      safeSetItem(FC_FSRS_KEY, JSON.stringify(map));
+    }
+
     const fcUndoStack = [];
 
-    function setFcMark(id, status, pushUndo = true) {
-      const marks = getFcMarks();
-      if (pushUndo) {
-        fcUndoStack.push({ id, prevStatus: marks[id] || null, prevIndex: state.fcIndex });
-        if (fcUndoStack.length > 30) fcUndoStack.shift();
-      }
-      if (status === null) delete marks[id];
-      else marks[id] = status; // 'forgot' | 'fuzzy' | 'known'
-      safeSetItem(FC_STORAGE_KEY, JSON.stringify(marks));
+    function updateFcUndoBtn() {
       const undoBtn = document.getElementById('btnFcUndo');
       if (undoBtn) undoBtn.disabled = fcUndoStack.length === 0;
     }
@@ -7365,10 +8252,22 @@
     function undoLastFlashcard() {
       const last = fcUndoStack.pop();
       if (!last) return;
-      setFcMark(last.id, last.prevStatus, false);
-      state.fcIndex = Math.max(0, last.prevIndex);
-      rebuildFlashcardQueue();
-      showToast('↩️ 已撤销上一次闪卡评级');
+      const fsrsMap = getFcFsrsMap();
+      if (last.prevEntry === null) delete fsrsMap[last.id];
+      else fsrsMap[last.id] = last.prevEntry;
+      saveFcFsrsMap(fsrsMap);
+
+      const allById = new Map(buildAllFlashcards().map(c => [c.id, c]));
+      if (Array.isArray(last.prevQueueIds)) {
+        state.fcQueue = last.prevQueueIds.map(id => allById.get(id)).filter(Boolean);
+      }
+      state.fcIndex = Math.max(0, Math.min(last.prevIndex || 0, Math.max(0, state.fcQueue.length - 1)));
+      state.fcFlipped = Boolean(last.prevFlipped);
+      updateFcUndoBtn();
+      updateFcStatsBadges(fsrsMap, buildAllFlashcards());
+      renderCurrentFlashcard();
+      if (typeof window.__kaoyanEmitDueSummary === 'function') window.__kaoyanEmitDueSummary();
+      showToast('↩️ 已撤销上一次 FSRS 评级与队列进度');
     }
 
     function renderMantraAtlas() {
@@ -7378,15 +8277,15 @@
       const q = (document.getElementById('fcAtlasSearch')?.value || '').trim().toLowerCase();
       const rows = buildAllFlashcards().filter(c => {
         if (!q) return true;
-        return `${c.mantra} ${c.point} ${c.bound} ${c.scene || ''}`.toLowerCase().includes(q);
+        return `${c.subject || ''} ${c.mantra} ${c.point} ${c.bound} ${c.scene || ''}`.toLowerCase().includes(q);
       });
       cntEl.textContent = `共 ${rows.length} 条`;
       tbody.innerHTML = rows.map(c => `
         <tr>
           <td style="font-weight:700;color:var(--ink-primary);white-space:nowrap;">${escapeHtml(c.mantra)}</td>
-          <td>${escapeHtml(c.point)}</td>
+          <td><span class="tag-pill" style="background:var(--bg-elevated);border:1px solid var(--border);margin-right:4px;">${escapeHtml(c.subject || '高数')}</span>${escapeHtml(c.point)}</td>
           <td style="color:var(--text-muted);">${escapeHtml(c.bound)}</td>
-          <td style="white-space:nowrap;">${c.labKey ? `<button class="btn btn-ghost btn-sm btn-atlas-lab" data-lab="${c.labKey}">🧪 进实验</button>` : '<span style="color:var(--text-dim);">—</span>'}</td>
+          <td style="white-space:nowrap;">${c.labKey ? `<button class="btn btn-ghost btn-sm btn-atlas-lab" data-lab="${escapeAttr(c.labKey)}">🧪 进实验</button>` : '<span style="color:var(--text-dim);">—</span>'}</td>
         </tr>
       `).join('');
       tbody.querySelectorAll('.btn-atlas-lab').forEach(btn => {
@@ -7400,10 +8299,19 @@
         const mantra = String(m.data.mantra || '').trim();
         if (!mantra) return;
         const secs = parseBossBodySections(m.parsed.body);
+        const subj = String(m.data.subject || '高数').trim();
+        const lec = String(m.data.lecture || '').trim();
+        const src = String(m.data.source || '').trim();
+        const cause = String(m.data.cause || '思路').trim();
+        const problemSnippet = secs.problem ? secs.problem.slice(0, 120) : '';
         cards.push({
           id: `mistake_${m.fileName}`,
+          subject: subj,
           mantra,
-          point: `${m.data.subject || '高数'} · ${m.data.lecture || ''} ${m.data.source || ''}（错因：${m.data.cause || '思路'}）`,
+          examPrompt: problemSnippet
+            ? `${subj} · ${lec} ${src}（${cause}）：${problemSnippet}`
+            : `${subj} · ${lec} ${src}（错因：${cause}）—— 回忆触发口诀与第一步动作`,
+          point: `${subj} · ${lec} ${src}（错因：${cause}）`,
           scene: secs.solution ? `触发动作：${secs.solution}` : '遇到同类条件反射出招，不靠死算硬磕',
           bound: secs.stuck ? `易错卡点：${secs.stuck}` : '回看原错题卡核对适用条件与反例',
           hook: `来自错题卡 ${m.fileName}（复做次数：${Number(m.data.redo_count) || 0}/3）`,
@@ -7414,73 +8322,189 @@
       return cards;
     }
 
-    function rebuildFlashcardQueue() {
-      const marks = getFcMarks();
-      const all = buildAllFlashcards();
-
-      let fuzzyCnt = 0, knownCnt = 0, newCnt = 0;
-      all.forEach(c => {
-        const st = marks[c.id];
-        if (st === 'fuzzy' || st === 'forgot') fuzzyCnt++;
-        else if (st === 'known') knownCnt++;
-        else newCnt++;
+    function updateFcStatsBadges(fsrsMap, allCards) {
+      const now = Date.now();
+      let dueCnt = 0, fuzzyCnt = 0, newCnt = 0, knownCnt = 0;
+      allCards.forEach(c => {
+        const st = fsrsMap[c.id];
+        const isDue = window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(st, now) : true;
+        if (isDue) dueCnt++;
+        if (!st || !st.state || st.state === 'new') {
+          newCnt++;
+        } else if (st.state === 'relearning' || st.interval <= 1) {
+          fuzzyCnt++;
+        } else if (!isDue) {
+          knownCnt++;
+        } else {
+          fuzzyCnt++;
+        }
       });
+      const dueEl = document.getElementById('fcDueCnt');
+      if (dueEl) dueEl.textContent = dueCnt;
       document.getElementById('fcFuzzyCnt').textContent = fuzzyCnt;
       document.getElementById('fcNewCnt').textContent = newCnt;
       document.getElementById('fcKnownCnt').textContent = knownCnt;
+      return dueCnt;
+    }
+
+    function rebuildFlashcardQueue() {
+      const fsrsMap = getFcFsrsMap();
+      const all = buildAllFlashcards();
+      const now = Date.now();
+
+      updateFcStatsBadges(fsrsMap, all);
 
       let filtered = all.filter(c => {
-        if (state.fcFilter === 'fuzzy') return marks[c.id] === 'fuzzy' || marks[c.id] === 'forgot';
+        if (state.fcSubject !== 'all' && c.subject !== state.fcSubject) return false;
+        const st = fsrsMap[c.id];
+        if (state.fcFilter === 'due') {
+          return window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(st, now) : true;
+        }
+        if (state.fcFilter === 'fuzzy') {
+          return Boolean(st && (st.state === 'relearning' || st.interval <= 1 || st.lapses > 0));
+        }
         if (state.fcFilter === 'builtin') return c.tier === 'builtin';
-        if (state.fcFilter === 'high94') return c.tier === 'high94';
+        if (state.fcFilter === 'high94') return c.builtin === true;
         if (state.fcFilter === 'mistake') return c.tier === 'mistake';
         return true;
       });
 
-      // 排序权重：忘了(0) -> 模糊(1) -> 未标(2) -> 秒杀记住(3)
-      const weight = (c) => marks[c.id] === 'forgot' ? 0 : (marks[c.id] === 'fuzzy' ? 1 : (marks[c.id] === 'known' ? 3 : 2));
-      filtered.sort((a, b) => weight(a) - weight(b));
+      // 排序权重：relearning(0) -> 到期review(1) -> new(2) -> 未到期review(3)
+      const weight = (c) => {
+        const st = fsrsMap[c.id];
+        if (!st || !st.state || st.state === 'new') return 2;
+        if (st.state === 'relearning') return 0;
+        const isDue = window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(st, now) : true;
+        return isDue ? 1 : 3;
+      };
+      filtered.sort((a, b) => {
+        const wa = weight(a), wb = weight(b);
+        if (wa !== wb) return wa - wb;
+        const da = (fsrsMap[a.id] && fsrsMap[a.id].due) || 0;
+        const db = (fsrsMap[b.id] && fsrsMap[b.id].due) || 0;
+        return da - db;
+      });
 
       state.fcQueue = filtered;
+      state.fcSessionTotal = filtered.length;
       if (state.fcIndex >= filtered.length) state.fcIndex = 0;
       state.fcFlipped = false;
+      updateFcUndoBtn();
       renderCurrentFlashcard();
       renderMantraAtlas();
+    }
+
+    function updateFcButtonPreviews(cardState) {
+      const btn1 = document.getElementById('btnFcForgot');
+      const btn2 = document.getElementById('btnFcFuzzy');
+      const btn3 = document.getElementById('btnFcKnown');
+      if (!btn1 || !btn2 || !btn3) return;
+      if (window.KaoyanFSRS && typeof window.KaoyanFSRS.preview3 === 'function') {
+        const p = window.KaoyanFSRS.preview3(cardState || null, Date.now());
+        btn1.textContent = `🔁 忘了重来 · ${window.KaoyanFSRS.formatInterval(p[1])} (1)`;
+        btn2.textContent = `🌫️ 模糊加练 · ${window.KaoyanFSRS.formatInterval(p[2])} (2)`;
+        btn3.textContent = `⚡ 0.5秒秒杀 · ${window.KaoyanFSRS.formatInterval(p[3])} (3)`;
+      } else {
+        btn1.textContent = '🔁 忘了重来 (1)';
+        btn2.textContent = '🌫️ 模糊加练 (2)';
+        btn3.textContent = '⚡ 0.5秒秒杀 (3)';
+      }
     }
 
     function renderCurrentFlashcard() {
       const box3d = document.getElementById('flashcard3d');
       box3d.classList.toggle('flipped', state.fcFlipped);
 
+      const frontEl = document.getElementById('fcFrontMantra');
+      const hintEl = document.getElementById('fcFrontHint');
+      const doneBtn = document.getElementById('btnFcDoneReview');
+      const fsrsInfoEl = document.getElementById('fcBackFSRSInfo');
+
+      if (hintEl) {
+        hintEl.textContent = '空格翻面 ｜ 1 忘了 ｜ 2 模糊 ｜ 3 秒杀 ｜ Z 撤回';
+      }
+
       if (state.fcQueue.length === 0) {
         document.getElementById('fcProgressText').textContent = '0 / 0 张';
-        document.getElementById('fcFrontMantra').textContent = '当前筛选下暂无口诀卡';
-        document.getElementById('fcBackTitle').textContent = '暂无卡片';
-        document.getElementById('fcBackPoint').textContent = '可在错题卡中填写 mantra 字段自动导入，或切换上方筛选标签';
+        const pFill = document.getElementById('fcProgressFill');
+        if (pFill) pFill.style.width = '100%';
+        frontEl.className = 'fc-mantra';
+        frontEl.textContent = state.fcFilter === 'due'
+          ? '🎉 今日口诀已全部刷完！'
+          : '当前筛选下暂无口诀卡';
+        document.getElementById('fcSourceTag').textContent = '今日通关';
+        document.getElementById('fcStateTag').textContent = '已完成';
+        document.getElementById('fcStateTag').style.color = 'var(--ink-success)';
+        document.getElementById('fcBackTitle').textContent = '🎉 本轮口诀已清仓';
+        document.getElementById('fcBackPoint').textContent = '点击下方按钮前往「494公式台」继续 FSRS 复习，或切换「全部队列」复习已学卡片';
         document.getElementById('fcBackScene').textContent = '—';
         document.getElementById('fcBackBound').textContent = '—';
         document.getElementById('fcBackHook').textContent = '—';
+        if (fsrsInfoEl) fsrsInfoEl.textContent = '明日到期的卡片将自动加入今日队列';
+        if (doneBtn) doneBtn.style.display = 'inline-flex';
+        const labBtn = document.getElementById('btnFcOpenLab');
+        if (labBtn) labBtn.style.display = 'none';
+        updateFcButtonPreviews(null);
         return;
       }
 
+      if (doneBtn) doneBtn.style.display = 'none';
       const card = state.fcQueue[state.fcIndex];
-      const marks = getFcMarks();
-      const st = marks[card.id];
+      const fsrsMap = getFcFsrsMap();
+      const st = fsrsMap[card.id] || null;
+      const now = Date.now();
+      const isDue = window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(st, now) : true;
 
-      document.getElementById('fcProgressText').textContent = `第 ${state.fcIndex + 1} / ${state.fcQueue.length} 张（空格翻面 · 1忘 2模 3秒 · Z撤）`;
+      document.getElementById('fcProgressText').textContent = `第 ${state.fcIndex + 1} / ${state.fcQueue.length} 张`;
       const pFill = document.getElementById('fcProgressFill');
       if (pFill) pFill.style.width = `${Math.round(((state.fcIndex + 1) / state.fcQueue.length) * 100)}%`;
-      document.getElementById('fcSourceTag').textContent =
-        card.tier === 'builtin' ? '🏛️ 6大标杆口诀' : (card.tier === 'high94' ? '🧠 94高频口诀' : '⚔️ 错题实战口诀');
-      document.getElementById('fcStateTag').textContent = st === 'forgot' ? '🔁 忘了重来（置顶）' : (st === 'fuzzy' ? '🌫️ 模糊（优先）' : (st === 'known' ? '⚡ 0.5秒秒杀' : '⚪ 未标记'));
-      document.getElementById('fcStateTag').style.color = st === 'forgot' ? 'var(--ink-danger)' : (st === 'fuzzy' ? 'var(--ink-warning)' : (st === 'known' ? 'var(--ink-success)' : 'var(--text-muted)'));
 
-      document.getElementById('fcFrontMantra').textContent = card.mantra;
+      const subjTag = card.subject || '高数';
+      document.getElementById('fcSourceTag').textContent =
+        card.tier === 'builtin'
+          ? `🏛️ 标杆 · ${subjTag}`
+          : (card.tier === 'high94' ? `🧠 高频 · ${subjTag}` : `⚔️ 错题 · ${subjTag}`);
+
+      const stateTag = document.getElementById('fcStateTag');
+      if (!st || !st.state || st.state === 'new') {
+        stateTag.textContent = '⚪ 新卡';
+        stateTag.style.color = 'var(--text-muted)';
+      } else if (st.state === 'relearning') {
+        stateTag.textContent = `🔁 重学中 (失误${st.lapses || 1})`;
+        stateTag.style.color = 'var(--ink-danger)';
+      } else if (isDue) {
+        stateTag.textContent = `⏰ 今日到期 (${st.interval || 1}天)`;
+        stateTag.style.color = 'var(--ink-warning)';
+      } else {
+        stateTag.textContent = `⚡ 已排期 (${st.interval || 1}天后)`;
+        stateTag.style.color = 'var(--ink-success)';
+      }
+
+      if (state.fcDirection === 'exam') {
+        frontEl.className = 'fc-exam-prompt';
+        if (card.builtin && card.clozeHtml) {
+          frontEl.innerHTML = card.clozeHtml;
+        } else {
+          // 严禁把用户输入文本拼接进 innerHTML，统一走 textContent
+          frontEl.textContent = card.examPrompt || card.point || card.mantra;
+        }
+      } else {
+        frontEl.className = 'fc-mantra';
+        frontEl.textContent = card.mantra;
+      }
+
       document.getElementById('fcBackTitle').textContent = card.mantra;
       document.getElementById('fcBackPoint').textContent = card.point;
       document.getElementById('fcBackScene').textContent = card.scene || '看到题干信号 → 0.5 秒触发条件反射动作';
       document.getElementById('fcBackBound').textContent = card.bound;
       document.getElementById('fcBackHook').textContent = card.hook || '结合《94 口诀手册》与母题检验边界';
+      if (fsrsInfoEl) {
+        fsrsInfoEl.textContent = st && st.reps
+          ? `FSRS 稳定度 S=${Number(st.s || 0).toFixed(1)}天 · 难度 D=${Number(st.d || 5).toFixed(1)} · 已复习 ${st.reps} 次`
+          : '首次学习 · 选 1 忘了将在本轮末尾立刻再练一次';
+      }
+
+      updateFcButtonPreviews(st);
 
       const labBtn = document.getElementById('btnFcOpenLab');
       if (labBtn) {
@@ -7494,27 +8518,68 @@
       }
     }
 
-    function markCurrentFlashcard(markType) {
+    function markCurrentFlashcard(gradeOrKey) {
       if (state.fcQueue.length === 0) return;
+      const gradeMap = { forgot: 1, fuzzy: 2, known: 3, 1: 1, 2: 2, 3: 3 };
+      const grade = gradeMap[gradeOrKey] || 3;
       const curCard = state.fcQueue[state.fcIndex];
-      setFcMark(curCard.id, markType);
+      const fsrsMap = getFcFsrsMap();
+      const prevEntry = fsrsMap[curCard.id] ? { ...fsrsMap[curCard.id] } : null;
 
-      // 若标记模糊，保持优先并切到下一张待刷卡；若全部刷一轮则重新按模糊优先排队列
+      fcUndoStack.push({
+        id: curCard.id,
+        prevEntry,
+        prevQueueIds: state.fcQueue.map(c => c.id),
+        prevIndex: state.fcIndex,
+        prevFlipped: state.fcFlipped
+      });
+      if (fcUndoStack.length > 30) fcUndoStack.shift();
+      updateFcUndoBtn();
+
+      const now = Date.now();
+      const nextEntry = window.KaoyanFSRS
+        ? window.KaoyanFSRS.next(prevEntry, grade, now)
+        : { state: grade === 1 ? 'relearning' : 'review', interval: grade === 1 ? 0 : (grade === 2 ? 1 : 3), due: now + (grade === 1 ? 600000 : 86400000) };
+      fsrsMap[curCard.id] = nextEntry;
+      saveFcFsrsMap(fsrsMap);
+
+      const all = buildAllFlashcards();
+      updateFcStatsBadges(fsrsMap, all);
+
+      if (grade === 1) {
+        // Again(1)：将忘了的卡移至当前会话队列末尾，实现同轮立即可再练
+        state.fcQueue.splice(state.fcIndex, 1);
+        state.fcQueue.push(curCard);
+        if (state.fcIndex >= state.fcQueue.length) state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderCurrentFlashcard();
+        if (typeof window.__kaoyanEmitDueSummary === 'function') window.__kaoyanEmitDueSummary();
+        showToast('🔁 已移至本轮队尾再练一次 (10分钟重学)');
+        return;
+      }
+
+      if (state.fcFilter === 'due') {
+        state.fcQueue.splice(state.fcIndex, 1);
+        if (state.fcIndex >= state.fcQueue.length) state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderCurrentFlashcard();
+        if (typeof window.__kaoyanEmitDueSummary === 'function') window.__kaoyanEmitDueSummary();
+        if (state.fcQueue.length === 0) {
+          showToast('🎉 今日到期口诀已全部过完！');
+        }
+        return;
+      }
+
       if (state.fcIndex + 1 < state.fcQueue.length) {
         state.fcIndex++;
         state.fcFlipped = false;
-        // 同步更新顶部统计计数
-        const marks = getFcMarks();
-        const all = buildAllFlashcards();
-        document.getElementById('fcFuzzyCnt').textContent = all.filter(c => marks[c.id] === 'fuzzy' || marks[c.id] === 'forgot').length;
-        document.getElementById('fcKnownCnt').textContent = all.filter(c => marks[c.id] === 'known').length;
-        document.getElementById('fcNewCnt').textContent = all.filter(c => !marks[c.id]).length;
         renderCurrentFlashcard();
       } else {
         state.fcIndex = 0;
         rebuildFlashcardQueue();
-        showToast('🔄 本轮闪卡已过完，已按「模糊优先」重新排好队列！');
+        showToast('🔄 本轮闪卡已过完，已按 FSRS 到期优先重排队列！');
       }
+      if (typeof window.__kaoyanEmitDueSummary === 'function') window.__kaoyanEmitDueSummary();
     }
 
     /* =========================================================
@@ -10228,12 +11293,49 @@
         subdir: '周复盘',
         fileName: `${weekStr}.md`,
         isNew: true,
+        allowFastWrite: false,
         previewText: mdDoc,
         fullContent: mdDoc,
         safetyNote: '🔒 安全校验通过：严格按照《周复盘模板.md》汇总近 7 天真实数据并写入「考研驾驶舱/周复盘/」。',
         onCommitted: () => {}
       });
     }
+
+    window.__kaoyanNavigateQuestTab = function (tab) {
+      const valid = ['today', 'map', 'boss', 'flashcard', 'lab', 'xp', 'stats'];
+      const target = valid.includes(tab) ? tab : 'today';
+      switchMainTab(target);
+      if (typeof window.__kaoyanEmitDueSummary === 'function') {
+        window.__kaoyanEmitDueSummary();
+      }
+    };
+
+    window.__kaoyanEmitDueSummary = function () {
+      try {
+        const today = formatLocalDate();
+        const bossDue = state.mistakes.filter(m => isBossDueToday(m, today)).length;
+        const fsrsMap = getFcFsrsMap();
+        const now = Date.now();
+        const fcDue = buildAllFlashcards().filter(c =>
+          window.KaoyanFSRS ? window.KaoyanFSRS.isDueToday(fsrsMap[c.id], now) : true
+        ).length;
+        const clearedLectures = state.lectures.filter(l => l.data.stage === '已通关').length;
+        const totalLectures = state.lectures.length;
+        if (window.parent && window.parent !== window) {
+          const targetOrigin = window.location.protocol === 'file:' ? '*' : window.location.origin;
+          window.parent.postMessage({
+            type: 'KAOYAN_DUE_SUMMARY',
+            bossDue,
+            fcDue,
+            clearedLectures,
+            totalLectures
+          }, targetOrigin);
+        }
+        return { bossDue, fcDue, clearedLectures, totalLectures };
+      } catch (_) {
+        return { bossDue: 0, fcDue: 0, clearedLectures: 0, totalLectures: 30 };
+      }
+    };
 
     function refreshAllViews() {
       updateCountdownUI();
@@ -10242,6 +11344,7 @@
       const activeBtn = document.querySelector('#navTabs .nav-btn.active');
       const activeTab = (activeBtn && activeBtn.dataset.tab) || 'today';
       renderPanelIfNeeded(activeTab, true);
+      window.__kaoyanEmitDueSummary();
     }
 
     function initEvents() {
@@ -10364,14 +11467,37 @@
       });
       document.getElementById('btnToggleDemoSample').addEventListener('click', () => {
         if (state.demoSampleLoaded) {
-          createEmptyBaselineData();
-          showToast('🧹 已清空演示样例，恢复 0 数据初始态');
+          const localVault = readLocalVault();
+          if (localVault) {
+            restoreFromLocalVault(localVault);
+            showToast('🧹 已清空演示样例，恢复本地独立存档');
+          } else {
+            createEmptyBaselineData();
+            showToast('🧹 已清空演示样例，恢复 0 数据初始态');
+          }
         } else {
           createInitialDemoData();
-          showToast('🎭 已加载演示样例（仅供预览，不会改动你的任何真实文件）');
+          showToast('🎭 已加载演示样例（仅供预览，不会写入本地存档或真实文件）');
         }
         updateConnectionUI();
         refreshAllViews();
+      });
+      document.getElementById('btnExportLocalVault').addEventListener('click', () => {
+        exportLocalVaultJson();
+      });
+      document.getElementById('btnImportLocalVault').addEventListener('click', () => {
+        document.getElementById('importLocalVaultInput').click();
+      });
+      document.getElementById('importLocalVaultInput').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) importLocalVaultJson(f);
+        e.target.value = '';
+      });
+      document.getElementById('btnClearLocalVault').addEventListener('click', handleClearLocalVaultRequest);
+      document.getElementById('chkPreviewBeforeWrite').addEventListener('change', (e) => {
+        const previewOn = e.target.checked;
+        setFastWriteEnabled(!previewOn);
+        showToast(previewOn ? '📝 已开启「写前预览确认」' : '⚡ 已启用极速免弹窗保存（routine 单文件直写）');
       });
       document.getElementById('btnReloadVault').addEventListener('click', async () => {
         if (state.syncMode === 'github') {
@@ -10522,16 +11648,23 @@
         handleBossBattleResult(m.fileName, false);
       });
 
-      // 6. 口诀闪卡事件（3 档评级 + 撤销 + 速查全表）
+      // 6. 口诀闪卡事件（FSRS-6 3 档评级 + 双向切换 + 科目筛选 + 撤销 + 速查全表）
       document.getElementById('flashcard3d').addEventListener('click', () => {
         state.fcFlipped = !state.fcFlipped;
         renderCurrentFlashcard();
       });
-      document.getElementById('btnFcForgot').addEventListener('click', () => markCurrentFlashcard('forgot'));
-      document.getElementById('btnFcFuzzy').addEventListener('click', () => markCurrentFlashcard('fuzzy'));
-      document.getElementById('btnFcKnown').addEventListener('click', () => markCurrentFlashcard('known'));
+      document.getElementById('btnFcForgot').addEventListener('click', () => markCurrentFlashcard(1));
+      document.getElementById('btnFcFuzzy').addEventListener('click', () => markCurrentFlashcard(2));
+      document.getElementById('btnFcKnown').addEventListener('click', () => markCurrentFlashcard(3));
       document.getElementById('btnFcUndo').addEventListener('click', undoLastFlashcard);
       document.getElementById('fcAtlasSearch').addEventListener('input', renderMantraAtlas);
+      document.getElementById('btnFcHandbookReview').addEventListener('click', () => {
+        openMathHandbook({ view: 'review', fromQuest: true, sourceLabel: '口诀闪卡' });
+      });
+      document.getElementById('btnFcDoneReview').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMathHandbook({ view: 'review', fromQuest: true, sourceLabel: '口诀闪卡通关' });
+      });
       document.getElementById('btnFcOpenLab').addEventListener('click', (e) => {
         e.stopPropagation();
         const key = e.currentTarget.dataset.labkey;
@@ -10543,6 +11676,22 @@
           state.fcIndex = 0;
           document.querySelectorAll('.fc-filter').forEach(b => b.classList.toggle('active', b === btn));
           rebuildFlashcardQueue();
+        });
+      });
+      document.querySelectorAll('#fcSubjectChips .fc-subj-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fcSubject = btn.dataset.fcsubj || 'all';
+          state.fcIndex = 0;
+          document.querySelectorAll('#fcSubjectChips .fc-subj-btn').forEach(b => b.classList.toggle('active', b === btn));
+          rebuildFlashcardQueue();
+        });
+      });
+      document.querySelectorAll('#fcDirToggle .fc-dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fcDirection = btn.dataset.fcdir || 'exam';
+          state.fcFlipped = false;
+          document.querySelectorAll('#fcDirToggle .fc-dir-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderCurrentFlashcard();
         });
       });
 
@@ -10560,6 +11709,7 @@
           closeBossQuizModal();
           return;
         }
+        if (document.querySelector('.modal-backdrop.open, #zenOverlay.open')) return;
         if (e.altKey && e.key >= '1' && e.key <= '7') {
           e.preventDefault();
           const tabs = ['today', 'map', 'boss', 'flashcard', 'lab', 'xp', 'stats'];
@@ -10568,20 +11718,20 @@
         }
         const fcPanel = document.getElementById('panel-flashcard');
         if (!fcPanel.classList.contains('active')) return;
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
         if (e.code === 'Space') {
           e.preventDefault();
           state.fcFlipped = !state.fcFlipped;
           renderCurrentFlashcard();
         } else if (e.key === '1') {
           e.preventDefault();
-          markCurrentFlashcard('forgot');
+          markCurrentFlashcard(1);
         } else if (e.key === '2') {
           e.preventDefault();
-          markCurrentFlashcard('fuzzy');
+          markCurrentFlashcard(2);
         } else if (e.key === '3') {
           e.preventDefault();
-          markCurrentFlashcard('known');
+          markCurrentFlashcard(3);
         } else if (e.key.toLowerCase() === 'z') {
           e.preventDefault();
           undoLastFlashcard();
@@ -10636,9 +11786,9 @@
       });
     }
 
-    // 应用启动：默认加载暖纸护眼主题与干净 0 数据初始态；自动恢复本地目录或 GitHub 云同步快照
+    // 应用启动：默认加载暖纸护眼主题与干净 0 数据初始态；自动恢复本地目录、本地独立存档或 GitHub 云同步快照
     window.__kaoyanHandleBack = function () {
-      const modals = ['confirmModal', 'bossQuizModal', 'cmdPaletteModal', 'examDateModal', 'ghSyncModal'];
+      const modals = ['confirmModal', 'bossQuizModal', 'cmdPaletteModal', 'examDateModal', 'ghSyncModal', 'reconcileModal'];
       for (const id of modals) {
         const el = document.getElementById(id);
         if (el && el.classList.contains('open')) {
@@ -10657,6 +11807,10 @@
     async function bootstrap() {
       applyGlassTheme(safeGetItem(THEME_STORAGE_KEY, 'warm-paper'), { silentParent: true });
       createEmptyBaselineData();
+      const initialLocalVault = readLocalVault();
+      if (initialLocalVault) {
+        restoreFromLocalVault(initialLocalVault);
+      }
       initEvents();
       updateNewBossFilenamePreview();
 
@@ -10673,17 +11827,29 @@
             const perm = await saved.queryPermission({ mode: 'readwrite' });
             if (perm === 'granted') {
               const cockpit = await resolveCockpitDirHandle(saved);
-              await loadAllFromCockpitHandle(cockpit);
+              if (hasDirtyLocalVault(initialLocalVault)) {
+                updateConnectionUI();
+                refreshAllViews();
+                await connectLocalHandleWithReconcile(cockpit);
+              } else {
+                await loadAllFromCockpitHandle(cockpit);
+              }
               return;
             }
           } catch (_) {}
         }
       }
 
-      // 若已配置 GitHub 云同步：先加载离线快照秒开，再后台静默拉取最新远端数据
+      // 若已配置 GitHub 云同步：若有未同步本地脏数据则先触发冲突协调，否则秒开快照并静默同步
       const ghCfg = loadGhConfig();
       if (ghCfg) {
         state.ghConfig = ghCfg;
+        if (hasDirtyLocalVault(initialLocalVault)) {
+          updateConnectionUI();
+          refreshAllViews();
+          loadAllFromGitHub({ silent: false });
+          return;
+        }
         const snap = await idbGet('gh_snapshot', 'latest');
         if (snap) {
           applyRawDictToState(snap);

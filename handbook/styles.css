@@ -1418,3 +1418,280 @@ button, a, input, select, summary { touch-action: manipulation; }
 [data-theme="carbon-dark"] .lv-hot { background: rgba(239,68,68,0.2); color: #fca5a5; }
 [data-theme="carbon-dark"] .lv-mid { background: rgba(59,130,246,0.2); color: #93c5fd; }
 [data-theme="carbon-dark"] .lv-ext { background: rgba(148,163,184,0.2); color: #d4d4d8; }
+
+
+/* ══════════════════════════════════════════════════════════════
+   M4 — FSRS-6 Review Queue, Energy Selector, Recall Cue & Error Notes
+══════════════════════════════════════════════════════════════ */
+.review-energy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.review-energy-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.energy-tier-btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+}
+.energy-tier-btn:hover { color: var(--text); border-color: var(--accent); }
+.energy-tier-btn.active {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-bg);
+}
+.review-queue-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--dim);
+  font-weight: 600;
+}
+
+/* Recall Cue Mask (visibility: hidden, never display: none so MathJax renders cleanly) */
+.recall-cue-hint {
+  margin: 8px 0 4px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.recall-cue-hint strong { color: var(--accent-2); }
+
+.formula-wrap {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.formula-wrap.cue-masked:not(.cue-revealed) .formula {
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+.formula-cue-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.formula-cue-cover:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+.formula-wrap.cue-revealed .formula-cue-cover {
+  display: none;
+}
+
+/* FSRS 3-Button Rating Bar */
+.fsrs-rating-bar {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fsrs-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fsrs-status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dim);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.fsrs-rated-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.fsrs-rated-badge.grade-1 { background: var(--red-soft); color: var(--red); }
+.fsrs-rated-badge.grade-2 { background: var(--amber-soft); color: var(--amber); }
+.fsrs-rated-badge.grade-3 { background: var(--green-soft); color: var(--green); }
+
+.fsrs-btn-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.fsrs-rate-btn {
+  min-height: 38px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.fsrs-rate-btn small {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.fsrs-again {
+  background: var(--red-soft);
+  color: var(--red);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+.fsrs-hard {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+.fsrs-good {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: rgba(5, 150, 105, 0.3);
+}
+.fsrs-again:hover, .fsrs-hard:hover, .fsrs-good:hover { filter: brightness(0.96); }
+
+/* 4-Cause Personal Error Notes */
+.error-cause-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.error-cause-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.cause-filter-btn {
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cause-filter-btn.active {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-bg);
+}
+.cause-count {
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.cause-filter-btn.active .cause-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--btn-fg);
+}
+
+.card-error-note-badge {
+  margin-top: 7px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+.err-note-cause {
+  font-weight: 700;
+  color: var(--amber);
+}
+.err-note-text {
+  color: var(--muted);
+}
+
+.db-note {
+  grid-column: 1 / -1;
+  background: var(--surface-2);
+}
+.db-note-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.db-note-head h4 { margin: 0; }
+.db-note-saved {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+}
+.note-cause-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+.note-cause-pill {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+}
+.note-cause-pill.active {
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  border-color: var(--accent);
+}
+.note-input-row {
+  display: flex;
+}
+.note-line-input {
+  width: 100%;
+  min-height: 34px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 860px) {
+  .energy-tier-btn, .cause-filter-btn, .fsrs-rate-btn { min-height: 44px; }
+  .note-cause-pill { min-height: 36px; }
+}

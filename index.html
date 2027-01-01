@@ -8,11 +8,18 @@
   <meta name="theme-color" content="#f7f7f5" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script>
     (function () {
+      try {
+        if (location.protocol === 'https:' || location.protocol === 'http:') {
+          var mf = document.createElement('link');
+          mf.rel = 'manifest';
+          mf.href = './manifest.webmanifest';
+          document.head.appendChild(mf);
+        }
+      } catch (_) {}
       try {
         var t = localStorage.getItem('kaoyan_ui_theme_v3');
         if (t === 'dark-glass') t = 'carbon-dark';
@@ -964,6 +971,92 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* v3.1: Cross-module review radar, migration callout & auth fallback guide */
+    .radar-card { padding: 14px 16px; }
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 540px) {
+      .radar-grid { grid-template-columns: 1fr; }
+    }
+    .radar-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+    .radar-pill:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .radar-pill:active { transform: scale(0.985); }
+    .radar-pill-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .radar-pill-count {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent-ink);
+    }
+
+    .migration-callout {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      font-size: 12.3px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .migration-callout ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+    .migration-callout li { margin-bottom: 3px; }
+    .migration-callout code {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .auth-guide-title { font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .auth-guide-body { font-size: 12.3px; color: var(--muted); line-height: 1.55; }
+    .auth-guide-body code {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .auth-guide-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1005,6 +1098,28 @@
             </div>
             <div class="streak-grid" id="execStreakGrid" aria-label="近14天打卡记录"></div>
             <div class="streak-detail" id="streakDayDetail" hidden></div>
+          </div>
+
+          <!-- 今日跨模块复习雷达 -->
+          <div class="card radar-card" id="execReviewRadar">
+            <div class="card-title">
+              <span>今日复习雷达</span>
+              <span class="badge badge-gray" id="radarStatusBadge">本地联动</span>
+            </div>
+            <div class="radar-grid">
+              <button type="button" class="radar-pill" id="radarBossBtn" data-radar-target="boss">
+                <span class="radar-pill-label">⚔️ 错题Boss 待战</span>
+                <strong class="radar-pill-count" id="radarBossCount">0</strong>
+              </button>
+              <button type="button" class="radar-pill" id="radarFlashcardBtn" data-radar-target="flashcard">
+                <span class="radar-pill-label">🪄 口诀闪卡 到期</span>
+                <strong class="radar-pill-count" id="radarFlashcardCount">0</strong>
+              </button>
+              <button type="button" class="radar-pill" id="radarHandbookBtn" data-radar-target="handbook">
+                <span class="radar-pill-label">∑ 494公式 今日到期</span>
+                <strong class="radar-pill-count" id="radarHandbookCount">494</strong>
+              </button>
+            </div>
           </div>
 
           <div class="card">
@@ -1220,9 +1335,9 @@
           </div>
 
           <div class="alert-box alert-ok" id="offlineApkBanner">
-            当前运行在离线安卓客户端内，闯关、数一 494 公式台与本地打卡均可无网使用。跨设备同步请打开在线版。
+            当前运行在本地离线模式（<code>file://</code> 桌面快捷方式或安卓离线包），闯关、数一 494 公式台与本地打卡均可无网秒开。如需跨设备同步，可使用闯关页「☁️ GitHub 云同步」、「导出/导入本地备份 (.json)」或访问在线版：
             <div style="margin-top:8px;">
-              <a class="btn btn-success btn-sm" id="btnOpenLiveWebFromApk" href="#" target="_blank" rel="noopener">打开在线同步版</a>
+              <a class="btn btn-success btn-sm" id="btnOpenLiveWebFromApk" href="https://yuxiao-z.github.io/kaoyan-cockpit-app/" target="_blank" rel="noopener">打开在线同步版</a>
             </div>
           </div>
 
@@ -1291,6 +1406,14 @@
               <span class="badge badge-gray">Schema v3</span>
             </div>
             <div class="card-sub">导出含校验码的 JSON（闯关 + 公式进度/收藏/最近 + 本地打卡），恢复前可预览差异并支持一键撤销。</div>
+            <div class="migration-callout">
+              <strong>从 kaoyan28-cockpit.cloud.run 迁移：</strong>
+              <ol>
+                <li>在 <code>kaoyan28-cockpit.cloud.run</code> 打开「设置 → 本地备份与恢复」，点击「导出本地备份 (.json)」。</li>
+                <li>切回本页点击下方「导入备份预览…」，选择刚刚导出的 <code>.json</code> 文件。</li>
+                <li>核对差异后确认覆盖，系统将自动清理旧残留并无损迁移至 FSRS-6 记忆曲线。</li>
+              </ol>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-soft btn-sm" id="btnExportLocalJson">导出本地备份 (.json)</button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -1302,13 +1425,17 @@
             <div class="alert-box alert-err" id="localBackupError"></div>
           </div>
 
-          <div class="card" id="cardApkDownload">
+          <div class="card" id="cardOfflineGuide">
             <div class="card-title">
-              <span>安卓离线安装包 (.apk)</span>
-              <span class="badge">v2.2.0</span>
+              <span>离线安装与桌面快捷方式指南</span>
+              <span class="badge">v3.1</span>
             </div>
-            <div class="card-sub">内置完整闯关台、数一 494 公式手册（含 15 项演示）、本地打卡与调研总报告，纯离线秒开。</div>
-            <a class="btn btn-outline btn-block" id="btnDownloadApk" href="./28kaoyan-cockpit.apk" download="28考研驾驶舱.apk">下载 28考研驾驶舱.apk</a>
+            <div class="card-sub">纯静态零构建，支持桌面端与安卓 PWA 安装及 Service Worker 全量离线缓存（含 494 张公式卡与 MathJax）。</div>
+            <ol class="steps-list">
+              <li><strong>在线版自动离线缓存：</strong>首次打开 <code>https://yuxiao-z.github.io/kaoyan-cockpit-app/</code> 后，Service Worker 会自动缓存全部核心资源，后续断网也可秒开。</li>
+              <li><strong>浏览器安装为桌面应用：</strong>在 Chrome / Edge 点击地址栏安装图标（或安卓菜单「添加到主屏幕」），即可独立窗口启动。</li>
+              <li><strong>桌面快捷方式 / 本地文件模式：</strong>若直接以 <code>file://</code> 打开本地副本，请用「导出/导入本地备份 (.json)」或闯关页「☁️ GitHub 云同步」保持多端一致。</li>
+            </ol>
           </div>
 
           <!-- 运行诊断日志 -->
@@ -1363,7 +1490,7 @@
   </div>
 
   <div class="sw-update-bar" id="swUpdateBar" role="status" aria-live="polite">
-    <span>发现新版本 v2.2.0</span>
+    <span>发现新版本 v3.1</span>
     <button type="button" id="btnSwRefresh">刷新</button>
     <button type="button" class="sw-dismiss" id="btnSwDismiss" aria-label="稍后提醒">✕</button>
   </div>
@@ -1383,6 +1510,7 @@
 
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
 
+  <script src="./fsrs.js"></script>
   <script src="./shared-utils.js"></script>
   <script>
     (function () {
@@ -1391,10 +1519,19 @@
       const CHECKIN_QUEUE_KEY = 'kaoyan_checkin_sync_queue_v1';
       const HAS_CLOUD_SESSION_KEY = 'kaoyan_has_cloud_session_v1';
       const BACKUP_UNDO_KEY = 'kaoyan_backup_undo_v1';
-      const HANDBOOK_KEYS = ['math1_mastery_v1', 'math1_favorites_v1', 'math1_pin_fav_v1', 'math1_recent_v1'];
+      const HANDBOOK_KEYS = [
+        'math1_mastery_v1',
+        'math1_favorites_v1',
+        'math1_pin_fav_v1',
+        'math1_recent_v1',
+        'kaoyan_hb_srs_v1',
+        'kaoyan_hb_error_notes_v1',
+        'kaoyan_hb_prefs_v1',
+        'kaoyan_hb_summary_v1',
+      ];
       const BACKUP_SCHEMA = 'kaoyan28-cockpit-backup';
       const BACKUP_SCHEMA_VERSION = 3;
-      const APP_VERSION = '2.2.0';
+      const APP_VERSION = '3.1.0';
       const S = window.KaoyanShared;
 
       const LAUNCH_LINKS = [
@@ -1434,9 +1571,21 @@
       let swReloading = false;
       let isFormPrefilled = false;
       let flushingQueue = false;
+      let questLoaded = false;
+      let pendingQuestNav = null;
+      let liveQuestDue = null;
+      let liveHbDue = null;
 
       const isOfflineApk = Boolean(window.location.protocol === 'file:');
-      const liveCloudUrl = 'https://kaoyan28-cockpit.cloud.run';
+      const liveCloudUrl = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/';
+
+      function getPostMessageOrigin() {
+        try {
+          return window.location.protocol === 'file:' ? '*' : window.location.origin;
+        } catch (_) {
+          return '*';
+        }
+      }
 
       function showToast(msg) {
         const el = document.getElementById('toastEl');
@@ -1489,10 +1638,23 @@
         const qf = document.getElementById('questFrame');
         const ql = document.getElementById('questLoading');
         if (!qf || !ql) return;
-        const hide = () => ql.classList.add('hidden');
-        qf.addEventListener('load', hide, { once: true });
+        const onReady = () => {
+          ql.classList.add('hidden');
+          questLoaded = true;
+          if (pendingQuestNav && qf.contentWindow) {
+            const tabToNav = pendingQuestNav;
+            pendingQuestNav = null;
+            setTimeout(() => {
+              try {
+                qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab: tabToNav }, getPostMessageOrigin());
+              } catch (_) {}
+            }, 40);
+          }
+          pingQuestDue();
+        };
+        qf.addEventListener('load', onReady);
         try {
-          if (qf.contentDocument && qf.contentDocument.readyState === 'complete') hide();
+          if (qf.contentDocument && qf.contentDocument.readyState === 'complete') onReady();
         } catch (_) {}
       })();
 
@@ -1505,13 +1667,13 @@
             handbookLoaded = true;
             if (loader) loader.classList.add('hidden');
             try {
-              frame.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, '*');
+              frame.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin());
             } catch (_) {}
             if (pendingHandbookPayload) {
               const p = pendingHandbookPayload;
               pendingHandbookPayload = null;
               setTimeout(() => {
-                try { frame.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_HANDBOOK_NAV' }, p), '*'); } catch (_) {}
+                try { frame.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_HANDBOOK_NAV' }, p), getPostMessageOrigin()); } catch (_) {}
               }, 60);
             }
           }, { once: true });
@@ -1528,7 +1690,7 @@
         if (!frame) return;
         if (handbookLoaded && frame.contentWindow) {
           try {
-            frame.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_HANDBOOK_NAV' }, payload || {}), '*');
+            frame.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_HANDBOOK_NAV' }, payload || {}), getPostMessageOrigin());
           } catch (_) {}
         } else {
           pendingHandbookPayload = payload || { view: 'cards' };
@@ -1559,13 +1721,14 @@
         });
         try { localStorage.setItem(THEME_KEY, norm); } catch (_) {}
         if (notifyFrames) {
+          const targetOrigin = getPostMessageOrigin();
           const qf = document.getElementById('questFrame');
           if (qf && qf.contentWindow) {
-            try { qf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, '*'); } catch (_) {}
+            try { qf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, targetOrigin); } catch (_) {}
           }
           const hf = document.getElementById('handbookFrame');
           if (hf && hf.getAttribute('src') && hf.contentWindow) {
-            try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, '*'); } catch (_) {}
+            try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, targetOrigin); } catch (_) {}
           }
         }
       }
@@ -1608,8 +1771,11 @@
         } else if (tab === 'quest') {
           const frame = document.getElementById('questFrame');
           if (frame && frame.contentWindow) {
-            try { frame.contentWindow.postMessage({ type: 'KAOYAN_PING_RESIZE' }, '*'); } catch (_) {}
+            try { frame.contentWindow.postMessage({ type: 'KAOYAN_PING_RESIZE' }, getPostMessageOrigin()); } catch (_) {}
           }
+        } else if (tab === 'exec') {
+          renderReviewRadar();
+          pingQuestDue();
         } else if (tab === 'install') {
           refreshDiagCount();
           updateUndoButton();
@@ -1806,7 +1972,7 @@
         if (key === 'pdf') {
           const openBtn = document.getElementById('btnOpenPdf');
           if (isOfflineApk && liveCloudUrl) {
-            openBtn.href = `${liveCloudUrl}/docs/05_shiep_2027_catalog.pdf`;
+            openBtn.href = `${liveCloudUrl.replace(/\/+$/, '')}/docs/05_shiep_2027_catalog.pdf`;
           }
           return;
         }
@@ -2154,6 +2320,95 @@
       loadDateIntoForm(dateInput.value);
       renderCheckinHistory();
 
+      // ---- Cross-Module Review Radar (打卡 Tab) ----
+      function getFallbackBossDue() {
+        const vault = S ? S.storage.getJson('kaoyan_local_vault_v1', null) : null;
+        if (vault && Array.isArray(vault.mistakes)) {
+          const today = todayIso();
+          return vault.mistakes.filter((m) => {
+            const d = m && m.data ? m.data : m;
+            if (!d) return false;
+            if (d.status === '已斩' || d.status === 'cleared') return false;
+            if (!d.next_review) return true;
+            return String(d.next_review) <= today;
+          }).length;
+        }
+        return 0;
+      }
+
+      function getFallbackFlashcardDue() {
+        const fsrsMap = S ? S.storage.getJson('kaoyan_fc_fsrs_v1', null) : null;
+        const nowMs = Date.now();
+        if (fsrsMap && typeof fsrsMap === 'object' && !Array.isArray(fsrsMap)) {
+          const keys = Object.keys(fsrsMap);
+          if (keys.length > 0 && window.KaoyanFSRS) {
+            const notDueCount = keys.filter((k) => !window.KaoyanFSRS.isDueToday(fsrsMap[k], nowMs)).length;
+            const totalDeck = Math.max(36, keys.length);
+            return Math.max(0, totalDeck - notDueCount);
+          }
+        }
+        const marks = S ? S.storage.getJson('kaoyan_flashcard_marks_v1', null) : null;
+        if (marks && typeof marks === 'object' && !Array.isArray(marks)) {
+          const vals = Object.values(marks);
+          const knownCount = vals.filter((v) => v === 'known').length;
+          const totalDeck = Math.max(36, vals.length);
+          return Math.max(0, totalDeck - knownCount);
+        }
+        return 36;
+      }
+
+      function getFallbackHandbookDue() {
+        const summary = S ? S.storage.getJson('kaoyan_hb_summary_v1', null) : null;
+        if (summary && typeof summary.due === 'number' && Number.isFinite(summary.due)) {
+          return Math.max(0, Math.round(summary.due));
+        }
+        const rawMastery = S ? S.storage.get('math1_mastery_v1', '{}') : '{}';
+        return Math.max(0, 494 - countMastered(rawMastery));
+      }
+
+      function renderReviewRadar() {
+        const bossEl = document.getElementById('radarBossCount');
+        const fcEl = document.getElementById('radarFlashcardCount');
+        const hbEl = document.getElementById('radarHandbookCount');
+        const statusBadge = document.getElementById('radarStatusBadge');
+        const bossDue = (liveQuestDue && typeof liveQuestDue.bossDue === 'number') ? liveQuestDue.bossDue : getFallbackBossDue();
+        const fcDue = (liveQuestDue && typeof liveQuestDue.fcDue === 'number') ? liveQuestDue.fcDue : getFallbackFlashcardDue();
+        const hbDue = (typeof liveHbDue === 'number') ? liveHbDue : getFallbackHandbookDue();
+        if (bossEl) bossEl.textContent = String(bossDue);
+        if (fcEl) fcEl.textContent = String(fcDue);
+        if (hbEl) hbEl.textContent = String(hbDue);
+        if (statusBadge) {
+          statusBadge.textContent = (liveQuestDue || typeof liveHbDue === 'number') ? '实时同步' : '本地联动';
+        }
+      }
+
+      function pingQuestDue() {
+        const qf = document.getElementById('questFrame');
+        if (qf && qf.contentWindow) {
+          try {
+            qf.contentWindow.postMessage({ type: 'KAOYAN_PING_DUE' }, getPostMessageOrigin());
+          } catch (_) {}
+        }
+      }
+
+      function navigateQuestTab(tab) {
+        if (!tab) return;
+        switchTab('quest');
+        const qf = document.getElementById('questFrame');
+        if (questLoaded && qf && qf.contentWindow) {
+          try {
+            qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab }, getPostMessageOrigin());
+          } catch (_) {}
+        } else {
+          pendingQuestNav = tab;
+        }
+      }
+
+      document.getElementById('radarBossBtn').addEventListener('click', () => navigateQuestTab('boss'));
+      document.getElementById('radarFlashcardBtn').addEventListener('click', () => navigateQuestTab('flashcard'));
+      document.getElementById('radarHandbookBtn').addEventListener('click', () => openHandbookWithPayload({ view: 'review' }));
+      renderReviewRadar();
+
       // Always allow saving check-ins locally even when offline or logged out!
       document.getElementById('btnSaveCheckin').addEventListener('click', async () => {
         showErr('checkinError', '');
@@ -2215,11 +2470,10 @@
         switchTab('install');
       });
 
-      // ---- PWA & Offline APK Mode ----
+      // ---- PWA & Offline / file:// Mode ----
       if (isOfflineApk) {
         document.getElementById('offlineApkBanner').classList.add('show');
         document.getElementById('cardPwaInstall').style.display = 'none';
-        document.getElementById('cardApkDownload').style.display = 'none';
         document.getElementById('cardCloudSync').style.display = 'none';
         if (liveCloudUrl) {
           document.getElementById('btnOpenLiveWebFromApk').href = liveCloudUrl;
@@ -2347,8 +2601,42 @@
         if (data.type === 'KAOYAN_THEME_CHANGED' && typeof data.theme === 'string') {
           applyShellTheme(data.theme, false);
           if (hf && hf.getAttribute('src') && hf.contentWindow) {
-            try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, '*'); } catch (_) {}
+            try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin()); } catch (_) {}
           }
+          return;
+        }
+        if (data.type === 'KAOYAN_QUEST_READY') {
+          questLoaded = true;
+          const ql = document.getElementById('questLoading');
+          if (ql) ql.classList.add('hidden');
+          if (pendingQuestNav && qf && qf.contentWindow) {
+            const tabToNav = pendingQuestNav;
+            pendingQuestNav = null;
+            try { qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab: tabToNav }, getPostMessageOrigin()); } catch (_) {}
+          }
+          pingQuestDue();
+          return;
+        }
+        if (data.type === 'KAOYAN_DUE_SUMMARY') {
+          liveQuestDue = {
+            bossDue: Math.max(0, Number(data.bossDue) || 0),
+            fcDue: Math.max(0, Number(data.fcDue) || 0),
+          };
+          renderReviewRadar();
+          return;
+        }
+        if (data.type === 'KAOYAN_HB_SUMMARY') {
+          const dueVal = Math.max(0, Number(data.due) || 0);
+          liveHbDue = dueVal;
+          if (S) {
+            S.storage.setJson('kaoyan_hb_summary_v1', {
+              due: dueVal,
+              mastered: Math.max(0, Number(data.mastered) || 0),
+              total: Math.max(1, Number(data.total) || 494),
+              updatedAt: Date.now(),
+            });
+          }
+          renderReviewRadar();
           return;
         }
         if (data.type === 'KAOYAN_OPEN_HANDBOOK') {
@@ -2388,15 +2676,62 @@
             clearTimeout(timer);
             resolve(res);
           };
-          frame.contentWindow.postMessage(Object.assign({ type, requestId }, extra || {}), '*');
+          frame.contentWindow.postMessage(Object.assign({ type, requestId }, extra || {}), getPostMessageOrigin());
         });
       }
 
       // ---- Cloud Sync Wiring ----
+      function isUnauthorizedDomainError(msgOrErr) {
+        if (!msgOrErr) return false;
+        const code = (typeof msgOrErr === 'object' && msgOrErr.code) ? String(msgOrErr.code) : '';
+        const text = (typeof msgOrErr === 'string') ? msgOrErr : String(msgOrErr.message || msgOrErr || '');
+        return code.includes('auth/unauthorized-domain') ||
+          text.includes('auth/unauthorized-domain') ||
+          text.includes('同步登录授权');
+      }
+
+      function renderUnauthorizedDomainGuide(elId) {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        const host = (window.location && window.location.hostname) ? window.location.hostname : '当前域名';
+        box.innerHTML = `
+          <div class="auth-guide-title">当前域名（<code>${escapeHtml(host)}</code>）尚未加入 Firebase 登录白名单</div>
+          <div class="auth-guide-body">
+            <div>1. 如需启用 Google 云同步，请前往 <strong>Firebase Console → Authentication → Settings → Authorized domains</strong> 添加 <code>${escapeHtml(host)}</code>。</div>
+            <div>2. 现在即可立即可用的替代同步方式：<strong>闯关页「☁️ GitHub 云同步」</strong> 或 <strong>「导出/导入本地备份 (.json)」</strong>。</div>
+          </div>
+          <div class="auth-guide-actions">
+            <button type="button" class="btn btn-soft btn-sm" data-auth-action="github">去闯关页 GitHub 同步</button>
+            <button type="button" class="btn btn-outline btn-sm" data-auth-action="backup">使用本地 JSON 备份</button>
+          </div>
+        `;
+        box.classList.add('show');
+        box.querySelectorAll('[data-auth-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.authAction === 'github') {
+              navigateQuestTab('map');
+              showToast('请在闯关页顶部打开「☁️ GitHub 云同步」');
+            } else {
+              switchTab('install');
+              const card = document.getElementById('cardLocalBackup');
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+        });
+      }
+
       function setFallbackLink(elId, url, message) {
         const box = document.getElementById(elId);
+        if (!box) return;
+        if (isUnauthorizedDomainError(message)) {
+          showErr('syncError', '');
+          showErr('checkinError', '');
+          renderUnauthorizedDomainGuide(elId);
+          return;
+        }
         if (!url) {
           box.classList.remove('show');
+          box.innerHTML = '';
           return;
         }
         box.innerHTML = `${escapeHtml(message)} <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:inherit;text-decoration:underline;">新窗口打开登录</a>`;
@@ -2504,6 +2839,7 @@
           } catch (_) {}
         }
         if (payload.localCheckins && typeof payload.localCheckins === 'object') {
+          if (!saveUndo) localCheckins = {};
           Object.keys(payload.localCheckins).forEach((dk) => {
             if (/^\d{4}-\d{2}-\d{2}$/.test(dk)) {
               localCheckins[dk] = payload.localCheckins[dk];
@@ -2514,21 +2850,32 @@
           loadDateIntoForm(dateInput.value);
           renderCheckinHistory();
         }
-        if (payload.handbookStorage && typeof payload.handbookStorage === 'object') {
-          HANDBOOK_KEYS.forEach((k) => {
-            if (typeof payload.handbookStorage[k] === 'string') {
-              if (S) S.storage.set(k, payload.handbookStorage[k]);
-              else try { localStorage.setItem(k, payload.handbookStorage[k]); } catch (_) {}
-            }
-          });
-          const hf = document.getElementById('handbookFrame');
-          if (hf && hf.getAttribute('src') && hf.contentWindow) {
-            try { hf.contentWindow.postMessage({ type: 'KAOYAN_RELOAD_STORAGE' }, '*'); } catch (_) {}
-          }
-        }
         if (payload.questSnapshot) {
           await callQuestBridge('KAOYAN_IMPORT_STATE', { snapshot: payload.questSnapshot });
         }
+        const hbInput = (payload.handbookStorage && typeof payload.handbookStorage === 'object') ? payload.handbookStorage : null;
+        HANDBOOK_KEYS.forEach((k) => {
+          if (hbInput && typeof hbInput[k] === 'string') {
+            if (S) S.storage.set(k, hbInput[k]);
+            else try { localStorage.setItem(k, hbInput[k]); } catch (_) {}
+          } else {
+            if (S) S.storage.remove(k);
+            else try { localStorage.removeItem(k); } catch (_) {}
+          }
+        });
+        const hf = document.getElementById('handbookFrame');
+        if (hf && hf.getAttribute('src') && hf.contentWindow) {
+          try {
+            hf.contentWindow.postMessage({
+              type: 'KAOYAN_RELOAD_STORAGE',
+              handbookStorage: hbInput,
+            }, getPostMessageOrigin());
+          } catch (_) {}
+        }
+        liveQuestDue = null;
+        liveHbDue = null;
+        renderReviewRadar();
+        setTimeout(pingQuestDue, 250);
         updateUndoButton();
       }
 
@@ -2761,6 +3108,13 @@
                   setFallbackLink('checkinAuthFallback', url, msg);
                 },
                 onError: (errMsg) => {
+                  if (isUnauthorizedDomainError(errMsg)) {
+                    showErr('syncError', '');
+                    showErr('checkinError', '');
+                    renderUnauthorizedDomainGuide('syncAuthFallback');
+                    renderUnauthorizedDomainGuide('checkinAuthFallback');
+                    return;
+                  }
                   showErr('syncError', errMsg);
                   showErr('checkinError', errMsg);
                 },
@@ -2790,20 +3144,32 @@
 
         document.getElementById('btnGoogleSignIn').addEventListener('click', async () => {
           showErr('syncError', '');
+          setFallbackLink('syncAuthFallback', '');
           try {
             const cloud = await ensureCloudSyncLoaded();
             if (!cloud || !cloud.signIn) throw new Error('云同步模块未就绪');
             await cloud.signIn();
             showToast('登录成功');
           } catch (err) {
-            showErr('syncError', err.message || String(err));
+            if (isUnauthorizedDomainError(err)) {
+              showErr('syncError', '');
+              showErr('checkinError', '');
+              renderUnauthorizedDomainGuide('syncAuthFallback');
+              renderUnauthorizedDomainGuide('checkinAuthFallback');
+            } else {
+              showErr('syncError', err.message || String(err));
+            }
           }
         });
 
         document.getElementById('btnGoogleSignOut').addEventListener('click', async () => {
-          const cloud = await ensureCloudSyncLoaded();
-          if (cloud && cloud.signOut) await cloud.signOut();
-          showToast('已退出登录');
+          try {
+            const cloud = await ensureCloudSyncLoaded();
+            if (cloud && cloud.signOut) await cloud.signOut();
+            showToast('已退出登录');
+          } catch (err) {
+            showErr('syncError', err.message || String(err));
+          }
         });
 
         document.getElementById('btnUploadBackup').addEventListener('click', async () => {
