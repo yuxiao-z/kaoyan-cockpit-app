@@ -1335,8 +1335,8 @@
           </div>
 
           <div class="alert-box alert-ok" id="offlineApkBanner">
-            当前运行在本地离线模式（<code>file://</code> 桌面快捷方式或安卓离线包），闯关、数一 494 公式台与本地打卡均可无网秒开。如需跨设备同步，可使用闯关页「☁️ GitHub 云同步」、「导出/导入本地备份 (.json)」或访问在线版：
-            <div style="margin-top:8px;">
+            <span id="offlineBannerText">当前运行在本地离线模式（<code>file://</code> 桌面快捷方式或安卓离线包），闯关、数一 494 公式台与本地打卡均可无网秒开。如需跨设备同步，可使用下方「GitHub 私有云同步」、「导出/导入本地备份 (.json)」或访问在线版：</span>
+            <div style="margin-top:8px;" id="offlineBannerActions">
               <a class="btn btn-success btn-sm" id="btnOpenLiveWebFromApk" href="https://yuxiao-z.github.io/kaoyan-cockpit-app/" target="_blank" rel="noopener">打开在线同步版</a>
             </div>
           </div>
@@ -1349,6 +1349,69 @@
               <button type="button" class="seg-opt active" data-theme-opt="warm-paper">素纸浅色</button>
               <button type="button" class="seg-opt" data-theme-opt="carbon-dark">暗夜深色</button>
             </div>
+          </div>
+
+          <!-- App 一键热更新（仅安卓热更新壳内显示） -->
+          <div class="card" id="cardApkOta" style="display:none;">
+            <div class="card-title">
+              <span>App 一键热更新（OTA）</span>
+              <span class="badge badge-accent" id="otaVersionBadge">v3.2.0</span>
+            </div>
+            <div class="card-sub">仅增量下载变动文件并做 SHA-256 校验，3 秒原地刷新生效，无需重装 APK，学习记录 100% 保留。</div>
+            <div class="alert-box" id="otaStatusBox"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCheckOta">检查并热更新</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetOta" style="display:none;">恢复内置底包</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnOpenApkPage">下载最新完整 APK ↗</button>
+            </div>
+          </div>
+
+          <!-- GitHub 私有云同步（全端互通：网页 / file:// / 离线安卓 APK 均可用） -->
+          <div class="card" id="cardGhCloudSync">
+            <div class="card-title">
+              <span>GitHub 私有云同步（全端互通）</span>
+              <span class="badge" id="ghSyncTopBadge">未配置</span>
+            </div>
+            <div class="card-sub">一键同步 5 个 Tab 全部进度（闯关 + 494 公式 FSRS + 打卡）到你的私有库 <code>yuxiao-z/obsidian-vault</code>，手机离线 App 与电脑均可直接互传（Token 仅存本机，不进备份）。</div>
+            <div class="sync-status-bar">
+              <div id="ghSyncStatusLine" style="color:var(--muted);">尚未配置 GitHub Token</div>
+            </div>
+            <div class="alert-box alert-ok" id="ghSyncOk"></div>
+            <div class="alert-box alert-err" id="ghSyncErr"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnGhCloudPush" style="flex:1;">⬆️ 上传进度到云端</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnGhCloudPull" style="flex:1;">⬇️ 拉取云端进度预览</button>
+            </div>
+            <details id="ghCloudCfgDetails" open>
+              <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">仓库与 Token 配置</summary>
+              <div style="display:grid;gap:8px;margin-top:10px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <label for="ghCfgOwner" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Owner</label>
+                    <input type="text" id="ghCfgOwner" class="input" value="yuxiao-z" placeholder="yuxiao-z" style="width:100%;" />
+                  </div>
+                  <div>
+                    <label for="ghCfgRepo" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Repo</label>
+                    <input type="text" id="ghCfgRepo" class="input" value="obsidian-vault" placeholder="obsidian-vault" style="width:100%;" />
+                  </div>
+                </div>
+                <div>
+                  <label for="ghCfgBranch" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Branch</label>
+                  <input type="text" id="ghCfgBranch" class="input" value="main" placeholder="main" style="width:100%;" />
+                </div>
+                <div>
+                  <label for="ghCfgToken" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-bottom:3px;">
+                    <span>GitHub Token</span>
+                    <a href="https://github.com/settings/tokens/new?description=kaoyan-cockpit-sync&amp;scopes=repo" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600;">🔑 一键生成 Token ↗</a>
+                  </label>
+                  <input type="password" id="ghCfgToken" class="input" placeholder="ghp_... 或 github_pat_..." autocomplete="off" style="width:100%;" />
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnGhCfgSave">保存并测试连接</button>
+                  <button type="button" class="btn btn-danger-soft btn-sm" id="btnGhCfgClear" style="display:none;">断开清除</button>
+                </div>
+              </div>
+            </details>
           </div>
 
           <!-- 跨设备云同步 -->
@@ -1425,17 +1488,25 @@
             <div class="alert-box alert-err" id="localBackupError"></div>
           </div>
 
-          <div class="card" id="cardOfflineGuide">
+          <div class="card" id="cardApkDownload">
             <div class="card-title">
-              <span>离线安装与桌面快捷方式指南</span>
-              <span class="badge">v3.1</span>
+              <span>安卓离线客户端（自带热更新）</span>
+              <span class="badge badge-accent">v3.2.0</span>
             </div>
-            <div class="card-sub">纯静态零构建，支持桌面端与安卓 PWA 安装及 Service Worker 全量离线缓存（含 494 张公式卡与 MathJax）。</div>
-            <ol class="steps-list">
-              <li><strong>在线版自动离线缓存：</strong>首次打开 <code>https://yuxiao-z.github.io/kaoyan-cockpit-app/</code> 后，Service Worker 会自动缓存全部核心资源，后续断网也可秒开。</li>
-              <li><strong>浏览器安装为桌面应用：</strong>在 Chrome / Edge 点击地址栏安装图标（或安卓菜单「添加到主屏幕」），即可独立窗口启动。</li>
-              <li><strong>桌面快捷方式 / 本地文件模式：</strong>若直接以 <code>file://</code> 打开本地副本，请用「导出/导入本地备份 (.json)」或闯关页「☁️ GitHub 云同步」保持多端一致。</li>
-            </ol>
+            <div class="card-sub">一次安装，永久免重装 APK：内置全量 494 张公式卡与 MathJax 断网秒开；后续升级在 App 设置内点一下即可 3 秒增量热更新，并已打通 GitHub 私有云同步。</div>
+            <a class="btn btn-primary btn-block" id="btnDownloadApk" href="./28kaoyan-cockpit.apk" download="28考研驾驶舱.apk" style="margin-bottom:8px;">下载 28考研驾驶舱.apk (v3.2.0 · 热更新版)</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <a class="btn btn-outline btn-sm" href="https://github.com/yuxiao-z/kaoyan-cockpit-app/releases/latest/download/28kaoyan-cockpit.apk" target="_blank" rel="noopener noreferrer">备用下载（GitHub Releases ↗）</a>
+            </div>
+            <details style="margin-top:4px;">
+              <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">从旧版 v2.2.0 首次切换步骤 &amp; 桌面离线说明</summary>
+              <ol class="steps-list">
+                <li><strong>先导出旧数据：</strong>在旧版 <code>v2.2.0</code> App 的「设置 → 本地备份与恢复」点击导出 JSON。</li>
+                <li><strong>卸旧装新（仅此一次）：</strong>卸载旧版 <code>v2.2.0</code>，安装本页下载的 <code>v3.2.0</code> 热更新版（后续签名永久固定，且日常升级直接点 App 内热更新）。</li>
+                <li><strong>恢复进度：</strong>打开新版 App 导入刚刚的 JSON；之后配置好上方「GitHub 私有云同步」即可手机电脑一键互通。</li>
+                <li><strong>桌面端：</strong>首次打开 <code>https://yuxiao-z.github.io/kaoyan-cockpit-app/</code> 后 Service Worker 自动全量离线缓存，可直接安装为桌面独立应用。</li>
+              </ol>
+            </details>
           </div>
 
           <!-- 运行诊断日志 -->
@@ -1490,7 +1561,7 @@
   </div>
 
   <div class="sw-update-bar" id="swUpdateBar" role="status" aria-live="polite">
-    <span>发现新版本 v3.1</span>
+    <span id="swUpdateText">发现新版本 v3.2</span>
     <button type="button" id="btnSwRefresh">刷新</button>
     <button type="button" class="sw-dismiss" id="btnSwDismiss" aria-label="稍后提醒">✕</button>
   </div>
@@ -1512,6 +1583,7 @@
 
   <script src="./fsrs.js"></script>
   <script src="./shared-utils.js"></script>
+  <script src="./gh-sync.js"></script>
   <script>
     (function () {
       const THEME_KEY = 'kaoyan_ui_theme_v3';
@@ -1531,7 +1603,9 @@
       ];
       const BACKUP_SCHEMA = 'kaoyan28-cockpit-backup';
       const BACKUP_SCHEMA_VERSION = 3;
-      const APP_VERSION = '3.1.0';
+      const APP_VERSION = '3.2.0';
+      const OTA_MANIFEST_URL = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/ota-manifest.json';
+      const APK_DOWNLOAD_URL = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/28kaoyan-cockpit.apk';
       const S = window.KaoyanShared;
 
       const LAUNCH_LINKS = [
@@ -1576,8 +1650,10 @@
       let liveQuestDue = null;
       let liveHbDue = null;
 
-      const isOfflineApk = Boolean(window.location.protocol === 'file:');
+      const isAndroidShell = Boolean(window.KaoyanAndroid) || window.location.hostname === 'kaoyan.local';
+      const isOfflineApk = Boolean(window.location.protocol === 'file:' || isAndroidShell);
       const liveCloudUrl = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/';
+      let pendingOtaBanner = false;
 
       function getPostMessageOrigin() {
         try {
@@ -2470,15 +2546,324 @@
         switchTab('install');
       });
 
-      // ---- PWA & Offline / file:// Mode ----
+      // ---- PWA & Offline / Android OTA / file:// Mode ----
       if (isOfflineApk) {
         document.getElementById('offlineApkBanner').classList.add('show');
         document.getElementById('cardPwaInstall').style.display = 'none';
         document.getElementById('cardCloudSync').style.display = 'none';
-        if (liveCloudUrl) {
+        if (isAndroidShell) {
+          const bannerText = document.getElementById('offlineBannerText');
+          const bannerActions = document.getElementById('offlineBannerActions');
+          if (bannerText) {
+            bannerText.textContent = '当前运行在安卓离线热更新客户端，全量 494 张公式与 MathJax 断网秒开；GitHub 私有云同步与一键热更新均可直接在本 App 内使用。';
+          }
+          if (bannerActions) bannerActions.style.display = 'none';
+          const otaCard = document.getElementById('cardApkOta');
+          const dlCard = document.getElementById('cardApkDownload');
+          if (otaCard) otaCard.style.display = 'block';
+          if (dlCard) dlCard.style.display = 'none';
+        } else if (liveCloudUrl) {
           document.getElementById('btnOpenLiveWebFromApk').href = liveCloudUrl;
         }
         document.getElementById('checkinAuthBadge').textContent = '本机离线';
+      }
+
+      // ---- Android Native Export Callback & OTA Wiring ----
+      function exportTextFile(filename, textContent, okMsg) {
+        if (window.KaoyanAndroid && typeof window.KaoyanAndroid.saveExportFile === 'function') {
+          window.__kaoyanExportDone = function (ok, errMsg) {
+            if (ok) showToast(okMsg || '已导出文件');
+            else if (errMsg && errMsg !== 'cancelled') showToast(`导出失败：${errMsg}`);
+          };
+          window.KaoyanAndroid.saveExportFile(filename, textContent);
+          return;
+        }
+        const blob = new Blob([textContent], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(okMsg || '已导出文件');
+      }
+
+      function setOtaStatus(kind, text) {
+        const box = document.getElementById('otaStatusBox');
+        if (!box) return;
+        if (!text) {
+          box.className = 'alert-box';
+          box.textContent = '';
+          return;
+        }
+        const cls = kind === 'ok' ? 'alert-ok' : (kind === 'err' ? 'alert-err' : 'alert-warn');
+        box.className = `alert-box ${cls} show`;
+        box.textContent = text;
+      }
+
+      function refreshOtaAppInfo() {
+        if (!isAndroidShell || !window.KaoyanAndroid || typeof window.KaoyanAndroid.getAppInfo !== 'function') return;
+        try {
+          const info = JSON.parse(window.KaoyanAndroid.getAppInfo() || '{}');
+          const verBadge = document.getElementById('otaVersionBadge');
+          const resetBtn = document.getElementById('btnResetOta');
+          const activeVer = info.otaVersion || info.appVersion || APP_VERSION;
+          const activeBuild = info.otaBuild || info.versionCode || '';
+          if (verBadge) {
+            verBadge.textContent = activeBuild ? `v${activeVer} (${activeBuild})` : `v${activeVer}`;
+          }
+          if (resetBtn) {
+            resetBtn.style.display = info.hasOta ? 'inline-flex' : 'none';
+          }
+        } catch (_) {}
+      }
+
+      window.__kaoyanOtaEvent = function (rawJson) {
+        let ev = null;
+        try {
+          ev = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+        } catch (_) { return; }
+        if (!ev || !ev.state) return;
+        const btnCheck = document.getElementById('btnCheckOta');
+        if (ev.state === 'checking') {
+          if (btnCheck) btnCheck.disabled = true;
+          setOtaStatus('warn', '正在检查更新清单…');
+        } else if (ev.state === 'available') {
+          if (btnCheck) btnCheck.disabled = false;
+          const kb = Math.max(1, Math.round((Number(ev.changedBytes) || 0) / 1024));
+          const msg = `发现新版 v${ev.version || APP_VERSION}（${ev.changedCount || 0} 个文件，约 ${kb} KB）`;
+          setOtaStatus('warn', msg);
+          pendingOtaBanner = true;
+          const bar = document.getElementById('swUpdateBar');
+          const txt = document.getElementById('swUpdateText');
+          const btnRef = document.getElementById('btnSwRefresh');
+          if (txt) txt.textContent = `发现新版 v${ev.version || ''}（约 ${kb} KB）`;
+          if (btnRef) btnRef.textContent = '热更新';
+          if (bar) bar.classList.add('show');
+        } else if (ev.state === 'up_to_date') {
+          if (btnCheck) btnCheck.disabled = false;
+          pendingOtaBanner = false;
+          setOtaStatus('ok', `当前已是最新版本（v${ev.version || APP_VERSION}）`);
+        } else if (ev.state === 'downloading') {
+          if (btnCheck) btnCheck.disabled = true;
+          const done = Number(ev.done) || 0;
+          const total = Number(ev.total) || 0;
+          setOtaStatus('warn', total > 0 ? `正在增量下载并校验（${done}/${total}）…` : '正在下载更新…');
+        } else if (ev.state === 'applied') {
+          if (btnCheck) btnCheck.disabled = false;
+          pendingOtaBanner = false;
+          const bar = document.getElementById('swUpdateBar');
+          if (bar) bar.classList.remove('show');
+          setOtaStatus('ok', `热更新成功（v${ev.version || APP_VERSION}），即将自动刷新…`);
+          refreshOtaAppInfo();
+          showToast('热更新完成，正在刷新');
+          setTimeout(() => {
+            if (window.KaoyanAndroid && typeof window.KaoyanAndroid.reloadApp === 'function') {
+              window.KaoyanAndroid.reloadApp();
+            } else {
+              window.location.reload();
+            }
+          }, 550);
+        } else if (ev.state === 'error') {
+          if (btnCheck) btnCheck.disabled = false;
+          setOtaStatus('err', `更新失败：${ev.message || '请检查网络后重试'}`);
+        }
+      };
+
+      if (isAndroidShell) {
+        refreshOtaAppInfo();
+        const btnCheckOta = document.getElementById('btnCheckOta');
+        const btnResetOta = document.getElementById('btnResetOta');
+        const btnOpenApkPage = document.getElementById('btnOpenApkPage');
+        if (btnCheckOta) {
+          btnCheckOta.addEventListener('click', () => {
+            if (!window.KaoyanAndroid || typeof window.KaoyanAndroid.checkAndApplyOta !== 'function') {
+              setOtaStatus('err', '当前壳层不支持热更新接口');
+              return;
+            }
+            window.KaoyanAndroid.checkAndApplyOta(OTA_MANIFEST_URL);
+          });
+        }
+        if (btnResetOta) {
+          btnResetOta.addEventListener('click', () => {
+            if (!window.KaoyanAndroid || typeof window.KaoyanAndroid.resetOta !== 'function') return;
+            showToast('正在恢复内置底包…');
+            window.KaoyanAndroid.resetOta();
+          });
+        }
+        if (btnOpenApkPage) {
+          btnOpenApkPage.addEventListener('click', () => {
+            if (window.KaoyanAndroid && typeof window.KaoyanAndroid.openExternalUrl === 'function') {
+              window.KaoyanAndroid.openExternalUrl(APK_DOWNLOAD_URL);
+            } else {
+              window.open(APK_DOWNLOAD_URL, '_blank', 'noopener');
+            }
+          });
+        }
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            if (navigator.onLine && window.KaoyanAndroid && typeof window.KaoyanAndroid.checkOtaOnly === 'function') {
+              window.KaoyanAndroid.checkOtaOnly(OTA_MANIFEST_URL);
+            }
+          }, 2500);
+        });
+      }
+
+      // ---- GitHub Private Cloud Sync (Full Schema v3, works everywhere) ----
+      function formatSyncTime(iso) {
+        if (!iso) return '';
+        try {
+          const d = new Date(iso);
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mi = String(d.getMinutes()).padStart(2, '0');
+          return `${mm}-${dd} ${hh}:${mi}`;
+        } catch (_) {
+          return String(iso).slice(0, 16);
+        }
+      }
+
+      function showGhAlert(okMsg, errMsg) {
+        const okBox = document.getElementById('ghSyncOk');
+        const errBox = document.getElementById('ghSyncErr');
+        if (okBox) {
+          okBox.classList.toggle('show', Boolean(okMsg));
+          okBox.textContent = okMsg || '';
+        }
+        if (errBox) {
+          errBox.classList.toggle('show', Boolean(errMsg));
+          errBox.textContent = errMsg || '';
+        }
+      }
+
+      function refreshGhSyncUI(expandIfEmpty) {
+        const gh = window.KaoyanGhSync;
+        const badge = document.getElementById('ghSyncTopBadge');
+        const line = document.getElementById('ghSyncStatusLine');
+        const clearBtn = document.getElementById('btnGhCfgClear');
+        const details = document.getElementById('ghCloudCfgDetails');
+        if (!gh || !badge || !line) return;
+        const cfg = gh.getConfig();
+        const meta = gh.getLastSyncMeta();
+        if (cfg) {
+          badge.textContent = '已连接';
+          badge.className = 'badge badge-green';
+          const lastText = meta ? ` · 上次${meta.action === 'pull' ? '拉取' : '上传'} ${formatSyncTime(meta.time)}` : '';
+          line.textContent = `${cfg.owner}/${cfg.repo} (${cfg.branch})${lastText}`;
+          if (clearBtn) clearBtn.style.display = 'inline-flex';
+          const ownerEl = document.getElementById('ghCfgOwner');
+          const repoEl = document.getElementById('ghCfgRepo');
+          const branchEl = document.getElementById('ghCfgBranch');
+          const tokenEl = document.getElementById('ghCfgToken');
+          if (ownerEl) ownerEl.value = cfg.owner;
+          if (repoEl) repoEl.value = cfg.repo;
+          if (branchEl) branchEl.value = cfg.branch;
+          if (tokenEl) tokenEl.value = cfg.token;
+          if (details && expandIfEmpty) details.open = false;
+        } else {
+          badge.textContent = '未配置';
+          badge.className = 'badge';
+          line.textContent = '尚未配置 GitHub Token';
+          if (clearBtn) clearBtn.style.display = 'none';
+          if (details && expandIfEmpty) details.open = true;
+        }
+      }
+
+      refreshGhSyncUI(true);
+
+      const btnGhCfgSave = document.getElementById('btnGhCfgSave');
+      if (btnGhCfgSave) {
+        btnGhCfgSave.addEventListener('click', async () => {
+          showGhAlert('', '');
+          const gh = window.KaoyanGhSync;
+          if (!gh) return;
+          const draft = {
+            owner: document.getElementById('ghCfgOwner').value,
+            repo: document.getElementById('ghCfgRepo').value,
+            branch: document.getElementById('ghCfgBranch').value || 'main',
+            token: document.getElementById('ghCfgToken').value,
+          };
+          btnGhCfgSave.disabled = true;
+          try {
+            const info = await gh.testConnection(draft);
+            gh.saveConfig(draft);
+            refreshGhSyncUI(true);
+            showGhAlert(`连接成功：${info.fullName}${info.private ? '（私有库）' : '（公开库）'}`, '');
+            showToast('GitHub 私有云已连接');
+          } catch (err) {
+            showGhAlert('', err.message || String(err));
+          } finally {
+            btnGhCfgSave.disabled = false;
+          }
+        });
+      }
+
+      const btnGhCfgClear = document.getElementById('btnGhCfgClear');
+      if (btnGhCfgClear) {
+        btnGhCfgClear.addEventListener('click', () => {
+          if (window.KaoyanGhSync) window.KaoyanGhSync.clearConfig();
+          const tokenEl = document.getElementById('ghCfgToken');
+          if (tokenEl) tokenEl.value = '';
+          showGhAlert('', '');
+          refreshGhSyncUI(true);
+          showToast('已断开并清除本机 Token');
+        });
+      }
+
+      const btnGhCloudPush = document.getElementById('btnGhCloudPush');
+      if (btnGhCloudPush) {
+        btnGhCloudPush.addEventListener('click', async () => {
+          showGhAlert('', '');
+          const gh = window.KaoyanGhSync;
+          if (!gh) return;
+          btnGhCloudPush.disabled = true;
+          try {
+            if (!gh.getConfig()) {
+              const details = document.getElementById('ghCloudCfgDetails');
+              if (details) details.open = true;
+              throw new Error('请先在下方填写 GitHub Token 并点击「保存并测试连接」');
+            }
+            const payload = await buildCurrentBackupPayload();
+            const devLabel = isAndroidShell ? 'android-apk' : (isOfflineApk ? 'desktop-file' : 'web');
+            const res = await gh.pushSnapshot(payload, devLabel);
+            refreshGhSyncUI(false);
+            const kb = (res.sizeBytes / 1024).toFixed(1);
+            showGhAlert(`上传成功（${kb} KB）→ ${gh.CLOUD_STATE_PATH}`, '');
+            showToast(`已上传全量进度（${kb} KB）`);
+          } catch (err) {
+            showGhAlert('', err.message || String(err));
+          } finally {
+            btnGhCloudPush.disabled = false;
+          }
+        });
+      }
+
+      const btnGhCloudPull = document.getElementById('btnGhCloudPull');
+      if (btnGhCloudPull) {
+        btnGhCloudPull.addEventListener('click', async () => {
+          showGhAlert('', '');
+          const gh = window.KaoyanGhSync;
+          if (!gh) return;
+          btnGhCloudPull.disabled = true;
+          try {
+            if (!gh.getConfig()) {
+              const details = document.getElementById('ghCloudCfgDetails');
+              if (details) details.open = true;
+              throw new Error('请先在下方填写 GitHub Token 并点击「保存并测试连接」');
+            }
+            const res = await gh.pullSnapshot();
+            gh.saveLastSyncMeta('pull', isAndroidShell ? 'android-apk' : 'web');
+            refreshGhSyncUI(false);
+            await openRestorePreview(res.payload, 'GitHub 私有云快照');
+          } catch (err) {
+            showGhAlert('', err.message || String(err));
+          } finally {
+            btnGhCloudPull.disabled = false;
+          }
+        });
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -2508,6 +2893,12 @@
         if (bar) bar.classList.add('show');
       }
       document.getElementById('btnSwRefresh').addEventListener('click', () => {
+        if (isAndroidShell && pendingOtaBanner && window.KaoyanAndroid && typeof window.KaoyanAndroid.checkAndApplyOta === 'function') {
+          document.getElementById('swUpdateBar').classList.remove('show');
+          switchTab('install');
+          window.KaoyanAndroid.checkAndApplyOta(OTA_MANIFEST_URL);
+          return;
+        }
         if (waitingSwWorker) {
           waitingSwWorker.postMessage({ type: 'SKIP_WAITING' });
         } else {
@@ -2949,16 +3340,7 @@
         showErr('localBackupError', '');
         try {
           const payload = await buildCurrentBackupPayload();
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `28kaoyan-backup-${todayIso()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('已导出本地备份 JSON');
+          exportTextFile(`28kaoyan-backup-${todayIso()}.json`, JSON.stringify(payload, null, 2), '已导出本地备份 JSON');
         } catch (err) {
           showErr('localBackupError', `导出失败：${err.message || err}`);
         }
@@ -2997,16 +3379,7 @@
       // Diagnostics log controls
       document.getElementById('btnExportLogs').addEventListener('click', () => {
         if (!S) return;
-        const blob = new Blob([S.exportErrorLogsJson()], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `28kaoyan-logs-${todayIso()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('已导出诊断日志');
+        exportTextFile(`28kaoyan-logs-${todayIso()}.json`, S.exportErrorLogsJson(), '已导出诊断日志');
       });
       document.getElementById('btnClearLogs').addEventListener('click', () => {
         if (S) S.clearErrorLogs();

@@ -79,6 +79,7 @@
   const RESTORABLE_PREFIXES = ['kaoyan_lec_ck_', 'kaoyan_bl_', 'kaoyan_flow_'];
   const PRESERVED_KEYS = new Set([
     'kaoyan_gh_sync_cfg',
+    'kaoyan_gh_last_sync_v1',
     'kaoyan_ui_theme_v3',
     'kaoyan_error_logs_v1',
     'kaoyan_exec_checkins_v1',

@@ -1,9 +1,10 @@
-const CACHE_NAME = 'kaoyan28-cockpit-v5';
+const CACHE_NAME = 'kaoyan28-cockpit-v6';
 const NETWORK_TIMEOUT_MS = 3500;
 const CORE_ASSETS = [
   './',
   './index.html',
   './shared-utils.js',
+  './gh-sync.js',
   './fsrs.js',
   './quest.html',
   './quest-bridge.js',
@@ -83,6 +84,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (
     url.pathname.endsWith('.apk') ||
+    url.pathname.endsWith('/ota-manifest.json') ||
     url.pathname.startsWith('/api/') ||
     url.pathname === '/robots.txt' ||
     url.pathname.includes('firestore') ||

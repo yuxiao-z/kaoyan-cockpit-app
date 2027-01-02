@@ -1,0 +1,102 @@
+name: Build OTA APK and Deploy Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Assemble static web site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp .nojekyll manifest.webmanifest icon-192.png icon-512.png _site/
+          cp *.html *.js _site/
+          cp -r docs handbook _site/
+
+      - name: Read app version and generate OTA manifest
+        id: version
+        run: |
+          VERSION_NAME=$(node -p "require('./android/version.json').versionName")
+          BASE_CODE=$(node -p "require('./android/version.json').baseVersionCode")
+          VERSION_CODE=$((BASE_CODE + GITHUB_RUN_NUMBER))
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          VERSION_CODE="$VERSION_CODE" node android/gen-ota-manifest.mjs _site _site/ota-manifest.json
+
+      - name: Build and sign Android OTA APK
+        env:
+          ANDROID_SIGN_KEY_PK8_B64: ${{ secrets.ANDROID_SIGN_KEY_PK8_B64 }}
+          ANDROID_SIGN_CERT_PEM_B64: ${{ secrets.ANDROID_SIGN_CERT_PEM_B64 }}
+        run: |
+          set -euo pipefail
+          KEY_PATH="$RUNNER_TEMP/key.pk8"
+          CERT_PATH="$RUNNER_TEMP/cert.pem"
+          trap 'rm -f "$KEY_PATH" "$CERT_PATH"' EXIT
+          printf '%s' "$ANDROID_SIGN_KEY_PK8_B64" | base64 -d > "$KEY_PATH"
+          printf '%s' "$ANDROID_SIGN_CERT_PEM_B64" | base64 -d > "$CERT_PATH"
+          chmod 600 "$KEY_PATH" "$CERT_PATH"
+          bash android/build-apk.sh \
+            _site \
+            _site/28kaoyan-cockpit.apk \
+            "${{ steps.version.outputs.version_code }}" \
+            "${{ steps.version.outputs.version_name }}" \
+            "$KEY_PATH" \
+            "$CERT_PATH"
+
+      - name: Verify build artifacts
+        run: |
+          test -s _site/28kaoyan-cockpit.apk
+          test -s _site/ota-manifest.json
+          ls -lh _site/28kaoyan-cockpit.apk _site/ota-manifest.json
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Publish APK to GitHub Releases (latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TITLE="28考研驾驶舱 v${{ steps.version.outputs.version_name }} (Build ${{ steps.version.outputs.version_code }})"
+          NOTES="自动构建于 commit ${GITHUB_SHA::7}。内置全量 494 张数一公式 + MathJax + FSRS-6 + GitHub 私有云同步 + 应用内 3 秒增量热更新（OTA）。"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest _site/28kaoyan-cockpit.apk _site/ota-manifest.json --clobber
+            gh release edit latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create latest _site/28kaoyan-cockpit.apk _site/ota-manifest.json \
+              --title "$TITLE" --notes "$NOTES" --latest
+          fi
