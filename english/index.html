@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>201 英语一私教舱 · 28考研</title>
+  <meta name="theme-color" content="#f7f7f5" id="e1ThemeMeta" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('kaoyan_ui_theme_v3');
+        if (t === 'dark-glass') t = 'carbon-dark';
+        if (t === 'carbon-dark') {
+          document.documentElement.setAttribute('data-theme', 'carbon-dark');
+          var m = document.getElementById('e1ThemeMeta');
+          if (m) m.setAttribute('content', '#0d0e11');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="e1-topbar">
+    <div class="e1-topbar-inner">
+      <div class="e1-brand">
+        <div class="e1-brand-mark">E1</div>
+        <div class="e1-brand-text">
+          <b>英语一（201）私教舱</b>
+          <span>离线秒开 · 熟词生义 / 58篇 / 真题 / 旱区作文</span>
+        </div>
+      </div>
+
+      <nav class="e1-nav-pills" role="tablist" aria-label="英语一模块">
+        <button type="button" class="e1-nav-btn active" data-tab="vocab">词句 <span class="e1-pill-cnt" id="pill-vocab">0</span></button>
+        <button type="button" class="e1-nav-btn" data-tab="p58">58篇 <span class="e1-pill-cnt" id="pill-p58">0/58</span></button>
+        <button type="button" class="e1-nav-btn" data-tab="exams">真题 <span class="e1-pill-cnt warn" id="pill-mistakes">0</span></button>
+        <button type="button" class="e1-nav-btn" data-tab="writing">作文</button>
+      </nav>
+
+      <div class="e1-meta-actions">
+        <button type="button" class="btn btn-soft btn-sm" id="btn-open-audit" title="查看开源数据真伪核验报告">🛡️ 核验</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="e1-workspace">
+    <!-- 1. 词句闪卡 -->
+    <section class="view active" id="view-vocab">
+      <div class="vocab-stats-strip">
+        <div class="v-stat"><b id="stat-rev-today">0</b><span>今日刷词</span></div>
+        <div class="v-stat"><b id="stat-slain">0</b><span>累计斩词</span></div>
+        <div class="v-stat"><b id="stat-wb">0</b><span>点词生词本</span></div>
+        <div class="v-stat"><b id="stat-hongbao">—</b><span>距红宝书收尾(天)</span></div>
+      </div>
+
+      <div class="card">
+        <div class="seg-tabs" id="vocab-deck-tabs">
+          <button type="button" class="seg-btn active" data-deck="polysemy">⚡ 熟词生义</button>
+          <button type="button" class="seg-btn" data-deck="phrases">🔗 687 词组</button>
+          <button type="button" class="seg-btn" data-deck="core">🔥 高频核心词</button>
+          <button type="button" class="seg-btn" data-deck="wordbook">📒 生词本</button>
+        </div>
+        <div class="filter-row">
+          <label class="chk"><input type="checkbox" id="flt-hide-basic" checked /> 过滤高中3000词</label>
+          <label class="chk"><input type="checkbox" id="flt-only-hard" /> 仅硬核/完形</label>
+          <label class="chk"><input type="checkbox" id="flt-only-eng1" /> 仅英一出处</label>
+          <span class="muted" id="vocab-pool-info">载入词库中…</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-vocab-reload" style="margin-left:auto;">↻ 换一组</button>
+        </div>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="点击翻面查看释义">
+          <div class="fc-badge" id="fc-badge">准备中…</div>
+          <div class="fc-word notranslate" translate="no" id="fc-word">Loading…</div>
+          <div class="fc-ipa notranslate" translate="no" id="fc-ipa"></div>
+          <div class="fc-hint">点击卡片或按 <b>空格 Space</b> 翻面</div>
+          <div class="fc-back hidden" id="fc-back">
+            <div class="fc-divider"></div>
+            <div class="fc-familiar hidden" id="fc-familiar"></div>
+            <div class="fc-meaning" id="fc-meaning"></div>
+            <div class="fc-extra" id="fc-extra"></div>
+            <div class="fc-example">
+              <div class="ex-src" id="fc-ex-src"></div>
+              <div class="ex-en notranslate" translate="no" id="fc-ex-en"></div>
+              <div class="ex-cn" id="fc-ex-cn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="rate-bar">
+          <button type="button" class="rate-btn r1" data-rate="1"><b>忘了</b><small>1 · 今天重排</small></button>
+          <button type="button" class="rate-btn r2" data-rate="2"><b>模糊</b><small>2 · 短期复测</small></button>
+          <button type="button" class="rate-btn r3" data-rate="3"><b>稳了</b><small>3 · 拉长间隔</small></button>
+          <button type="button" class="rate-btn r4" data-rate="4"><b>斩词</b><small>X · 永久跳过</small></button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="wordbook-table-card">
+        <div class="card-head">
+          <h2>我的真题点词生词本</h2>
+          <span class="tag" id="wb-count-tag">0 词</span>
+        </div>
+        <div id="wordbook-list"></div>
+      </div>
+
+      <details class="e1-acc">
+        <summary>动作化破题口诀卡（6 条 · 含反例边界）</summary>
+        <div class="mantra-grid" id="mantra-grid"></div>
+      </details>
+    </section>
+
+    <!-- 2. 58 篇基础阅读 -->
+    <section class="view" id="view-p58">
+      <div class="p58-mobile-picker">
+        <select id="p58-mobile-select" class="select" aria-label="选择篇目"></select>
+        <span class="tag accent" id="p58-mobile-badge">0/58</span>
+      </div>
+
+      <div class="p58-layout">
+        <aside class="p58-sidebar">
+          <input type="search" id="p58-search" class="input" placeholder="搜篇号 / 标题 / 题材…" />
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+            <span class="muted" id="p58-progress-label">0 / 58 完成</span>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-sync-obsidian">同步 Obsidian</button>
+          </div>
+          <div class="p58-scroll" id="p58-list"></div>
+        </aside>
+
+        <div class="card">
+          <div class="reader-head">
+            <div>
+              <div class="eyebrow" id="p58-meta">请选择篇目</div>
+              <h2 id="p58-title">58 篇基础阅读</h2>
+            </div>
+            <div class="btn-row">
+              <label class="chk"><input type="checkbox" id="chk-highlight-clauses" checked /> 高亮路标词</label>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-p58-all-zh">展开/收起译文</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-p58-low">🔋 低电量纯读</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-p58-done">✅ 完成精读</button>
+            </div>
+          </div>
+          <p class="reader-tip">点任意英文单词查词频与<strong>熟词生义预警</strong>并加入生词本；点段落展开中文译文。</p>
+          <div class="reader-body notranslate" translate="no" id="p58-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 真题与复仇 -->
+    <section class="view" id="view-exams">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="seg-tabs" id="exam-subtabs">
+            <button type="button" class="seg-btn active" data-sub="practice">📝 05–26 真题</button>
+            <button type="button" class="seg-btn" data-sub="revenge">🔥 错题复仇 (<span id="revenge-tab-cnt">0</span>)</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-jump-2020">🎯 一键跳 2020 样卷</button>
+        </div>
+        <div class="filter-row" id="exam-controls">
+          <select id="exam-year-sel" class="select" aria-label="年份"></select>
+          <select id="exam-sec-sel" class="select" aria-label="题型">
+            <option value="reading_a">阅读 Part A（21–40）</option>
+            <option value="reading_b">新题型 Part B（41–45）</option>
+            <option value="cloze">完形填空（1–20）</option>
+          </select>
+          <select id="exam-group-sel" class="select" aria-label="篇目" style="flex:1;min-width:140px;"></select>
+          <label class="chk"><input type="checkbox" id="chk-shuffle-opts" checked /> 🎲 打乱选项</label>
+          <span class="timer-pill" id="exam-timer">⏱ 18:00</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-timer-toggle">开始计时</button>
+        </div>
+      </div>
+
+      <div id="exam-practice-pane" class="exam-grid">
+        <div class="card">
+          <div class="reader-head">
+            <div>
+              <div class="eyebrow" id="exam-meta">真题来源</div>
+              <h2 id="exam-passage-title">加载真题中…</h2>
+            </div>
+            <span class="tag ok" id="exam-verify-badge">双源核验</span>
+          </div>
+          <div class="reader-body notranslate" translate="no" id="exam-passage-body"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>题目与判分</h2>
+            <span class="muted" id="exam-score-banner">未提交</span>
+          </div>
+          <div id="exam-questions-list" class="notranslate" translate="no"></div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-exam-submit">交卷并自动收入错题复仇</button>
+        </div>
+      </div>
+
+      <div id="exam-revenge-pane" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2>错题复仇（连对 3 次已斩 · +1/+3/+7 天）</h2>
+            <span class="tag" id="revenge-summary">—</span>
+          </div>
+          <div id="revenge-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 上海旱区作文台 -->
+    <section class="view" id="view-writing">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="write-year-sel" class="select" aria-label="作文年份"></select>
+            <div class="seg-tabs" id="write-part-tabs">
+              <button type="button" class="seg-btn active" data-part="part_b">Part B 大作文</button>
+              <button type="button" class="seg-btn" data-part="part_a">Part A 小作文</button>
+            </div>
+          </div>
+          <span class="tag warn" id="write-type-tag">—</span>
+        </div>
+        <div class="muted" id="write-source-note" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="writing-grid">
+        <div>
+          <div class="card">
+            <div class="card-head"><h2>① 题目与 5 分钟审题防跑题</h2></div>
+            <div class="prompt-box" id="write-prompt-box"></div>
+            <div class="pitfall-box" id="write-pitfall-box"></div>
+            <div class="checklist" id="write-checklist"></div>
+            <details id="write-sample-wrap" class="sample-details hidden">
+              <summary>查看参考范文（建议写完再点）</summary>
+              <pre class="sample-pre" id="write-sample-pre"></pre>
+            </details>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>② 30% 微模板功能句（点击插入）</h2></div>
+            <div id="write-snippets"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2>③ 盲写 &amp; 上海旱区排雷针</h2>
+              <span class="tag" id="write-wc-pill">0 词</span>
+            </div>
+            <textarea id="write-editor" class="essay-editor" placeholder="独立盲写后点下方「排雷体检并保存」，自动检测套话模板、跑题漏点、拼写与句长…"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <span class="muted">建议：<b id="write-wc-target">170–210 词</b></span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-soft btn-sm" id="btn-write-demo">套话测试</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-write-check">🛡️ 排雷体检并保存</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hidden" id="write-audit-card">
+            <div class="card-head">
+              <h2>排雷体检报告</h2>
+              <span class="tag accent" id="write-score-pill">—</span>
+            </div>
+            <div class="audit-metrics" id="write-audit-metrics"></div>
+            <div id="write-audit-issues"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>历史草稿</h2>
+              <span class="tag" id="drafts-cnt">0 份</span>
+            </div>
+            <div id="write-drafts-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Word lookup drawer -->
+  <div class="lookup-drawer hidden" id="lookup-drawer">
+    <div class="lookup-head">
+      <div>
+        <div class="lookup-word notranslate" translate="no" id="lk-word">—</div>
+        <div class="lookup-ipa notranslate" translate="no" id="lk-ipa"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="lk-close">✕</button>
+    </div>
+    <div id="lk-body" class="lookup-body"></div>
+    <button type="button" class="btn btn-primary btn-sm btn-block" id="lk-add-btn">＋ 加入真题生词本</button>
+  </div>
+
+  <!-- Audit summary modal -->
+  <div class="modal-backdrop hidden" id="audit-modal" role="dialog" aria-modal="true" aria-label="数据真伪核验">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2>🛡️ 开源数据双源核验报告</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-audit">✕</button>
+      </div>
+      <div id="audit-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="../shared-utils.js"></script>
+  <script src="./data-meta.js"></script>
+  <script src="./data-p58.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

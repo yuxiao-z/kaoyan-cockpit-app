@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>28考研驾驶舱</title>
-  <meta name="description" content="28考研极简作战台：闯关、数一494公式台、本地优先打卡与离线资料总库" />
+  <meta name="description" content="28考研统一驾驶舱 v3.3：总览三档保底、防弃周反馈、2020四科样卷全景、数一494公式台与201英语一离线私教舱" />
   <meta name="theme-color" content="#f7f7f5" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1057,477 +1057,746 @@
       flex-wrap: wrap;
       margin-top: 8px;
     }
+
+    /* v3.3.0: Unified Cockpit (总览 · 英语一 · 3档保底 · 防弃周反馈 · 四科全景) */
+    #view-english { overflow: hidden; }
+    #englishFrame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+    .overview-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 2px 14px;
+    }
+    .overview-hero h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .overview-meta { font-size: 12.2px; color: var(--dim); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .stage-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .ring-box svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--surface-2); stroke-width: 5.5; }
+    .ring-fill { fill: none; stroke: var(--success); stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-text { position: absolute; text-align: center; line-height: 1.05; }
+    .ring-text b { display: block; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+    .ring-text span { display: block; font-size: 9.5px; color: var(--dim); }
+
+    /* 3-Gear Baseline Switcher */
+    .gear-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .gear-switch {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-2);
+      border-radius: 11px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .gear-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      min-height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .gear-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .shield-btn {
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      min-height: 44px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shield-btn.active {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+    .shield-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .check-row .check-main { flex: 1; min-width: 0; }
+    .task-jump {
+      flex-shrink: 0;
+      align-self: center;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      min-height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .task-jump:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    /* Gentle 14-day cells: 保底=blue, 护盾=amber, 满档=green */
+    .streak-cell.baseline {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.38);
+      color: var(--accent-ink);
+    }
+    .streak-cell.shield {
+      background: var(--warn-soft);
+      border-color: rgba(217, 119, 6, 0.42);
+      color: var(--warn);
+    }
+    .streak-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 7px;
+    }
+    .streak-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 3px;
+      vertical-align: -1px;
+    }
+
+    /* 4-Pill Cross-Subject Radar */
+    .radar-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .radar-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Anti-Quit Weekly Feedback Card */
+    .wf-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.2px;
+      color: var(--muted);
+      padding: 8px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 11px;
+    }
+    .wf-stats b { color: var(--text); font-variant-numeric: tabular-nums; }
+    .wf-q-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 0 6px; }
+    .wf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .wf-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      min-height: 36px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .wf-pill.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-bg);
+      color: var(--btn-fg);
+    }
+    .wf-rx-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      font-size: 12.6px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wf-rx-box.protect {
+      background: var(--warn-soft);
+      border-color: rgba(217, 119, 6, 0.32);
+    }
+    .wf-rx-box ul { padding-left: 17px; margin-top: 4px; color: var(--muted); }
+    .wf-rx-box li { margin-bottom: 3px; }
+
+    /* 4-Subject Exam Panorama */
+    .pan-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-2);
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .pan-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 4px;
+      min-height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pan-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .pan-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 480px) { .pan-kpi-row { grid-template-columns: 1fr; } }
+    .pan-kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .pan-kpi span { display: block; font-size: 11px; color: var(--dim); }
+    .pan-kpi b { display: block; font-size: 13px; color: var(--text); margin-top: 1px; }
+    .pan-warn {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 12.2px;
+      line-height: 1.55;
+    }
+    .pan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+    }
+
+    /* 我的 (资料 + 设置) Top 2-pill switcher */
+    .more-switch {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 12px 16px 4px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .more-subpane { display: none; }
+    .more-subpane.active { display: block; }
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (max-width: 480px) { .sample-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <main class="views-container" aria-label="主工作区">
-      <!-- Tab 1: 闯关 -->
-      <section class="view-pane active" id="view-quest" aria-label="闯关">
-        <div class="frame-loading" id="questLoading">正在载入闯关台…</div>
-        <iframe id="questFrame" src="./quest.html" title="28考研闯关" allow="autoplay"></iframe>
+      <!-- Tab 1: 总览（默认启动页 · 低阻力 · 零烦躁） -->
+      <section class="view-pane active" id="view-exec" aria-label="总览">
+        <div class="pane-inner">
+          <div class="overview-hero">
+            <div>
+              <h1>28考研 · 总览</h1>
+              <div class="overview-meta">
+                <span class="stage-chip" id="ovStageChip">阶段一：超前筑基</span>
+                <span id="ovCountdown">距初试 — 天 · 上电 080800 学硕</span>
+              </div>
+            </div>
+            <div class="ring-box" title="近 7 天不断链（保底 / 满档 / 休整护盾均算）">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="ring-track" cx="32" cy="32" r="26"></circle>
+                <circle class="ring-fill" id="ovRingFill" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+              </svg>
+              <div class="ring-text"><b id="ovRingVal">0/7</b><span>续航</span></div>
+            </div>
+          </div>
+
+          <div class="target-strip" aria-label="上电电气学硕稳妥目标分数">
+            <div class="target-cell"><b>383+</b><span>总分</span></div>
+            <div class="target-cell"><b>120+</b><span>数一</span></div>
+            <div class="target-cell"><b>130+</b><span>810电路</span></div>
+            <div class="target-cell"><b>70+</b><span>英语一</span></div>
+            <div class="target-cell"><b>65+</b><span>政治</span></div>
+          </div>
+
+          <!-- 今日三档保底打卡 -->
+          <div class="card">
+            <div class="card-title">
+              <span>今日三档保底</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="date" id="checkinDate" class="input" style="width:auto;min-height:32px;padding:3px 8px;font-size:12px;" aria-label="打卡日期" />
+                <button type="button" class="badge" id="checkinAuthBadge" title="点击去同步设置">本机存储</button>
+              </div>
+            </div>
+            <div class="card-sub" id="gearHintText" style="margin-bottom:9px;">选一档守住惯性即可，保底档做完同样不断链、不内耗。</div>
+
+            <div class="gear-row">
+              <div class="gear-switch" role="group" aria-label="今日精力档位">
+                <button type="button" class="gear-btn" data-gear="low">🔋 保底 ~2h</button>
+                <button type="button" class="gear-btn active" data-gear="normal">🙂 常规 ~6h</button>
+                <button type="button" class="gear-btn" data-gear="full">🔥 满血 ~8h</button>
+              </div>
+              <button type="button" class="shield-btn" id="btnUseShield" title="使用 1 枚休整护盾，今天安心休息且不断链">🛡️ 护盾 <span id="shieldCountText">2</span></button>
+            </div>
+
+            <div id="prefillHintBar" class="prefill-hint" hidden>
+              <span>已载入今日保底预选（点保存生效）</span>
+              <button type="button" id="btnClearPrefill">清空</button>
+            </div>
+
+            <div id="shieldActiveBanner" class="alert-box alert-warn" style="margin-bottom:9px;">
+              今日已启用 <strong>🛡️ 休整护盾</strong>：安心休息、吃饱睡好，连签不断链！
+            </div>
+
+            <div id="gearTaskList"></div>
+
+            <textarea id="checkinNote" class="textarea" maxlength="1000" style="min-height:54px;margin-top:6px;" placeholder="一句复盘或头号卡点（禁用“粗心”，可选）…"></textarea>
+
+            <div class="alert-box alert-warn" id="checkinAuthFallback"></div>
+            <div class="alert-box alert-err" id="checkinError"></div>
+
+            <div class="form-row" style="margin-top:9px;margin-bottom:0;">
+              <span class="badge badge-green" id="checkinScoreBadge">0 / 3 项</span>
+              <button class="btn btn-primary" id="btnSaveCheckin" style="flex:1;">保存今日打卡</button>
+              <a class="btn btn-outline btn-sm" href="./exec-card-print.html" target="_blank" rel="noopener">A4卡</a>
+            </div>
+
+            <!-- 14天温柔轨迹 -->
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <div class="streak-head">
+                <span>不断链 <strong id="execStreakDays">0</strong> 天</span>
+                <span>近 14 天守住 <strong id="execStreakTotal">0/14</strong> 天</span>
+              </div>
+              <div class="streak-grid" id="execStreakGrid" aria-label="近14天执行轨迹"></div>
+              <div class="streak-legend">
+                <span><i style="background:var(--success)"></i>满档</span>
+                <span><i style="background:var(--accent)"></i>保底达标</span>
+                <span><i style="background:#d97706"></i>护盾休整</span>
+              </div>
+              <div class="streak-detail" id="streakDayDetail" hidden></div>
+            </div>
+
+            <details style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+              <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--dim);">展开最近 14 天文字记录</summary>
+              <div class="history-list" id="checkinHistoryList"></div>
+            </details>
+          </div>
+
+          <!-- 4格跨科待办雷达 -->
+          <div class="card radar-card" id="execReviewRadar">
+            <div class="card-title">
+              <span>今日待办雷达</span>
+              <span class="badge badge-gray" id="radarStatusBadge">本地联动</span>
+            </div>
+            <div class="radar-grid-4">
+              <button type="button" class="radar-pill" id="radarBossBtn">
+                <span class="radar-pill-label">⚔️ 数一错题</span>
+                <strong class="radar-pill-count" id="radarBossCount">0</strong>
+              </button>
+              <button type="button" class="radar-pill" id="radarHandbookBtn">
+                <span class="radar-pill-label">∑ 494公式</span>
+                <strong class="radar-pill-count" id="radarHandbookCount">494</strong>
+              </button>
+              <button type="button" class="radar-pill" id="radarP58Btn">
+                <span class="radar-pill-label">📖 英一58篇</span>
+                <strong class="radar-pill-count" id="radarP58Count">0/58</strong>
+              </button>
+              <button type="button" class="radar-pill" id="radarEngBtn">
+                <span class="radar-pill-label">🧠 词/复仇</span>
+                <strong class="radar-pill-count" id="radarEngCount">0</strong>
+              </button>
+            </div>
+          </div>
+
+          <!-- 本周续航反馈（防放弃周校准） -->
+          <div class="card" id="weeklyFeedbackCard">
+            <div class="card-title">
+              <span>本周续航反馈</span>
+              <span class="badge badge-green" id="wfStatusBadge">稳态续航</span>
+            </div>
+            <div class="wf-stats" id="wfStatsLine">
+              <span>守住 <b id="wfDays">0/7</b> 天</span>
+              <span>估投入 <b id="wfHours">0.0h</b></span>
+              <span>公式 <b id="wfMastered">0/494</b></span>
+              <span>58篇 <b id="wfP58">0/58</b></span>
+            </div>
+
+            <div class="wf-q-label">① 本周体感（点一下，不自责）</div>
+            <div class="wf-pills" id="wfMoodPills">
+              <button type="button" class="wf-pill" data-mood="good">⚡ 顺畅能推</button>
+              <button type="button" class="wf-pill" data-mood="hard">😮‍💨 有点吃力</button>
+              <button type="button" class="wf-pill" data-mood="burnout">🪫 快撑不住了</button>
+            </div>
+
+            <div class="wf-q-label">② 最大阻力</div>
+            <div class="wf-pills" id="wfBlockerPills">
+              <button type="button" class="wf-pill" data-blocker="math">数一卡题/计算慢</button>
+              <button type="button" class="wf-pill" data-blocker="english">英语长难句/生词</button>
+              <button type="button" class="wf-pill" data-blocker="circuit">电路手算生疏</button>
+              <button type="button" class="wf-pill" data-blocker="focus">精力/分心断节奏</button>
+              <button type="button" class="wf-pill" data-blocker="none">节奏正常</button>
+            </div>
+
+            <div class="wf-rx-box" id="wfPrescription"></div>
+
+            <div class="form-row" style="margin-top:10px;margin-bottom:0;">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyWeeklyMd" style="flex:1;">📋 复制周复盘 Markdown</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnDownloadWeeklyMd">⬇️ 导出 .md</button>
+            </div>
+          </div>
+
+          <!-- 四科真题题型 · 分值 · 控时与 2020 样卷全景 -->
+          <div class="card" id="examPanoramaCard">
+            <div class="card-title">
+              <span>四科题型 · 分值 · 保底与控时全景</span>
+              <span class="badge badge-accent">附 2020 样卷</span>
+            </div>
+            <div class="card-sub" style="margin-bottom:10px;">点选科目即可掌握试卷结构、考场控时红线、2020 样卷与 28 现行考规差异及每日投入。</div>
+            <div class="pan-tabs" role="tablist" aria-label="科目切换">
+              <button type="button" class="pan-tab active" data-pan="math">301 数一</button>
+              <button type="button" class="pan-tab" data-pan="circuit">810 电路</button>
+              <button type="button" class="pan-tab" data-pan="english">201 英一</button>
+              <button type="button" class="pan-tab" data-pan="politics">101 政治</button>
+            </div>
+            <div id="examPanoramaBody"></div>
+          </div>
+        </div>
       </section>
 
-      <!-- Tab 2: 数一 494 公式台（离线内置） -->
+      <!-- Tab 2: 闯关（延迟预热，零阻塞首屏） -->
+      <section class="view-pane" id="view-quest" aria-label="闯关">
+        <div class="frame-loading" id="questLoading">正在载入闯关台…</div>
+        <iframe id="questFrame" data-src="./quest.html" title="28考研闯关" allow="autoplay"></iframe>
+      </section>
+
+      <!-- Tab 3: 数一 494 公式台（离线内置） -->
       <section class="view-pane" id="view-handbook" aria-label="数一公式台">
         <div class="frame-loading" id="handbookLoading">正在载入 494 公式卡…</div>
         <iframe id="handbookFrame" data-src="./handbook/index.html" title="数一494公式台"></iframe>
       </section>
 
-      <!-- Tab 3: 每日打卡（本地优先 + 云同步双引擎） -->
-      <section class="view-pane" id="view-exec">
-        <div class="pane-inner">
-          <div class="page-head">
-            <h1>每日打卡</h1>
-            <p>上电 080800 · 本地秒存，登录可跨设备同步</p>
-          </div>
-
-          <div class="target-strip" aria-label="目标分数">
-            <div class="target-cell"><b>360+</b><span>总分</span></div>
-            <div class="target-cell"><b>138+</b><span>电路</span></div>
-            <div class="target-cell"><b>105+</b><span>数一</span></div>
-            <div class="target-cell"><b>58+</b><span>英语</span></div>
-            <div class="target-cell"><b>63+</b><span>政治</span></div>
-          </div>
-
-          <!-- 14 天执行轨迹（点选切换日期） -->
-          <div class="streak-card" id="execStreakCard">
-            <div class="streak-head">
-              <span>连续满勾 <strong id="execStreakDays">0</strong> 天</span>
-              <span>近 14 天 <strong id="execStreakTotal">0/56</strong> 项</span>
-            </div>
-            <div class="streak-grid" id="execStreakGrid" aria-label="近14天打卡记录"></div>
-            <div class="streak-detail" id="streakDayDetail" hidden></div>
-          </div>
-
-          <!-- 今日跨模块复习雷达 -->
-          <div class="card radar-card" id="execReviewRadar">
-            <div class="card-title">
-              <span>今日复习雷达</span>
-              <span class="badge badge-gray" id="radarStatusBadge">本地联动</span>
-            </div>
-            <div class="radar-grid">
-              <button type="button" class="radar-pill" id="radarBossBtn" data-radar-target="boss">
-                <span class="radar-pill-label">⚔️ 错题Boss 待战</span>
-                <strong class="radar-pill-count" id="radarBossCount">0</strong>
-              </button>
-              <button type="button" class="radar-pill" id="radarFlashcardBtn" data-radar-target="flashcard">
-                <span class="radar-pill-label">🪄 口诀闪卡 到期</span>
-                <strong class="radar-pill-count" id="radarFlashcardCount">0</strong>
-              </button>
-              <button type="button" class="radar-pill" id="radarHandbookBtn" data-radar-target="handbook">
-                <span class="radar-pill-label">∑ 494公式 今日到期</span>
-                <strong class="radar-pill-count" id="radarHandbookCount">494</strong>
-              </button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span>每日四项铁律</span>
-              <button type="button" class="badge" id="checkinAuthBadge" title="点击登录或查看同步设置">本机存储</button>
-            </div>
-
-            <div class="form-row">
-              <input type="date" id="checkinDate" class="input" style="width:auto;flex:1;min-width:140px;" aria-label="打卡日期" />
-              <span class="badge badge-green" id="checkinScoreBadge">0 / 4 项</span>
-            </div>
-            <div class="prefill-hint" id="prefillHintBar" hidden>
-              <span>已沿用上次科目预选（点保存后生效）</span>
-              <button type="button" id="btnClearPrefill">清空</button>
-            </div>
-
-            <label class="check-row" id="rowMath">
-              <input type="checkbox" id="chkMath" />
-              <span class="check-label">
-                <b>上午数一独立动笔 ≥3h</b>
-                <span>遮答案白纸算到底，每题完 15s 回核题干</span>
-              </span>
-            </label>
-            <label class="check-row" id="rowCircuit">
-              <input type="checkbox" id="chkCircuit" />
-              <span class="check-label">
-                <b>下午 810 无计算器</b>
-                <span>硬算相量与方程，末检 0+ / ∞ / 题干参数</span>
-              </span>
-            </label>
-            <label class="check-row" id="rowEngPol">
-              <input type="checkbox" id="chkEngPol" />
-              <span class="check-label">
-                <b>晚间政英 ≤2.5h</b>
-                <span>不挤主科，政治 9 月前不抢跑</span>
-              </span>
-            </label>
-            <label class="check-row" id="rowReview">
-              <input type="checkbox" id="chkReview" />
-              <span class="check-label">
-                <b>三行错题 + 明日任务</b>
-                <span>禁用“粗心”，写清卡点与明日 3–5 项题量</span>
-              </span>
-            </label>
-
-            <div class="form-row" style="margin-top:12px;">
-              <label for="weeklyRate" style="font-size:12.5px;color:var(--muted);font-weight:600;">本周完成率</label>
-              <input type="range" id="weeklyRate" min="0" max="100" value="80" style="flex:1;accent-color:var(--accent);" />
-              <b id="weeklyRateText" style="font-variant-numeric:tabular-nums;min-width:38px;text-align:right;font-size:13px;">80%</b>
-            </div>
-
-            <textarea id="checkinNote" class="textarea" maxlength="1000" placeholder="今日复盘或头号错因（可选）..."></textarea>
-
-            <div class="alert-box alert-warn" id="checkinAuthFallback"></div>
-            <div class="alert-box alert-err" id="checkinError"></div>
-
-            <div class="form-row" style="margin-top:10px;margin-bottom:0;">
-              <button class="btn btn-primary" id="btnSaveCheckin" style="flex:1;">保存打卡</button>
-              <a class="btn btn-outline" href="./exec-card-print.html" target="_blank" rel="noopener">A4 打印</a>
-            </div>
-
-            <div id="checkinHistoryWrap" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
-              <div style="font-size:12px;font-weight:600;color:var(--dim);margin-bottom:6px;">最近记录</div>
-              <div class="history-list" id="checkinHistoryList"></div>
-            </div>
-          </div>
-
-          <details class="accordion">
-            <summary>810 无计算器速算基准</summary>
-            <div class="accordion-body">
-              <p><code>1±j = √2∠±45°</code>　<code>√3±j = 2∠±30°</code>　<code>1±j√3 = 2∠±60°</code>　<code>3-4-5 ≈ 53.1°/36.9°</code></p>
-              <p style="margin-top:6px;">加减用直角坐标，乘除用极坐标，并联转导纳 <code>Y=G+jB</code>。出现非特殊角，大概率算错或漏参，立刻回查。</p>
-            </div>
-          </details>
-
-          <details class="accordion">
-            <summary>四科核心打法与红线</summary>
-            <div class="accordion-body">
-              <div class="subj-block">
-                <h3><span>数学一 (301)</span><span class="badge">选填 80 分</span></h3>
-                <ul>
-                  <li>张宇 30 讲建框架 + 武忠祥强化/17 堂课兜底；线代李永乐；概率余丙森。</li>
-                  <li>660 选填 + 李林 880 + 1000 题 A/B；看:算 ≤ 3:7，选填 ≤70m 止损。</li>
-                </ul>
-                <div class="redline-note">红线：只看不算 · App 挤占纸笔 · 死磕偏怪题 · 考前停笔 &gt;3 天</div>
-              </div>
-              <div class="subj-block">
-                <h3><span>810 电路</span><span class="badge badge-green">无计算器</span></h3>
-                <ul>
-                  <li>邱关源 5/6 版 + 杨欢红二版五大块；石群仅作卡点切片。</li>
-                  <li>Req 保留受控源；末检 <code>0+</code> 初值、<code>∞</code> 稳态与题干参数回代。</li>
-                </ul>
-                <div class="redline-note">红线：一轮依赖计算器 · 从头追完 80 集课 · 拿专硕线误判学硕</div>
-              </div>
-              <div class="subj-block">
-                <h3><span>英语一 (201)</span><span class="badge badge-gray">限流稳底</span></h3>
-                <ul>
-                  <li>高频 2000–2500 词再认 + 熟词僻义；阅读四步定位与错项归档。</li>
-                  <li>顺序：作文 → 阅读 A → 新题型 → 翻译 → 完形。</li>
-                </ul>
-                <div class="redline-note">红线：字母序背 5500 · 逐篇手译 · 买模拟题 · 完形恋战</div>
-              </div>
-              <div class="subj-block">
-                <h3><span>政治 (101)</span><span class="badge badge-warn">上海旱区</span></h3>
-                <ul>
-                  <li>9 月初仅听马原理解课，其余直切背诵手册 + 1000 题选择。</li>
-                  <li>肖八只刷选择；肖四先背前两套再去重合并手写。</li>
-                </ul>
-                <div class="redline-note">红线：7 月前抢跑 · 全程小程序混眼熟 · 11 月背肖八大题</div>
-              </div>
-            </div>
-          </details>
-
-          <details class="accordion">
-            <summary>五阶段死线与硬验收</summary>
-            <div class="accordion-body">
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>阶段</th><th>时长</th><th>动作</th><th>验收</th></tr></thead>
-                  <tbody>
-                    <tr><td><strong>3–6月 筑基</strong></td><td>6–8h</td><td>30讲+1000A+李永乐；邱关源禁计算器；政治0h</td><td>例题闭卷独立对</td></tr>
-                    <tr><td><strong>7–8月 强化</strong></td><td>8–9.5h</td><td>武17堂课+660+880+高数B；810五大块；英一精读</td><td>8月底转真题</td></tr>
-                    <tr><td><strong>9–10月 真题</strong></td><td>9–10h</td><td>数一/810近15年真题；马原+1000；作文槽位</td><td>10月中开套卷</td></tr>
-                    <tr><td><strong>11–12月 冲刺</strong></td><td>9–10h</td><td>两天一套模考复盘；李6+4；肖八选择+肖四</td><td>360+ 安全线</td></tr>
-                    <tr><td><strong>初试后–3月</strong></td><td>4–6h</td><td>F009 大纲 + 李宏仲慕课 + 英语口语</td><td>笔试稳高分</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </details>
-        </div>
+      <!-- Tab 4: 英语一（201）全离线私教舱 -->
+      <section class="view-pane" id="view-english" aria-label="英语一私教舱">
+        <div class="frame-loading" id="englishLoading">正在载入英语一私教舱…</div>
+        <iframe id="englishFrame" data-src="./english/index.html" title="201英语一私教舱"></iframe>
       </section>
 
-      <!-- Tab 4: 资料（合并启动台 + 报告 + 评审 + 执行卡 + PDF） -->
-      <section class="view-pane" id="view-docs">
-        <div class="pane-inner">
-          <div class="page-head">
-            <h1>资料与启动台</h1>
-            <p>精选站导航、调研总报告、评审稿与招生目录</p>
+      <!-- Tab 5: 我的（资料与样卷 + 同步与设置） -->
+      <section class="view-pane" id="view-more" aria-label="我的">
+        <div class="more-switch">
+          <div class="seg-switch" role="tablist" aria-label="我的子页面">
+            <button type="button" class="seg-opt active" data-more="docs">📚 资料与样卷</button>
+            <button type="button" class="seg-opt" data-more="settings">⚙️ 同步与设置</button>
           </div>
+        </div>
 
-          <div class="pill-strip" id="docSwitcher">
-            <button class="pill-btn active" data-doc="links">启动台</button>
-            <button class="pill-btn" data-doc="report">总报告</button>
-            <button class="pill-btn" data-doc="review">28条评审</button>
-            <button class="pill-btn" data-doc="card">执行卡</button>
-            <button class="pill-btn" data-doc="pdf">招生PDF</button>
-          </div>
-
-          <!-- 启动台 -->
-          <div id="docLinksView">
+        <div class="more-subpane active" id="view-docs">
+          <div class="pane-inner" style="padding-top:10px;">
             <div class="card card-featured">
               <div class="card-title">
-                <span>数一 494 张交互公式手册</span>
-                <span class="badge badge-accent">已内置离线版</span>
+                <span>2020 年四科考研真题样卷</span>
+                <span class="badge badge-accent">用于看题型/模考</span>
               </div>
-              <div class="card-sub">源自 yuxiao-z/math1-handbook (MIT)：高数、线代、概率 494 张公式卡 + 15 个可视化演示 + 错题归因，已内置到「公式」标签页，断网可用。</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="btnOpenBuiltinHandbook">应用内打开</button>
-                <a class="btn btn-outline btn-sm" href="https://yuxiao-z.github.io/math1-handbook/" target="_blank" rel="noopener noreferrer">原站 ↗</a>
+              <div class="card-sub" style="margin-bottom:4px;">三科公共课完整 PDF（含解析）+ 上电 810 电路回忆版视频。注意数一 2021 起改为 80 分选填、810 自 2025 起禁计算器、英一 2026 起双图表常态化。</div>
+              <div class="sample-grid">
+                <a class="btn btn-soft btn-sm" data-doc-pdf="./docs/2020_301_math1.pdf" href="./docs/2020_301_math1.pdf" target="_blank" rel="noopener">📐 2020 数一 PDF</a>
+                <a class="btn btn-soft btn-sm" data-doc-pdf="./docs/2020_201_english1.pdf" href="./docs/2020_201_english1.pdf" target="_blank" rel="noopener">📖 2020 英一纯卷 PDF</a>
+                <a class="btn btn-soft btn-sm" data-doc-pdf="./docs/2020_201_english1_ans.pdf" href="./docs/2020_201_english1_ans.pdf" target="_blank" rel="noopener">✅ 2020 英一简明解析</a>
+                <a class="btn btn-soft btn-sm" data-doc-pdf="./docs/2020_101_politics.pdf" href="./docs/2020_101_politics.pdf" target="_blank" rel="noopener">🏛️ 2020 政治 PDF</a>
+                <a class="btn btn-outline btn-sm" href="https://www.bilibili.com/video/BV1k94y1y7kN/" target="_blank" rel="noopener noreferrer">⚡ 2020 810 卷面视频 ↗</a>
+                <button type="button" class="btn btn-primary btn-sm" id="btnJumpEng2020FromDocs">🎯 内置英一舱直刷 2020</button>
               </div>
             </div>
 
-            <div class="reader-toolbar" style="margin-bottom:8px;">
-              <input type="search" id="linkSearchInput" class="input" placeholder="筛选站点（如：电路、真题、Anki、F009）" />
+            <div class="pill-strip" id="docSwitcher">
+              <button class="pill-btn active" data-doc="links">启动台</button>
+              <button class="pill-btn" data-doc="report">总报告</button>
+              <button class="pill-btn" data-doc="review">28条评审</button>
+              <button class="pill-btn" data-doc="card">执行卡</button>
+              <button class="pill-btn" data-doc="pdf">招生PDF</button>
             </div>
-            <div class="pill-strip" id="navFilterStrip" style="margin-bottom:10px;">
-              <button class="pill-btn active" data-cat="all">全部</button>
-              <button class="pill-btn" data-cat="daily">高频</button>
-              <button class="pill-btn" data-cat="tools">强化</button>
-              <button class="pill-btn" data-cat="later">官方</button>
-            </div>
-            <div class="link-grid" id="launchLinkGrid"></div>
-          </div>
 
-          <!-- 招生目录 PDF -->
-          <div id="docPdfView" style="display:none;">
-            <div class="card">
-              <div class="card-title">上海电力大学 2027 硕士招生专业目录</div>
-              <div class="card-sub">官方 PDF（539 KB）· 报考基线</div>
-              <ul style="padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
-                <li>学院/专业：030 电气工程学部 · <strong>080800 电气工程（学硕）</strong></li>
-                <li>拟招生规模：192 人（含推免），28 届以最新目录为准</li>
-                <li>初试科目：101 政治 · 201 英一 · 301 数一 · <strong>810 电路</strong></li>
-                <li>复试科目：F009 电力系统分析</li>
-              </ul>
-              <a class="btn btn-primary btn-block" id="btnOpenPdf" href="./docs/05_shiep_2027_catalog.pdf" target="_blank" rel="noopener">打开 / 下载 PDF</a>
-            </div>
-          </div>
+            <div id="docLinksView">
+              <div class="card">
+                <div class="card-title">
+                  <span>数一 494 张交互公式手册</span>
+                  <span class="badge badge-green">已内置离线版</span>
+                </div>
+                <div class="card-sub">高数、线代、概率 494 张公式卡 + 15 个演示 + FSRS-6，切到「公式」页签断网秒开。</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnOpenBuiltinHandbook">应用内打开</button>
+                  <a class="btn btn-outline btn-sm" href="https://yuxiao-z.github.io/math1-handbook/" target="_blank" rel="noopener noreferrer">原站 ↗</a>
+                </div>
+              </div>
 
-          <!-- Markdown 文档阅读器 -->
-          <div id="docReaderView" class="card" style="display:none;">
-            <div class="reader-toolbar">
-              <input type="search" id="docSearchInput" class="input" placeholder="搜索关键词（如：810、线代、F009）" />
-              <button class="btn btn-soft btn-sm" id="btnToggleToc">目录</button>
-              <button class="btn btn-outline btn-sm" id="btnClearSearch" style="display:none;">清除</button>
+              <div class="reader-toolbar" style="margin-bottom:8px;">
+                <input type="search" id="linkSearchInput" class="input" placeholder="筛选站点（如：电路、真题、Anki、F009）" />
+              </div>
+              <div class="pill-strip" id="navFilterStrip" style="margin-bottom:10px;">
+                <button class="pill-btn active" data-cat="all">全部</button>
+                <button class="pill-btn" data-cat="daily">高频</button>
+                <button class="pill-btn" data-cat="tools">强化</button>
+                <button class="pill-btn" data-cat="later">官方</button>
+              </div>
+              <div class="link-grid" id="launchLinkGrid"></div>
             </div>
-            <div id="docSearchStat" style="font-size:12px;color:var(--dim);margin-bottom:8px;display:none;"></div>
-            <div class="toc-drawer" id="docTocDrawer"></div>
-            <article class="md-body" id="docMarkdownBody"></article>
+
+            <div id="docPdfView" style="display:none;">
+              <div class="card">
+                <div class="card-title">上海电力大学 2027 硕士招生专业目录</div>
+                <div class="card-sub">官方 PDF（539 KB）· 报考基线</div>
+                <ul style="padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
+                  <li>学院/专业：030 电气工程学部 · <strong>080800 电气工程（学硕）</strong></li>
+                  <li>拟招生规模：192 人（含推免），28 届以最新目录为准</li>
+                  <li>初试科目：101 政治 · 201 英一 · 301 数一 · <strong>810 电路</strong></li>
+                  <li>复试科目：F009 电力系统分析</li>
+                </ul>
+                <a class="btn btn-primary btn-block" id="btnOpenPdf" href="./docs/05_shiep_2027_catalog.pdf" target="_blank" rel="noopener">打开 / 下载 PDF</a>
+              </div>
+            </div>
+
+            <div id="docReaderView" class="card" style="display:none;">
+              <div class="reader-toolbar">
+                <input type="search" id="docSearchInput" class="input" placeholder="搜索关键词（如：810、线代、F009）" />
+                <button class="btn btn-soft btn-sm" id="btnToggleToc">目录</button>
+                <button class="btn btn-outline btn-sm" id="btnClearSearch" style="display:none;">清除</button>
+              </div>
+              <div id="docSearchStat" style="font-size:12px;color:var(--dim);margin-bottom:8px;display:none;"></div>
+              <div class="toc-drawer" id="docTocDrawer"></div>
+              <article class="md-body" id="docMarkdownBody"></article>
+            </div>
           </div>
+          <button type="button" class="btn-top-float" id="btnDocsBackTop" aria-label="回到顶部">↑</button>
         </div>
-        <button type="button" class="btn-top-float" id="btnDocsBackTop" aria-label="回到顶部">↑</button>
-      </section>
 
-      <!-- Tab 5: 设置 -->
-      <section class="view-pane" id="view-install">
-        <div class="pane-inner">
-          <div class="page-head">
-            <h1>设置与同步</h1>
-            <p>三端主题同步、云端快照与桌面安装</p>
-          </div>
-
-          <div class="alert-box alert-ok" id="offlineApkBanner">
-            <span id="offlineBannerText">当前运行在本地离线模式（<code>file://</code> 桌面快捷方式或安卓离线包），闯关、数一 494 公式台与本地打卡均可无网秒开。如需跨设备同步，可使用下方「GitHub 私有云同步」、「导出/导入本地备份 (.json)」或访问在线版：</span>
-            <div style="margin-top:8px;" id="offlineBannerActions">
-              <a class="btn btn-success btn-sm" id="btnOpenLiveWebFromApk" href="https://yuxiao-z.github.io/kaoyan-cockpit-app/" target="_blank" rel="noopener">打开在线同步版</a>
-            </div>
-          </div>
-
-          <!-- 外观 -->
-          <div class="card">
-            <div class="card-title">外观</div>
-            <div class="card-sub">同步应用到闯关台、公式台与外层壳层</div>
-            <div class="seg-switch" role="group" aria-label="主题选择">
-              <button type="button" class="seg-opt active" data-theme-opt="warm-paper">素纸浅色</button>
-              <button type="button" class="seg-opt" data-theme-opt="carbon-dark">暗夜深色</button>
-            </div>
-          </div>
-
-          <!-- App 一键热更新（仅安卓热更新壳内显示） -->
-          <div class="card" id="cardApkOta" style="display:none;">
-            <div class="card-title">
-              <span>App 一键热更新（OTA）</span>
-              <span class="badge badge-accent" id="otaVersionBadge">v3.2.0</span>
-            </div>
-            <div class="card-sub">仅增量下载变动文件并做 SHA-256 校验，3 秒原地刷新生效，无需重装 APK，学习记录 100% 保留。</div>
-            <div class="alert-box" id="otaStatusBox"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="btnCheckOta">检查并热更新</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnResetOta" style="display:none;">恢复内置底包</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btnOpenApkPage">下载最新完整 APK ↗</button>
-            </div>
-          </div>
-
-          <!-- GitHub 私有云同步（全端互通：网页 / file:// / 离线安卓 APK 均可用） -->
-          <div class="card" id="cardGhCloudSync">
-            <div class="card-title">
-              <span>GitHub 私有云同步（全端互通）</span>
-              <span class="badge" id="ghSyncTopBadge">未配置</span>
-            </div>
-            <div class="card-sub">一键同步 5 个 Tab 全部进度（闯关 + 494 公式 FSRS + 打卡）到你的私有库 <code>yuxiao-z/obsidian-vault</code>，手机离线 App 与电脑均可直接互传（Token 仅存本机，不进备份）。</div>
-            <div class="sync-status-bar">
-              <div id="ghSyncStatusLine" style="color:var(--muted);">尚未配置 GitHub Token</div>
-            </div>
-            <div class="alert-box alert-ok" id="ghSyncOk"></div>
-            <div class="alert-box alert-err" id="ghSyncErr"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" class="btn btn-primary btn-sm" id="btnGhCloudPush" style="flex:1;">⬆️ 上传进度到云端</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btnGhCloudPull" style="flex:1;">⬇️ 拉取云端进度预览</button>
-            </div>
-            <details id="ghCloudCfgDetails" open>
-              <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">仓库与 Token 配置</summary>
-              <div style="display:grid;gap:8px;margin-top:10px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <div>
-                    <label for="ghCfgOwner" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Owner</label>
-                    <input type="text" id="ghCfgOwner" class="input" value="yuxiao-z" placeholder="yuxiao-z" style="width:100%;" />
-                  </div>
-                  <div>
-                    <label for="ghCfgRepo" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Repo</label>
-                    <input type="text" id="ghCfgRepo" class="input" value="obsidian-vault" placeholder="obsidian-vault" style="width:100%;" />
-                  </div>
-                </div>
-                <div>
-                  <label for="ghCfgBranch" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Branch</label>
-                  <input type="text" id="ghCfgBranch" class="input" value="main" placeholder="main" style="width:100%;" />
-                </div>
-                <div>
-                  <label for="ghCfgToken" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-bottom:3px;">
-                    <span>GitHub Token</span>
-                    <a href="https://github.com/settings/tokens/new?description=kaoyan-cockpit-sync&amp;scopes=repo" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600;">🔑 一键生成 Token ↗</a>
-                  </label>
-                  <input type="password" id="ghCfgToken" class="input" placeholder="ghp_... 或 github_pat_..." autocomplete="off" style="width:100%;" />
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
-                  <button type="button" class="btn btn-primary btn-sm" id="btnGhCfgSave">保存并测试连接</button>
-                  <button type="button" class="btn btn-danger-soft btn-sm" id="btnGhCfgClear" style="display:none;">断开清除</button>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <!-- 跨设备云同步 -->
-          <div class="card" id="cardCloudSync">
-            <div class="card-title">
-              <span>跨设备云同步</span>
-              <span class="badge" id="syncTopBadge">未登录</span>
-            </div>
-            <div class="card-sub">快照包含：闯关配置 + 数一 494 公式掌握/收藏 + 本地四勾打卡（不会上传 GitHub Token）</div>
-
-            <div class="sync-status-bar">
-              <div id="syncUserText" style="color:var(--muted);">未登录 Google 账号</div>
-              <div style="display:flex;gap:6px;">
-                <button class="btn btn-primary btn-sm" id="btnGoogleSignIn">Google 登录</button>
-                <button class="btn btn-outline btn-sm" id="btnGoogleSignOut" style="display:none;">退出</button>
+        <div class="more-subpane" id="view-install">
+          <div class="pane-inner" style="padding-top:10px;">
+            <div class="alert-box alert-ok" id="offlineApkBanner">
+              <span id="offlineBannerText">当前运行在本地离线模式（<code>file://</code> 或安卓离线包），闯关、数一 494 公式台、英语一私教舱与打卡均可无网秒开。如需跨设备同步，可使用下方「GitHub 私有云同步」或「导出/导入本地备份 (.json)」。</span>
+              <div style="margin-top:8px;" id="offlineBannerActions">
+                <a class="btn btn-success btn-sm" id="btnOpenLiveWebFromApk" href="https://yuxiao-z.github.io/kaoyan-cockpit-app/" target="_blank" rel="noopener">打开在线同步版</a>
               </div>
             </div>
 
-            <div class="alert-box alert-warn" id="syncAuthFallback"></div>
-            <div class="alert-box alert-err" id="syncError"></div>
-
-            <div class="form-row" style="margin-top:10px;">
-              <input type="text" id="backupLabelInput" class="input" maxlength="120" placeholder="快照备注（可选）" style="flex:1;min-width:150px;" />
-              <button class="btn btn-soft" id="btnUploadBackup">上传快照</button>
+            <div class="card">
+              <div class="card-title">外观</div>
+              <div class="card-sub">四端同步（总览 · 闯关 · 公式 · 英语一）</div>
+              <div class="seg-switch" role="group" aria-label="主题选择">
+                <button type="button" class="seg-opt active" data-theme-opt="warm-paper">素纸浅色</button>
+                <button type="button" class="seg-opt" data-theme-opt="carbon-dark">暗夜深色</button>
+              </div>
             </div>
 
-            <div style="font-size:12px;font-weight:600;color:var(--dim);margin:12px 0 6px;">云端快照</div>
-            <div class="history-list" id="backupHistoryList">
-              <div class="history-item" style="color:var(--dim);">登录后可查看与恢复快照。</div>
+            <div class="card" id="cardApkOta" style="display:none;">
+              <div class="card-title">
+                <span>App 一键热更新（OTA）</span>
+                <span class="badge badge-accent" id="otaVersionBadge">v3.3.0</span>
+              </div>
+              <div class="card-sub">仅增量下载变动文件并做 SHA-256 校验，无需重装 APK，学习记录 100% 保留。</div>
+              <div class="alert-box" id="otaStatusBox"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnCheckOta">检查并热更新</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnResetOta" style="display:none;">恢复内置底包</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnOpenApkPage">下载最新完整 APK ↗</button>
+              </div>
             </div>
-          </div>
 
-          <!-- 桌面安装 -->
-          <div class="card" id="cardPwaInstall">
-            <div class="card-title">
-              <span>添加到安卓桌面</span>
-              <span class="badge badge-green">推荐</span>
+            <div class="card" id="cardGhCloudSync">
+              <div class="card-title">
+                <span>GitHub 私有云同步（全端互通）</span>
+                <span class="badge" id="ghSyncTopBadge">未配置</span>
+              </div>
+              <div class="card-sub">同步全部 5 大模块（总览打卡 + 周反馈 + 闯关 + 494公式 + 英语一全部记录）到你的私有库 <code>yuxiao-z/obsidian-vault</code>（Token 仅存本机，不进备份）。</div>
+              <div class="sync-status-bar">
+                <div id="ghSyncStatusLine" style="color:var(--muted);">尚未配置 GitHub Token</div>
+              </div>
+              <div class="alert-box alert-ok" id="ghSyncOk"></div>
+              <div class="alert-box alert-err" id="ghSyncErr"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnGhCloudPush" style="flex:1;">⬆️ 上传进度到云端</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnGhCloudPull" style="flex:1;">⬇️ 拉取云端进度预览</button>
+              </div>
+              <details id="ghCloudCfgDetails" open>
+                <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">仓库与 Token 配置</summary>
+                <div style="display:grid;gap:8px;margin-top:10px;">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div>
+                      <label for="ghCfgOwner" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Owner</label>
+                      <input type="text" id="ghCfgOwner" class="input" value="yuxiao-z" placeholder="yuxiao-z" />
+                    </div>
+                    <div>
+                      <label for="ghCfgRepo" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Repo</label>
+                      <input type="text" id="ghCfgRepo" class="input" value="obsidian-vault" placeholder="obsidian-vault" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="ghCfgBranch" style="display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;">Branch</label>
+                    <input type="text" id="ghCfgBranch" class="input" value="main" placeholder="main" />
+                  </div>
+                  <div>
+                    <label for="ghCfgToken" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-bottom:3px;">
+                      <span>GitHub Token</span>
+                      <a href="https://github.com/settings/tokens/new?description=kaoyan-cockpit-sync&amp;scopes=repo" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600;">🔑 一键生成 Token ↗</a>
+                    </label>
+                    <input type="password" id="ghCfgToken" class="input" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                    <button type="button" class="btn btn-primary btn-sm" id="btnGhCfgSave">保存并测试连接</button>
+                    <button type="button" class="btn btn-danger-soft btn-sm" id="btnGhCfgClear" style="display:none;">断开清除</button>
+                  </div>
+                </div>
+              </details>
             </div>
-            <div class="card-sub">生成全屏桌面图标，支持离线缓存（含 494 张公式卡与 MathJax）。</div>
-            <button class="btn btn-primary btn-block" id="btnInstallPwa" style="display:none;margin-bottom:10px;">立即添加到桌面</button>
-            <details style="margin-top:4px;">
-              <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">查看手动添加步骤</summary>
-              <ol class="steps-list">
-                <li>用安卓 Chrome / Edge / 自带浏览器打开本页。</li>
-                <li>点击右上角或底部菜单按钮 <strong>⋮ / ≡</strong>。</li>
-                <li>选择「安装应用」或「添加到主屏幕」。</li>
-              </ol>
-            </details>
-          </div>
 
-          <!-- 本地备份、差异预览导入与撤销（离线与在线均可用） -->
-          <div class="card" id="cardLocalBackup">
-            <div class="card-title">
-              <span>本地备份与恢复</span>
-              <span class="badge badge-gray">Schema v3</span>
+            <div class="card" id="cardCloudSync">
+              <div class="card-title">
+                <span>跨设备云同步（Google）</span>
+                <span class="badge" id="syncTopBadge">未登录</span>
+              </div>
+              <div class="card-sub">快照包含：闯关 + 494 公式 + 英语一 + 打卡与周反馈（不含 Token）。</div>
+              <div class="sync-status-bar">
+                <div id="syncUserText" style="color:var(--muted);">未登录 Google 账号</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-primary btn-sm" id="btnGoogleSignIn">Google 登录</button>
+                  <button class="btn btn-outline btn-sm" id="btnGoogleSignOut" style="display:none;">退出</button>
+                </div>
+              </div>
+              <div class="alert-box alert-warn" id="syncAuthFallback"></div>
+              <div class="alert-box alert-err" id="syncError"></div>
+              <div class="form-row" style="margin-top:10px;">
+                <input type="text" id="backupLabelInput" class="input" maxlength="120" placeholder="快照备注（可选）" style="flex:1;min-width:150px;" />
+                <button class="btn btn-soft" id="btnUploadBackup">上传快照</button>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--dim);margin:12px 0 6px;">云端快照</div>
+              <div class="history-list" id="backupHistoryList">
+                <div class="history-item" style="color:var(--dim);">登录后可查看与恢复快照。</div>
+              </div>
             </div>
-            <div class="card-sub">导出含校验码的 JSON（闯关 + 公式进度/收藏/最近 + 本地打卡），恢复前可预览差异并支持一键撤销。</div>
-            <div class="migration-callout">
-              <strong>从 kaoyan28-cockpit.cloud.run 迁移：</strong>
-              <ol>
-                <li>在 <code>kaoyan28-cockpit.cloud.run</code> 打开「设置 → 本地备份与恢复」，点击「导出本地备份 (.json)」。</li>
-                <li>切回本页点击下方「导入备份预览…」，选择刚刚导出的 <code>.json</code> 文件。</li>
-                <li>核对差异后确认覆盖，系统将自动清理旧残留并无损迁移至 FSRS-6 记忆曲线。</li>
-              </ol>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft btn-sm" id="btnExportLocalJson">导出本地备份 (.json)</button>
-              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                导入备份预览…
-                <input type="file" id="inputImportLocalJson" accept=".json,application/json" style="display:none;" />
-              </label>
-              <button type="button" class="btn btn-danger-soft btn-sm" id="btnUndoRestore" style="display:none;">撤销上次恢复</button>
-            </div>
-            <div class="alert-box alert-err" id="localBackupError"></div>
-          </div>
 
-          <div class="card" id="cardApkDownload">
-            <div class="card-title">
-              <span>安卓离线客户端（自带热更新）</span>
-              <span class="badge badge-accent">v3.2.0</span>
+            <div class="card" id="cardPwaInstall">
+              <div class="card-title">
+                <span>添加到安卓桌面</span>
+                <span class="badge badge-green">推荐</span>
+              </div>
+              <div class="card-sub">生成全屏桌面图标，支持离线秒开。</div>
+              <button class="btn btn-primary btn-block" id="btnInstallPwa" style="display:none;margin-bottom:10px;">立即添加到桌面</button>
+              <details style="margin-top:4px;">
+                <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">查看手动添加步骤</summary>
+                <ol class="steps-list">
+                  <li>用安卓 Chrome / Edge 打开本页。</li>
+                  <li>点击右上角或底部菜单 <strong>⋮ / ≡</strong>。</li>
+                  <li>选择「安装应用」或「添加到主屏幕」。</li>
+                </ol>
+              </details>
             </div>
-            <div class="card-sub">一次安装，永久免重装 APK：内置全量 494 张公式卡与 MathJax 断网秒开；后续升级在 App 设置内点一下即可 3 秒增量热更新，并已打通 GitHub 私有云同步。</div>
-            <a class="btn btn-primary btn-block" id="btnDownloadApk" href="./28kaoyan-cockpit.apk" download="28考研驾驶舱.apk" style="margin-bottom:8px;">下载 28考研驾驶舱.apk (v3.2.0 · 热更新版)</a>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <a class="btn btn-outline btn-sm" href="https://github.com/yuxiao-z/kaoyan-cockpit-app/releases/latest/download/28kaoyan-cockpit.apk" target="_blank" rel="noopener noreferrer">备用下载（GitHub Releases ↗）</a>
-            </div>
-            <details style="margin-top:4px;">
-              <summary style="cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;">从旧版 v2.2.0 首次切换步骤 &amp; 桌面离线说明</summary>
-              <ol class="steps-list">
-                <li><strong>先导出旧数据：</strong>在旧版 <code>v2.2.0</code> App 的「设置 → 本地备份与恢复」点击导出 JSON。</li>
-                <li><strong>卸旧装新（仅此一次）：</strong>卸载旧版 <code>v2.2.0</code>，安装本页下载的 <code>v3.2.0</code> 热更新版（后续签名永久固定，且日常升级直接点 App 内热更新）。</li>
-                <li><strong>恢复进度：</strong>打开新版 App 导入刚刚的 JSON；之后配置好上方「GitHub 私有云同步」即可手机电脑一键互通。</li>
-                <li><strong>桌面端：</strong>首次打开 <code>https://yuxiao-z.github.io/kaoyan-cockpit-app/</code> 后 Service Worker 自动全量离线缓存，可直接安装为桌面独立应用。</li>
-              </ol>
-            </details>
-          </div>
 
-          <!-- 运行诊断日志 -->
-          <div class="card" id="cardDiagnostics">
-            <div class="card-title">
-              <span>运行诊断与日志</span>
-              <span class="badge" id="diagCountBadge">0 条</span>
+            <div class="card" id="cardLocalBackup">
+              <div class="card-title">
+                <span>本地备份与恢复</span>
+                <span class="badge badge-gray">Schema v3</span>
+              </div>
+              <div class="card-sub">导出含校验码的 JSON（闯关 + 494 公式 + 英语一 + 打卡与周反馈），恢复前可预览差异并一键撤销。</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnExportLocalJson">导出本地备份 (.json)</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  导入备份预览…
+                  <input type="file" id="inputImportLocalJson" accept=".json,application/json" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-danger-soft btn-sm" id="btnUndoRestore" style="display:none;">撤销上次恢复</button>
+              </div>
+              <div class="alert-box alert-err" id="localBackupError"></div>
             </div>
-            <div class="card-sub">仅在本机记录最近 40 条前端异常，方便离线排查；不会自动上传。</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-soft btn-sm" id="btnExportLogs">导出日志 (.json)</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btnClearLogs">清空</button>
+
+            <div class="card" id="cardApkDownload">
+              <div class="card-title">
+                <span>安卓离线客户端（自带热更新）</span>
+                <span class="badge badge-accent">v3.3.0</span>
+              </div>
+              <div class="card-sub">内置 494 数一公式 + 201 英语一全离线私教舱 + 总览三档保底 + 防弃周反馈；后续在 App 内点一下即可增量热更新。</div>
+              <a class="btn btn-primary btn-block" id="btnDownloadApk" href="./28kaoyan-cockpit.apk" download="28考研驾驶舱.apk" style="margin-bottom:8px;">下载 28考研驾驶舱.apk (v3.3.0)</a>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-outline btn-sm" href="https://github.com/yuxiao-z/kaoyan-cockpit-app/releases/latest/download/28kaoyan-cockpit.apk" target="_blank" rel="noopener noreferrer">备用下载（GitHub Releases ↗）</a>
+              </div>
+            </div>
+
+            <div class="card" id="cardDiagnostics">
+              <div class="card-title">
+                <span>运行诊断与日志</span>
+                <span class="badge" id="diagCountBadge">0 条</span>
+              </div>
+              <div class="card-sub">仅在本机记录最近 40 条前端异常，不会自动上传。</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft btn-sm" id="btnExportLogs">导出日志 (.json)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnClearLogs">清空</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom 5-Tab Minimalist Navigation: 闯关 | 公式 | 打卡 | 资料 | 设置 -->
+    <!-- Bottom 5-Tab Minimalist Navigation: 总览 | 闯关 | 公式 | 英语 | 我的 -->
     <nav class="bottom-nav" aria-label="主导航">
-      <button class="nav-tab active" data-tab="quest" aria-current="page">
+      <button class="nav-tab active" data-tab="exec" aria-current="page">
+        <span class="ico-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <span>总览</span>
+      </button>
+      <button class="nav-tab" data-tab="quest">
         <span class="ico-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         </span>
@@ -1539,29 +1808,23 @@
         </span>
         <span>公式</span>
       </button>
-      <button class="nav-tab" data-tab="exec">
-        <span class="ico-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        </span>
-        <span>打卡</span>
-      </button>
-      <button class="nav-tab" data-tab="docs">
+      <button class="nav-tab" data-tab="english">
         <span class="ico-pill">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         </span>
-        <span>资料</span>
+        <span>英语</span>
       </button>
-      <button class="nav-tab" data-tab="install">
+      <button class="nav-tab" data-tab="more">
         <span class="ico-pill">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         </span>
-        <span>设置</span>
+        <span>我的</span>
       </button>
     </nav>
   </div>
 
   <div class="sw-update-bar" id="swUpdateBar" role="status" aria-live="polite">
-    <span id="swUpdateText">发现新版本 v3.2</span>
+    <span id="swUpdateText">发现新版本 v3.3</span>
     <button type="button" id="btnSwRefresh">刷新</button>
     <button type="button" class="sw-dismiss" id="btnSwDismiss" aria-label="稍后提醒">✕</button>
   </div>
@@ -1602,8 +1865,20 @@
         'kaoyan_hb_summary_v1',
       ];
       const BACKUP_SCHEMA = 'kaoyan28-cockpit-backup';
+      const ENGLISH_KEYS = [
+        'kaoyan_e1_reviews_v1',
+        'kaoyan_e1_wordbook_v1',
+        'kaoyan_e1_p58_v1',
+        'kaoyan_e1_attempts_v1',
+        'kaoyan_e1_mistakes_v1',
+        'kaoyan_e1_drafts_v1',
+        'kaoyan_e1_prefs_v1',
+        'kaoyan_e1_summary_v1',
+      ];
+      const WEEKLY_FEEDBACK_KEY = 'kaoyan_weekly_feedback_v1';
+      const SHIELDS_KEY = 'kaoyan_exec_shields_v1';
       const BACKUP_SCHEMA_VERSION = 3;
-      const APP_VERSION = '3.2.0';
+      const APP_VERSION = '3.3.0';
       const OTA_MANIFEST_URL = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/ota-manifest.json';
       const APK_DOWNLOAD_URL = 'https://yuxiao-z.github.io/kaoyan-cockpit-app/28kaoyan-cockpit.apk';
       const S = window.KaoyanShared;
@@ -1634,8 +1909,16 @@
       let pendingQuestRequests = {};
       let handbookLoaded = false;
       let pendingHandbookPayload = null;
+      let englishLoaded = false;
+      let pendingEnglishPayload = null;
       let pendingSyncQueue = new Set();
-      let currentTab = 'quest';
+      let currentTab = 'exec';
+      let currentMoreSub = 'docs';
+      let currentGear = 'normal';
+      let currentPanSubj = 'math';
+      let liveE1Summary = null;
+      let questReadyPromise = null;
+      let questReadyResolve = null;
       let tabHistory = [];
       let docsBundlePromise = null;
       let cloudSyncPromise = null;
@@ -1709,30 +1992,74 @@
         return docsBundlePromise;
       }
 
-      // ---- Zero-flash iframe overlays & intent-based Handbook pre-warm ----
-      (function bindQuestOverlay() {
+      // ---- Lazy iframe loaders (zero cold-boot jank) ----
+      function ensureQuestLoaded() {
         const qf = document.getElementById('questFrame');
         const ql = document.getElementById('questLoading');
-        if (!qf || !ql) return;
-        const onReady = () => {
-          ql.classList.add('hidden');
-          questLoaded = true;
-          if (pendingQuestNav && qf.contentWindow) {
-            const tabToNav = pendingQuestNav;
-            pendingQuestNav = null;
-            setTimeout(() => {
-              try {
-                qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab: tabToNav }, getPostMessageOrigin());
-              } catch (_) {}
-            }, 40);
-          }
-          pingQuestDue();
-        };
-        qf.addEventListener('load', onReady);
-        try {
-          if (qf.contentDocument && qf.contentDocument.readyState === 'complete') onReady();
-        } catch (_) {}
-      })();
+        if (!qf) return Promise.resolve(null);
+        if (questLoaded) return Promise.resolve(qf);
+        if (!questReadyPromise) {
+          questReadyPromise = new Promise((resolve) => { questReadyResolve = resolve; });
+        }
+        if (!qf.getAttribute('src')) {
+          qf.addEventListener('load', () => {
+            if (ql) ql.classList.add('hidden');
+            questLoaded = true;
+            try { qf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin()); } catch (_) {}
+            if (pendingQuestNav && qf.contentWindow) {
+              const tabToNav = pendingQuestNav;
+              pendingQuestNav = null;
+              setTimeout(() => {
+                try { qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab: tabToNav }, getPostMessageOrigin()); } catch (_) {}
+              }, 40);
+            }
+            if (questReadyResolve) { const r = questReadyResolve; questReadyResolve = null; r(qf); }
+            pingQuestDue();
+          }, { once: true });
+          qf.setAttribute('src', qf.dataset.src || './quest.html');
+        }
+        return questReadyPromise;
+      }
+
+      function ensureEnglishLoaded() {
+        const ef = document.getElementById('englishFrame');
+        const el = document.getElementById('englishLoading');
+        if (!ef) return null;
+        if (!ef.getAttribute('src')) {
+          ef.addEventListener('load', () => {
+            englishLoaded = true;
+            if (el) el.classList.add('hidden');
+            try { ef.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin()); } catch (_) {}
+            if (pendingEnglishPayload) {
+              const p = pendingEnglishPayload;
+              pendingEnglishPayload = null;
+              setTimeout(() => {
+                try { ef.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_ENGLISH_NAV' }, p), getPostMessageOrigin()); } catch (_) {}
+              }, 50);
+            }
+          }, { once: true });
+          ef.setAttribute('src', ef.dataset.src || './english/index.html');
+        } else if (englishLoaded && el) {
+          el.classList.add('hidden');
+        }
+        return ef;
+      }
+
+      function openEnglishWithPayload(payload) {
+        switchTab('english');
+        const ef = ensureEnglishLoaded();
+        if (!ef) return;
+        if (englishLoaded && ef.contentWindow) {
+          try { ef.contentWindow.postMessage(Object.assign({ type: 'KAOYAN_ENGLISH_NAV' }, payload || {}), getPostMessageOrigin()); } catch (_) {}
+        } else {
+          pendingEnglishPayload = payload || { subtab: 'vocab' };
+        }
+      }
+
+      // Warm questFrame gently after first paint so backup/sync and radar stay instantaneous
+      window.addEventListener('load', () => {
+        setTimeout(() => { ensureQuestLoaded(); }, 350);
+      });
 
       function ensureHandbookLoaded() {
         const frame = document.getElementById('handbookFrame');
@@ -1779,6 +2106,10 @@
         const hbBtn = document.getElementById('btnOpenBuiltinHandbook');
         if (hbTab) hbTab.addEventListener(ev, () => ensureHandbookLoaded(), { passive: true, once: true });
         if (hbBtn) hbBtn.addEventListener(ev, () => ensureHandbookLoaded(), { passive: true, once: true });
+        const enTab = document.querySelector('.nav-tab[data-tab="english"]');
+        const qTab = document.querySelector('.nav-tab[data-tab="quest"]');
+        if (enTab) enTab.addEventListener(ev, () => ensureEnglishLoaded(), { passive: true, once: true });
+        if (qTab) qTab.addEventListener(ev, () => ensureQuestLoaded(), { passive: true, once: true });
       });
 
       // ---- 3-Way Theme Sync (shell <-> questFrame <-> handbookFrame) ----
@@ -1806,6 +2137,10 @@
           if (hf && hf.getAttribute('src') && hf.contentWindow) {
             try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, targetOrigin); } catch (_) {}
           }
+          const ef = document.getElementById('englishFrame');
+          if (ef && ef.getAttribute('src') && ef.contentWindow) {
+            try { ef.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: norm }, targetOrigin); } catch (_) {}
+          }
         }
       }
 
@@ -1823,8 +2158,27 @@
       });
 
       // ---- Tab switching + Back history stack ----
+      function openMoreSubpane(sub) {
+        currentMoreSub = sub === 'settings' ? 'settings' : 'docs';
+        document.querySelectorAll('[data-more]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.more === currentMoreSub);
+        });
+        document.getElementById('view-docs').classList.toggle('active', currentMoreSub === 'docs');
+        document.getElementById('view-install').classList.toggle('active', currentMoreSub === 'settings');
+        if (currentMoreSub === 'settings') {
+          refreshDiagCount();
+          updateUndoButton();
+          if (!isOfflineApk) ensureCloudSyncLoaded().catch(() => {});
+        }
+      }
+      document.querySelectorAll('[data-more]').forEach((b) => {
+        b.addEventListener('click', () => openMoreSubpane(b.dataset.more));
+      });
+
       function switchTab(tab, opts) {
         if (!tab) return;
+        if (tab === 'docs') { tab = 'more'; openMoreSubpane('docs'); }
+        else if (tab === 'install') { tab = 'more'; openMoreSubpane('settings'); }
         const fromBack = Boolean(opts && opts.fromBack);
         if (currentTab && currentTab !== tab && !fromBack) {
           tabHistory = tabHistory.filter((t) => t !== currentTab);
@@ -1832,7 +2186,7 @@
           if (tabHistory.length > 8) tabHistory.shift();
         }
         currentTab = tab;
-        if (tab !== 'quest' && !fromBack && (!history.state || !history.state.kaoyanGuard)) {
+        if (tab !== 'exec' && !fromBack && (!history.state || !history.state.kaoyanGuard)) {
           try { history.pushState({ kaoyanGuard: true }, ''); } catch (_) {}
         }
         document.querySelectorAll('.nav-tab').forEach((b) => {
@@ -1844,15 +2198,19 @@
         document.querySelectorAll('.view-pane').forEach((p) => p.classList.toggle('active', p.id === `view-${tab}`));
         if (tab === 'handbook') {
           ensureHandbookLoaded();
+        } else if (tab === 'english') {
+          ensureEnglishLoaded();
         } else if (tab === 'quest') {
-          const frame = document.getElementById('questFrame');
-          if (frame && frame.contentWindow) {
-            try { frame.contentWindow.postMessage({ type: 'KAOYAN_PING_RESIZE' }, getPostMessageOrigin()); } catch (_) {}
-          }
+          ensureQuestLoaded().then((frame) => {
+            if (frame && frame.contentWindow) {
+              try { frame.contentWindow.postMessage({ type: 'KAOYAN_PING_RESIZE' }, getPostMessageOrigin()); } catch (_) {}
+            }
+          });
         } else if (tab === 'exec') {
           renderReviewRadar();
+          renderWeeklyFeedback();
           pingQuestDue();
-        } else if (tab === 'install') {
+        } else if (tab === 'more' && currentMoreSub === 'settings') {
           refreshDiagCount();
           updateUndoButton();
           if (!isOfflineApk) ensureCloudSyncLoaded().catch(() => {});
@@ -2115,25 +2473,204 @@
         renderCurrentDoc();
       });
 
-      // Back to top button inside 资料 tab
-      const docsPane = document.getElementById('view-docs');
+      // Back to top button inside 资料 tab (scroll container is view-more)
+      const morePane = document.getElementById('view-more');
       const btnDocsTop = document.getElementById('btnDocsBackTop');
-      docsPane.addEventListener('scroll', () => {
-        btnDocsTop.classList.toggle('show', docsPane.scrollTop > 320);
+      morePane.addEventListener('scroll', () => {
+        btnDocsTop.classList.toggle('show', currentMoreSub === 'docs' && morePane.scrollTop > 320);
       });
       btnDocsTop.addEventListener('click', () => {
-        docsPane.scrollTo({ top: 0, behavior: 'smooth' });
+        morePane.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      // ---- Local-First + Cloud-Sync Daily Checkin ----
-      const dateInput = document.getElementById('checkinDate');
-      const chkIds = ['chkMath', 'chkCircuit', 'chkEngPol', 'chkReview'];
-      const rowIds = ['rowMath', 'rowCircuit', 'rowEngPol', 'rowReview'];
-      const weeklyRateEl = document.getElementById('weeklyRate');
-      const weeklyRateText = document.getElementById('weeklyRateText');
-      const noteEl = document.getElementById('checkinNote');
+      // ---- Overview Stage & Countdown ----
+      const EXAM_DATE_ISO = '2027-12-18';
+      function getStageMeta(iso) {
+        if (iso <= '2027-03-31') return { chip: '阶段一：超前筑基 (12–3月)', desc: '主攻高数30讲+核心计算与英一词句/58篇；810轻松看，政治0h不抢跑。' };
+        if (iso <= '2027-06-30') return { chip: '阶段二：二刷选填+810一轮 (4–6月)', desc: '二刷1000题错题+660选填；810禁用计算器推进邱关源与第15章。' };
+        if (iso <= '2027-09-30') return { chip: '阶段三：暑期黄金强化 (7–9月)', desc: '数一强化+线概补强；810五大块；英一真题精刷；8月起开政治选择。' };
+        return { chip: '阶段四：真题模考冲刺 (10–12月)', desc: '严格限时3h套卷复盘；政治肖八选择冲40+、肖四大题背3遍。' };
+      }
+      function updateOverviewHero() {
+        const t = todayIso();
+        const [y1, m1, d1] = t.split('-').map(Number);
+        const [y2, m2, d2] = EXAM_DATE_ISO.split('-').map(Number);
+        const daysLeft = Math.max(0, Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000));
+        const st = getStageMeta(t);
+        const chipEl = document.getElementById('ovStageChip');
+        const cdEl = document.getElementById('ovCountdown');
+        if (chipEl) chipEl.textContent = st.chip;
+        if (cdEl) cdEl.textContent = `距 28 考研初试 ${daysLeft} 天 · 上电 080800 学硕`;
+      }
+      updateOverviewHero();
 
+      // ---- 3-Gear Baseline Check-in + Rest Shield + Local/Cloud Sync ----
+      const GEAR_DEFS = {
+        low: {
+          label: '保底档',
+          hours: 1.8,
+          hint: '累了/满课日专用：做完这两项就算赢，连签不断链、绝不内疚。',
+          tasks: [
+            { id: 't1', field: 'mathDone', title: '数一保底（~45min）', desc: '重算 3 道错题卡 / 核心计算 5 题，或快扫 1 讲 94 口诀', jump: 'handbook', jumpLbl: '去公式 →' },
+            { id: 't2', field: 'engPolDone', title: '英一保底（~35min）', desc: '刷 10 张熟词生义闪卡 + 58 篇纯读 1 篇（只读不拆）', jump: 'english', jumpLbl: '去英语 →' },
+          ],
+        },
+        normal: {
+          label: '常规档',
+          hours: 5.8,
+          hint: '日常主力节奏（约 5.5–6h）：守住数一与英一主线，留足晚间休息。',
+          tasks: [
+            { id: 't1', field: 'mathDone', title: '数一主力 4h', desc: '核心计算 30m + 30讲默算例题/课后题/1000题（先打靶）', jump: 'quest', jumpLbl: '去闯关 →' },
+            { id: 't2', field: 'engPolDone', title: '英一 1.5h', desc: '单词闪卡 + 58 篇精读 1 篇（划路标词、点生词）', jump: 'english', jumpLbl: '去英语 →' },
+            { id: 't3', field: 'reviewDone', title: '复盘/机动 0.5h', desc: '当日标红错题脱稿重算 + 写下明日 3 项小目标', jump: 'quest', jumpLbl: '看错题 →' },
+          ],
+        },
+        full: {
+          label: '满血档',
+          hours: 7.8,
+          hint: '整块无课日（约 7.5–8h）：加推 810 电路纯手算，末检 0+/∞ 与正负号。',
+          tasks: [
+            { id: 't1', field: 'mathDone', title: '数一深度 5h', desc: '导图预热 + 核心计算 + 30讲/1000题闭环（看:算 ≤ 3:7）', jump: 'quest', jumpLbl: '去闯关 →' },
+            { id: 't2', field: 'circuitDone', title: '810 电路手算 1–1.5h', desc: '严禁计算器，推进邱关源章节或练典型电路大题', jump: 'more-docs', jumpLbl: '看810站 →' },
+            { id: 't3', field: 'engPolDone', title: '英一 1.5h', desc: '词句闪卡 + 58 篇精读 / 真题阅读 1 篇', jump: 'english', jumpLbl: '去英语 →' },
+            { id: 't4', field: 'reviewDone', title: '三行错因复盘', desc: '禁用“粗心”，写清卡点 + 明日任务', jump: 'handbook', jumpLbl: '查归因 →' },
+          ],
+        },
+      };
+
+      const dateInput = document.getElementById('checkinDate');
+      const noteEl = document.getElementById('checkinNote');
       dateInput.value = todayIso();
+
+      function normalizeRecord(rec) {
+        if (!rec) return null;
+        const bools = [rec.mathDone, rec.circuitDone, rec.engPolDone, rec.reviewDone];
+        const legacyDoneCount = bools.filter(Boolean).length;
+        const gear = GEAR_DEFS[rec.gear] ? rec.gear : 'normal';
+        const shieldUsed = Boolean(rec.shieldUsed);
+        const fullDone = typeof rec.fullDone === 'boolean' ? rec.fullDone : (legacyDoneCount === 4);
+        const baselineMet = typeof rec.baselineMet === 'boolean'
+          ? rec.baselineMet
+          : (shieldUsed || fullDone || (rec.mathDone && rec.engPolDone) || legacyDoneCount >= 2);
+        const estHours = typeof rec.estHours === 'number' && Number.isFinite(rec.estHours)
+          ? rec.estHours
+          : (shieldUsed ? 0 : (legacyDoneCount === 4 ? 7.5 : legacyDoneCount === 3 ? 5.5 : legacyDoneCount === 2 ? 2.5 : legacyDoneCount === 1 ? 1.2 : 0));
+        return Object.assign({}, rec, { gear, shieldUsed, fullDone, baselineMet, estHours });
+      }
+
+      function isStreakProtected(rec) {
+        const n = normalizeRecord(rec);
+        return Boolean(n && (n.fullDone || n.baselineMet || n.shieldUsed));
+      }
+
+      function getShieldState() {
+        const def = { balance: 2, usedDates: [], lastEarnedMilestone: 0 };
+        const raw = S ? S.storage.getJson(SHIELDS_KEY, def) : def;
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          balance: Math.max(0, Math.min(3, Number(raw.balance) || 0)),
+          usedDates: Array.isArray(raw.usedDates) ? raw.usedDates : [],
+          lastEarnedMilestone: Number(raw.lastEarnedMilestone) || 0,
+        };
+      }
+      function saveShieldState(st) {
+        if (S) S.storage.setJson(SHIELDS_KEY, st);
+      }
+      function refreshShieldButton(shieldActive) {
+        const st = getShieldState();
+        const cntEl = document.getElementById('shieldCountText');
+        const btn = document.getElementById('btnUseShield');
+        const ban = document.getElementById('shieldActiveBanner');
+        if (cntEl) cntEl.textContent = String(st.balance);
+        if (btn) {
+          btn.classList.toggle('active', Boolean(shieldActive));
+          btn.disabled = !shieldActive && st.balance <= 0;
+        }
+        if (ban) ban.classList.toggle('show', Boolean(shieldActive));
+      }
+
+      let activeTaskChecks = {};
+      let activeShieldFlag = false;
+
+      function renderGearTasks() {
+        const def = GEAR_DEFS[currentGear] || GEAR_DEFS.normal;
+        document.querySelectorAll('.gear-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.gear === currentGear);
+        });
+        const hintEl = document.getElementById('gearHintText');
+        if (hintEl) hintEl.textContent = def.hint;
+        const container = document.getElementById('gearTaskList');
+        if (!container) return;
+        container.innerHTML = def.tasks.map((t) => {
+          const checked = Boolean(activeTaskChecks[t.field]);
+          return `
+            <label class="check-row ${checked ? 'checked' : ''}" data-field="${t.field}">
+              <input type="checkbox" ${checked ? 'checked' : ''} data-task-chk="${t.field}" />
+              <span class="check-label check-main">
+                <b>${escapeHtml(t.title)}</b>
+                <span>${escapeHtml(t.desc)}</span>
+              </span>
+              <button type="button" class="task-jump" data-jump="${t.jump}">${escapeHtml(t.jumpLbl)}</button>
+            </label>`;
+        }).join('');
+        container.querySelectorAll('[data-task-chk]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            activeTaskChecks[inp.dataset.taskChk] = inp.checked;
+            if (inp.checked && activeShieldFlag) {
+              activeShieldFlag = false;
+              refreshShieldButton(false);
+            }
+            inp.closest('.check-row').classList.toggle('checked', inp.checked);
+            refreshCheckinScoreBadge();
+          });
+        });
+        container.querySelectorAll('[data-jump]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const tgt = btn.dataset.jump;
+            if (tgt === 'handbook') openHandbookWithPayload({ view: 'review' });
+            else if (tgt === 'english') openEnglishWithPayload({ subtab: currentGear === 'low' ? 'p58' : 'vocab' });
+            else if (tgt === 'quest') navigateQuestTab('boss');
+            else if (tgt === 'more-docs') { switchTab('more'); openMoreSubpane('docs'); }
+          });
+        });
+        refreshCheckinScoreBadge();
+      }
+
+      function refreshCheckinScoreBadge() {
+        const def = GEAR_DEFS[currentGear] || GEAR_DEFS.normal;
+        const done = def.tasks.filter((t) => activeTaskChecks[t.field]).length;
+        const badge = document.getElementById('checkinScoreBadge');
+        if (!badge) return;
+        if (activeShieldFlag) {
+          badge.textContent = '🛡️ 护盾休整';
+          badge.className = 'badge badge-warn';
+        } else if (done === def.tasks.length) {
+          badge.textContent = `${done}/${def.tasks.length} 不断链 ✓`;
+          badge.className = 'badge badge-green';
+        } else {
+          badge.textContent = `${done} / ${def.tasks.length} 项`;
+          badge.className = 'badge badge-gray';
+        }
+      }
+
+      document.querySelectorAll('.gear-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentGear = btn.dataset.gear;
+          setPrefillHint(false);
+          renderGearTasks();
+        });
+      });
+
+      document.getElementById('btnUseShield').addEventListener('click', () => {
+        activeShieldFlag = !activeShieldFlag;
+        if (activeShieldFlag) {
+          activeTaskChecks = {};
+        }
+        refreshShieldButton(activeShieldFlag);
+        renderGearTasks();
+      });
 
       function loadLocalCheckins() {
         const parsed = S ? S.storage.getJson(LOCAL_CHECKINS_KEY, {}) : {};
@@ -2141,12 +2678,10 @@
         const q = S ? S.storage.getJson(CHECKIN_QUEUE_KEY, []) : [];
         pendingSyncQueue = new Set(Array.isArray(q) ? q.filter((dk) => /^\d{4}-\d{2}-\d{2}$/.test(dk)) : []);
       }
-
       function persistLocalCheckins() {
         if (S) S.storage.setJson(LOCAL_CHECKINS_KEY, localCheckins);
         else try { localStorage.setItem(LOCAL_CHECKINS_KEY, JSON.stringify(localCheckins)); } catch (_) {}
       }
-
       function persistSyncQueue() {
         const arr = [...pendingSyncQueue];
         if (S) S.storage.setJson(CHECKIN_QUEUE_KEY, arr);
@@ -2158,7 +2693,7 @@
         Object.keys(localCheckins).forEach((dk) => {
           const c = localCheckins[dk];
           if (c && /^\d{4}-\d{2}-\d{2}$/.test(dk)) {
-            map.set(dk, Object.assign({ dateKey: dk, source: pendingSyncQueue.has(dk) ? 'queued' : 'local' }, c));
+            map.set(dk, normalizeRecord(Object.assign({ dateKey: dk, source: pendingSyncQueue.has(dk) ? 'queued' : 'local' }, c)));
           }
         });
         let mirroredCloud = false;
@@ -2168,21 +2703,11 @@
           const locTs = loc ? Number(loc.updatedAtLocal || 0) : 0;
           const cloudTs = Number(c.updatedAtMs || 0);
           if (loc && (pendingSyncQueue.has(c.dateKey) || (locTs > 0 && cloudTs > 0 && locTs > cloudTs + 1500))) {
-            // Keep newer local/queued entry until successfully synced
-            map.set(c.dateKey, Object.assign({ dateKey: c.dateKey, source: pendingSyncQueue.has(c.dateKey) ? 'queued' : 'local' }, loc));
+            map.set(c.dateKey, normalizeRecord(Object.assign({ dateKey: c.dateKey, source: pendingSyncQueue.has(c.dateKey) ? 'queued' : 'local' }, loc)));
           } else {
-            map.set(c.dateKey, Object.assign({}, c, { source: 'cloud' }));
+            map.set(c.dateKey, normalizeRecord(Object.assign({}, c, { source: 'cloud' })));
             if (!loc || cloudTs > locTs + 1500) {
-              localCheckins[c.dateKey] = {
-                dateKey: c.dateKey,
-                mathDone: Boolean(c.mathDone),
-                circuitDone: Boolean(c.circuitDone),
-                engPolDone: Boolean(c.engPolDone),
-                reviewDone: Boolean(c.reviewDone),
-                weeklyRate: typeof c.weeklyRate === 'number' ? c.weeklyRate : 0,
-                note: typeof c.note === 'string' ? c.note : '',
-                updatedAtLocal: cloudTs || Date.now(),
-              };
+              localCheckins[c.dateKey] = Object.assign({}, c, { updatedAtLocal: cloudTs || Date.now() });
               mirroredCloud = true;
             }
           }
@@ -2199,17 +2724,12 @@
         const targets = [...pendingSyncQueue].slice(0, 20);
         for (const dk of targets) {
           const entry = localCheckins[dk];
-          if (!entry) {
-            pendingSyncQueue.delete(dk);
-            continue;
-          }
+          if (!entry) { pendingSyncQueue.delete(dk); continue; }
           try {
             await window.KaoyanCloud.saveCheckin(entry);
             pendingSyncQueue.delete(dk);
             syncedCount++;
-          } catch (_) {
-            break; // Stop early if still offline/auth error
-          }
+          } catch (_) { break; }
         }
         persistSyncQueue();
         flushingQueue = false;
@@ -2227,55 +2747,37 @@
         const bar = document.getElementById('prefillHintBar');
         if (bar) bar.hidden = !show;
       }
-
       document.getElementById('btnClearPrefill').addEventListener('click', () => {
-        chkIds.forEach((id) => { document.getElementById(id).checked = false; });
+        activeTaskChecks = {};
+        activeShieldFlag = false;
         setPrefillHint(false);
-        refreshCheckinStyles();
+        refreshShieldButton(false);
+        renderGearTasks();
       });
-
-      function refreshCheckinStyles() {
-        let count = 0;
-        chkIds.forEach((id, idx) => {
-          const checked = document.getElementById(id).checked;
-          document.getElementById(rowIds[idx]).classList.toggle('checked', checked);
-          if (checked) count++;
-        });
-        document.getElementById('checkinScoreBadge').textContent = `${count} / 4 项`;
-        weeklyRateText.textContent = `${weeklyRateEl.value}%`;
-      }
-
-      chkIds.forEach((id) => document.getElementById(id).addEventListener('change', refreshCheckinStyles));
-      weeklyRateEl.addEventListener('input', refreshCheckinStyles);
 
       function loadDateIntoForm(dateKey) {
         const hit = checkinsCache.find((c) => c.dateKey === dateKey);
         if (hit) {
-          document.getElementById('chkMath').checked = Boolean(hit.mathDone);
-          document.getElementById('chkCircuit').checked = Boolean(hit.circuitDone);
-          document.getElementById('chkEngPol').checked = Boolean(hit.engPolDone);
-          document.getElementById('chkReview').checked = Boolean(hit.reviewDone);
-          weeklyRateEl.value = typeof hit.weeklyRate === 'number' ? hit.weeklyRate : 80;
+          currentGear = GEAR_DEFS[hit.gear] ? hit.gear : 'normal';
+          activeShieldFlag = Boolean(hit.shieldUsed);
+          activeTaskChecks = {
+            mathDone: Boolean(hit.mathDone),
+            circuitDone: Boolean(hit.circuitDone),
+            engPolDone: Boolean(hit.engPolDone),
+            reviewDone: Boolean(hit.reviewDone),
+          };
           noteEl.value = hit.note || '';
           setPrefillHint(false);
         } else {
-          // Smart pre-fill for today: carry over yesterday's checked subjects without saving
+          activeShieldFlag = false;
+          activeTaskChecks = {};
+          noteEl.value = '';
           const prev = dateKey === todayIso() ? checkinsCache.find((c) => c.dateKey < dateKey) : null;
-          if (prev) {
-            document.getElementById('chkMath').checked = Boolean(prev.mathDone);
-            document.getElementById('chkCircuit').checked = Boolean(prev.circuitDone);
-            document.getElementById('chkEngPol').checked = Boolean(prev.engPolDone);
-            document.getElementById('chkReview').checked = Boolean(prev.reviewDone);
-            weeklyRateEl.value = typeof prev.weeklyRate === 'number' ? prev.weeklyRate : 80;
-            noteEl.value = '';
-            setPrefillHint(true);
-          } else {
-            chkIds.forEach((id) => { document.getElementById(id).checked = false; });
-            noteEl.value = '';
-            setPrefillHint(false);
-          }
+          currentGear = prev && GEAR_DEFS[prev.gear] ? prev.gear : 'normal';
+          setPrefillHint(Boolean(prev));
         }
-        refreshCheckinStyles();
+        refreshShieldButton(activeShieldFlag);
+        renderGearTasks();
         renderStreakStrip();
       }
       dateInput.addEventListener('change', () => {
@@ -2292,24 +2794,24 @@
         const backBtn = dateKey !== todayIso() ? '<button type="button" class="badge badge-accent" id="btnBackToday">回到今天</button>' : '';
         if (!rec) {
           panel.hidden = false;
-          panel.innerHTML = `<div class="streak-detail-head"><strong>${escapeHtml(dateKey)}（周${wk}）</strong>${backBtn}</div><div>当天暂无保存记录，可在下方勾选后保存。</div>`;
+          panel.innerHTML = `<div class="streak-detail-head"><strong>${escapeHtml(dateKey)}（周${wk}）</strong>${backBtn}</div><div>当天暂无保存记录，选一档保底或启用护盾即可不断链。</div>`;
         } else {
+          const gLabel = rec.shieldUsed ? '🛡️ 护盾休整' : (GEAR_DEFS[rec.gear] ? GEAR_DEFS[rec.gear].label : '常规档');
           const items = [
             ['数一', rec.mathDone],
             ['810', rec.circuitDone],
-            ['政英', rec.engPolDone],
+            ['英一', rec.engPolDone],
             ['复盘', rec.reviewDone],
           ];
-          const srcLabel = rec.source === 'cloud' ? '云端已同步' : (rec.source === 'queued' ? '待联网补传' : '本机保存');
-          const done = items.filter((x) => x[1]).length;
+          const srcLabel = rec.source === 'cloud' ? '云端' : (rec.source === 'queued' ? '待补传' : '本机');
           panel.hidden = false;
           panel.innerHTML = `
             <div class="streak-detail-head">
-              <strong>${escapeHtml(dateKey)}（周${wk}）· ${done}/4 项</strong>
-              <div style="display:flex;gap:6px;align-items:center;"><span class="badge ${rec.source === 'cloud' ? 'badge-green' : (rec.source === 'queued' ? 'badge-warn' : 'badge-gray')}">${srcLabel}</span>${backBtn}</div>
+              <strong>${escapeHtml(dateKey)}（周${wk}）· ${gLabel}</strong>
+              <div style="display:flex;gap:6px;align-items:center;"><span class="badge badge-gray">${srcLabel} · ~${(rec.estHours || 0).toFixed(1)}h</span>${backBtn}</div>
             </div>
-            <div class="streak-chips">${items.map(([lbl, ok]) => `<span class="badge ${ok ? 'badge-green' : 'badge-gray'}">${ok ? '✓ ' : '· '}${lbl}</span>`).join('')}<span class="badge badge-gray">完成率 ${rec.weeklyRate ?? 0}%</span></div>
-            ${rec.note ? `<div style="margin-top:4px;color:var(--text);">${escapeHtml(rec.note)}</div>` : '<div style="margin-top:2px;color:var(--dim);">（无备注）</div>'}
+            <div class="streak-chips">${items.map(([lbl, ok]) => `<span class="badge ${ok ? 'badge-green' : 'badge-gray'}">${ok ? '✓ ' : '· '}${lbl}</span>`).join('')}</div>
+            ${rec.note ? `<div style="margin-top:4px;color:var(--text);">${escapeHtml(rec.note)}</div>` : ''}
           `;
         }
         const bt = panel.querySelector('#btnBackToday');
@@ -2327,32 +2829,38 @@
         if (!grid) return;
         const byDate = new Map(checkinsCache.map((c) => [c.dateKey, c]));
         const today = todayIso();
-        let totalTicks = 0;
+        let protected14 = 0;
+        let protected7 = 0;
         const cells = [];
         for (let i = 13; i >= 0; i--) {
           const dk = addDaysIso(today, -i);
           const rec = byDate.get(dk);
-          const done = rec ? [rec.mathDone, rec.circuitDone, rec.engPolDone, rec.reviewDone].filter(Boolean).length : 0;
-          totalTicks += done;
-          const cls = done === 4 ? 'full' : (done > 0 ? 'partial' : '');
+          let cls = '';
+          let label = dk.slice(8);
+          if (rec) {
+            if (rec.shieldUsed) { cls = 'shield'; label = '盾'; }
+            else if (rec.fullDone) { cls = 'full'; label = '✓'; }
+            else if (rec.baselineMet) { cls = 'baseline'; label = '保'; }
+            else if ([rec.mathDone, rec.circuitDone, rec.engPolDone, rec.reviewDone].some(Boolean)) { cls = 'partial'; label = '·'; }
+          }
+          if (rec && isStreakProtected(rec)) {
+            protected14++;
+            if (i < 7) protected7++;
+          }
           const sel = dk === dateInput.value ? 'selected' : '';
-          const label = done === 4 ? '✓' : (done > 0 ? `${done}` : dk.slice(8));
-          cells.push(`<button type="button" class="streak-cell ${cls} ${sel}" data-date="${dk}" aria-label="${dk}：${done}/4 项" title="${dk}：${done}/4 项">${label}</button>`);
+          cells.push(`<button type="button" class="streak-cell ${cls} ${sel}" data-date="${dk}" aria-label="${dk}" title="${dk}">${label}</button>`);
         }
+
         let streak = 0;
-        let offset = 0;
         const todayRec = byDate.get(today);
-        const todayDone = todayRec ? [todayRec.mathDone, todayRec.circuitDone, todayRec.engPolDone, todayRec.reviewDone].filter(Boolean).length : 0;
-        if (todayDone < 4) offset = -1;
+        let offset = (todayRec && isStreakProtected(todayRec)) ? 0 : -1;
         for (let k = 0; k < 365; k++) {
           const dk = addDaysIso(today, offset - k);
-          const rec = byDate.get(dk);
-          const done = rec ? [rec.mathDone, rec.circuitDone, rec.engPolDone, rec.reviewDone].filter(Boolean).length : 0;
-          if (done === 4) streak++;
+          if (isStreakProtected(byDate.get(dk))) streak++;
           else break;
         }
         daysEl.textContent = String(streak);
-        totEl.textContent = `${totalTicks}/56`;
+        totEl.textContent = `${protected14}/14`;
         grid.innerHTML = cells.join('');
         grid.querySelectorAll('.streak-cell[data-date]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -2361,24 +2869,36 @@
             renderStreakDayDetail(btn.dataset.date);
           });
         });
+
+        // Update hero 7-day SVG ring
+        const ringFill = document.getElementById('ovRingFill');
+        const ringVal = document.getElementById('ovRingVal');
+        if (ringFill && ringVal) {
+          const circ = 163.36;
+          ringFill.style.strokeDashoffset = String(Math.max(0, circ * (1 - protected7 / 7)));
+          ringFill.style.stroke = protected7 >= 5 ? 'var(--success)' : (protected7 >= 3 ? 'var(--accent)' : '#d97706');
+          ringVal.textContent = `${protected7}/7`;
+        }
+        renderWeeklyFeedback();
       }
 
       function renderCheckinHistory() {
         const list = document.getElementById('checkinHistoryList');
+        if (!list) return;
         if (!checkinsCache.length) {
-          list.innerHTML = '<div class="history-item" style="color:var(--dim);">暂无记录，勾选今日 4 项后点击「保存打卡」。</div>';
+          list.innerHTML = '<div class="history-item" style="color:var(--dim);">暂无记录，选一档保存即开始累积不断链记录。</div>';
           return;
         }
         list.innerHTML = checkinsCache.slice(0, 14).map((c) => {
-          const done = [c.mathDone, c.circuitDone, c.engPolDone, c.reviewDone].filter(Boolean).length;
-          const tag = c.source === 'cloud' ? '云端' : (c.source === 'queued' ? '待补传' : '本机');
+          const label = c.shieldUsed ? '🛡️ 护盾' : (c.fullDone ? '满档 ✓' : (c.baselineMet ? '保底 ✓' : '部分'));
+          const badgeCls = c.shieldUsed ? 'badge-warn' : (c.fullDone ? 'badge-green' : (c.baselineMet ? 'badge-accent' : 'badge-gray'));
           return `
             <div class="history-item" data-date="${escapeHtml(c.dateKey)}" style="cursor:pointer;">
               <div class="history-head">
                 <b>${escapeHtml(c.dateKey)}</b>
-                <span class="badge ${done === 4 ? 'badge-green' : 'badge-gray'}">${done}/4 · ${c.weeklyRate ?? 0}% · ${tag}</span>
+                <span class="badge ${badgeCls}">${label} · ~${(c.estHours || 0).toFixed(1)}h</span>
               </div>
-              <div style="color:var(--muted);">${c.note ? escapeHtml(c.note) : '（无备注）'}</div>
+              ${c.note ? `<div style="color:var(--muted);">${escapeHtml(c.note)}</div>` : ''}
             </div>`;
         }).join('');
         list.querySelectorAll('.history-item[data-date]').forEach((el) => {
@@ -2386,106 +2906,355 @@
             dateInput.value = el.dataset.date;
             loadDateIntoForm(el.dataset.date);
             renderStreakDayDetail(el.dataset.date);
-            showToast(`已载入 ${el.dataset.date}`);
           });
         });
       }
 
-      loadLocalCheckins();
-      rebuildMergedCheckins();
-      loadDateIntoForm(dateInput.value);
-      renderCheckinHistory();
-
-      // ---- Cross-Module Review Radar (打卡 Tab) ----
+      // ---- Cross-Subject 4-Pill Radar ----
       function getFallbackBossDue() {
         const vault = S ? S.storage.getJson('kaoyan_local_vault_v1', null) : null;
         if (vault && Array.isArray(vault.mistakes)) {
           const today = todayIso();
           return vault.mistakes.filter((m) => {
             const d = m && m.data ? m.data : m;
-            if (!d) return false;
-            if (d.status === '已斩' || d.status === 'cleared') return false;
-            if (!d.next_review) return true;
-            return String(d.next_review) <= today;
+            if (!d || d.status === '已斩' || d.status === 'cleared') return false;
+            return !d.next_review || String(d.next_review) <= today;
           }).length;
         }
         return 0;
       }
-
-      function getFallbackFlashcardDue() {
-        const fsrsMap = S ? S.storage.getJson('kaoyan_fc_fsrs_v1', null) : null;
-        const nowMs = Date.now();
-        if (fsrsMap && typeof fsrsMap === 'object' && !Array.isArray(fsrsMap)) {
-          const keys = Object.keys(fsrsMap);
-          if (keys.length > 0 && window.KaoyanFSRS) {
-            const notDueCount = keys.filter((k) => !window.KaoyanFSRS.isDueToday(fsrsMap[k], nowMs)).length;
-            const totalDeck = Math.max(36, keys.length);
-            return Math.max(0, totalDeck - notDueCount);
-          }
-        }
-        const marks = S ? S.storage.getJson('kaoyan_flashcard_marks_v1', null) : null;
-        if (marks && typeof marks === 'object' && !Array.isArray(marks)) {
-          const vals = Object.values(marks);
-          const knownCount = vals.filter((v) => v === 'known').length;
-          const totalDeck = Math.max(36, vals.length);
-          return Math.max(0, totalDeck - knownCount);
-        }
-        return 36;
-      }
-
       function getFallbackHandbookDue() {
         const summary = S ? S.storage.getJson('kaoyan_hb_summary_v1', null) : null;
-        if (summary && typeof summary.due === 'number' && Number.isFinite(summary.due)) {
-          return Math.max(0, Math.round(summary.due));
-        }
+        if (summary && typeof summary.due === 'number' && Number.isFinite(summary.due)) return Math.max(0, Math.round(summary.due));
         const rawMastery = S ? S.storage.get('math1_mastery_v1', '{}') : '{}';
         return Math.max(0, 494 - countMastered(rawMastery));
+      }
+      function getE1Summary() {
+        if (liveE1Summary) return liveE1Summary;
+        const stored = S ? S.storage.getJson('kaoyan_e1_summary_v1', null) : null;
+        if (stored && typeof stored === 'object') return stored;
+        return { p58Done: 0, p58Total: 58, reviewedToday: 0, slainVocab: 0, dueMistakes: 0, pendingMistakes: 0 };
       }
 
       function renderReviewRadar() {
         const bossEl = document.getElementById('radarBossCount');
-        const fcEl = document.getElementById('radarFlashcardCount');
         const hbEl = document.getElementById('radarHandbookCount');
+        const p58El = document.getElementById('radarP58Count');
+        const engEl = document.getElementById('radarEngCount');
         const statusBadge = document.getElementById('radarStatusBadge');
-        const bossDue = (liveQuestDue && typeof liveQuestDue.bossDue === 'number') ? liveQuestDue.bossDue : getFallbackBossDue();
-        const fcDue = (liveQuestDue && typeof liveQuestDue.fcDue === 'number') ? liveQuestDue.fcDue : getFallbackFlashcardDue();
-        const hbDue = (typeof liveHbDue === 'number') ? liveHbDue : getFallbackHandbookDue();
-        if (bossEl) bossEl.textContent = String(bossDue);
-        if (fcEl) fcEl.textContent = String(fcDue);
-        if (hbEl) hbEl.textContent = String(hbDue);
-        if (statusBadge) {
-          statusBadge.textContent = (liveQuestDue || typeof liveHbDue === 'number') ? '实时同步' : '本地联动';
-        }
+        const e1 = getE1Summary();
+        if (bossEl) bossEl.textContent = String((liveQuestDue && typeof liveQuestDue.bossDue === 'number') ? liveQuestDue.bossDue : getFallbackBossDue());
+        if (hbEl) hbEl.textContent = String((typeof liveHbDue === 'number') ? liveHbDue : getFallbackHandbookDue());
+        if (p58El) p58El.textContent = `${e1.p58Done || 0}/${e1.p58Total || 58}`;
+        if (engEl) engEl.textContent = e1.dueMistakes > 0 ? `${e1.dueMistakes}复仇` : `${e1.reviewedToday || 0}词`;
+        if (statusBadge) statusBadge.textContent = (liveQuestDue || typeof liveHbDue === 'number' || liveE1Summary) ? '实时同步' : '本地联动';
       }
 
       function pingQuestDue() {
         const qf = document.getElementById('questFrame');
-        if (qf && qf.contentWindow) {
-          try {
-            qf.contentWindow.postMessage({ type: 'KAOYAN_PING_DUE' }, getPostMessageOrigin());
-          } catch (_) {}
+        if (qf && qf.getAttribute('src') && qf.contentWindow) {
+          try { qf.contentWindow.postMessage({ type: 'KAOYAN_PING_DUE' }, getPostMessageOrigin()); } catch (_) {}
         }
       }
-
       function navigateQuestTab(tab) {
         if (!tab) return;
         switchTab('quest');
-        const qf = document.getElementById('questFrame');
-        if (questLoaded && qf && qf.contentWindow) {
-          try {
-            qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab }, getPostMessageOrigin());
-          } catch (_) {}
-        } else {
-          pendingQuestNav = tab;
-        }
+        ensureQuestLoaded().then((qf) => {
+          if (qf && qf.contentWindow) {
+            try { qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab }, getPostMessageOrigin()); } catch (_) {}
+          }
+        });
       }
 
       document.getElementById('radarBossBtn').addEventListener('click', () => navigateQuestTab('boss'));
-      document.getElementById('radarFlashcardBtn').addEventListener('click', () => navigateQuestTab('flashcard'));
       document.getElementById('radarHandbookBtn').addEventListener('click', () => openHandbookWithPayload({ view: 'review' }));
-      renderReviewRadar();
+      document.getElementById('radarP58Btn').addEventListener('click', () => openEnglishWithPayload({ subtab: 'p58' }));
+      document.getElementById('radarEngBtn').addEventListener('click', () => {
+        const e1 = getE1Summary();
+        openEnglishWithPayload(e1.dueMistakes > 0 ? { subtab: 'exams', subview: 'revenge' } : { subtab: 'vocab' });
+      });
 
-      // Always allow saving check-ins locally even when offline or logged out!
+      // ---- Anti-Quit Weekly Feedback Card ----
+      function getIsoWeekKey(iso) {
+        const [y, m, d] = String(iso || todayIso()).split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+        return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      }
+      function getWeeklyFeedbackStore() {
+        const raw = S ? S.storage.getJson(WEEKLY_FEEDBACK_KEY, {}) : {};
+        return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      }
+      function getWeeklyStats7() {
+        const today = todayIso();
+        const byDate = new Map(checkinsCache.map((c) => [c.dateKey, c]));
+        let protectedDays = 0;
+        let shieldDays = 0;
+        let estHours = 0;
+        for (let i = 0; i < 7; i++) {
+          const rec = byDate.get(addDaysIso(today, -i));
+          if (!rec) continue;
+          if (isStreakProtected(rec)) protectedDays++;
+          if (rec.shieldUsed) shieldDays++;
+          estHours += Number(rec.estHours) || 0;
+        }
+        const mastered = countMastered(S ? S.storage.get('math1_mastery_v1', '{}') : '{}');
+        const e1 = getE1Summary();
+        return { weekKey: getIsoWeekKey(today), protectedDays, shieldDays, estHours, mastered, p58Done: e1.p58Done || 0, p58Total: e1.p58Total || 58, slainVocab: e1.slainVocab || 0 };
+      }
+      function buildWeeklyPrescription(stats, mood, blocker) {
+        const bullets = [];
+        let protectMode = false;
+        if (mood === 'burnout' || stats.protectedDays <= 2) {
+          protectMode = true;
+          bullets.push('触发「3 天降档保火种协议」：未来 3 天只开 🔋 保底档（~1.5h），严禁“补欠账”，先把打开书桌的惯性接回来。');
+        }
+        if (blocker === 'math') {
+          bullets.push('数一补回三级台阶：《30讲》例题盖答案默算 ≥80% → 课后题 ≥70% → 再碰 1000 题；卡 5 分钟查 94 防剧透口诀 + 每日 25m 核心计算。');
+        } else if (blocker === 'english') {
+          bullets.push('英一降阻：58 篇暂时只标转折词+点生义词，不强求逐句手译；先稳住每日 10 张熟词生义不断签。');
+        } else if (blocker === 'circuit') {
+          bullets.push('810 电路：阶段一每周仅需 2 次 × 1h 保持手感，重点练常用相量速算（1±j、3-4-5），3 月再正式切入一轮。');
+        } else if (blocker === 'focus') {
+          bullets.push('防分心：睡前 23:00 手机放离床 2 米外 + 番茄钟 45+10（休息离开屏幕），用物理隔离替代死磕意志力。');
+        } else if (!protectMode) {
+          bullets.push('本周续航稳健！下周维持当前档位即可，周六下午清空待复仇错题，周日半天彻底放空不内耗。');
+        }
+        if (bullets.length < 2 && protectMode) {
+          bullets.push('睡饱、吃够早饭 + 晚间 20 分钟低耗调剂（吉他/棋局），状态回来后再回常规档。');
+        }
+        return { protectMode, bullets: bullets.slice(0, 2) };
+      }
+
+      function renderWeeklyFeedback() {
+        const stats = getWeeklyStats7();
+        const store = getWeeklyFeedbackStore();
+        const cur = store[stats.weekKey] || { mood: stats.protectedDays >= 5 ? 'good' : (stats.protectedDays >= 3 ? 'hard' : 'burnout'), blocker: 'none' };
+
+        const badge = document.getElementById('wfStatusBadge');
+        if (badge) {
+          if (stats.protectedDays >= 5) { badge.textContent = '🟢 稳态续航'; badge.className = 'badge badge-green'; }
+          else if (stats.protectedDays >= 3) { badge.textContent = '🟡 火种尚在'; badge.className = 'badge badge-accent'; }
+          else { badge.textContent = '🛟 重启保护'; badge.className = 'badge badge-warn'; }
+        }
+        document.getElementById('wfDays').textContent = `${stats.protectedDays}/7`;
+        document.getElementById('wfHours').textContent = `${stats.estHours.toFixed(1)}h`;
+        document.getElementById('wfMastered').textContent = `${stats.mastered}/494`;
+        document.getElementById('wfP58').textContent = `${stats.p58Done}/${stats.p58Total}`;
+
+        document.querySelectorAll('#wfMoodPills .wf-pill').forEach((b) => b.classList.toggle('active', b.dataset.mood === cur.mood));
+        document.querySelectorAll('#wfBlockerPills .wf-pill').forEach((b) => b.classList.toggle('active', b.dataset.blocker === cur.blocker));
+
+        const rx = buildWeeklyPrescription(stats, cur.mood, cur.blocker);
+        const rxBox = document.getElementById('wfPrescription');
+        if (rxBox) {
+          rxBox.className = `wf-rx-box ${rx.protectMode ? 'protect' : ''}`;
+          rxBox.innerHTML = `<strong>${rx.protectMode ? '🛟 下周防弃处方（优先保住火种）' : '🧭 下周微调处方'}</strong><ul>${rx.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`;
+        }
+      }
+
+      document.querySelectorAll('#wfMoodPills .wf-pill').forEach((b) => {
+        b.addEventListener('click', () => {
+          const wk = getIsoWeekKey(todayIso());
+          const st = getWeeklyFeedbackStore();
+          st[wk] = Object.assign({ blocker: 'none' }, st[wk] || {}, { mood: b.dataset.mood, updatedAt: todayIso() });
+          if (S) S.storage.setJson(WEEKLY_FEEDBACK_KEY, st);
+          renderWeeklyFeedback();
+        });
+      });
+      document.querySelectorAll('#wfBlockerPills .wf-pill').forEach((b) => {
+        b.addEventListener('click', () => {
+          const wk = getIsoWeekKey(todayIso());
+          const st = getWeeklyFeedbackStore();
+          st[wk] = Object.assign({ mood: 'hard' }, st[wk] || {}, { blocker: b.dataset.blocker, updatedAt: todayIso() });
+          if (S) S.storage.setJson(WEEKLY_FEEDBACK_KEY, st);
+          renderWeeklyFeedback();
+        });
+      });
+
+      function generateWeeklyReviewMd() {
+        const stats = getWeeklyStats7();
+        const store = getWeeklyFeedbackStore();
+        const cur = store[stats.weekKey] || { mood: 'hard', blocker: 'none' };
+        const rx = buildWeeklyPrescription(stats, cur.mood, cur.blocker);
+        const moodMap = { good: '顺畅能推', hard: '有点吃力', burnout: '快撑不住了' };
+        const blockerMap = { math: '数一卡题/计算慢', english: '英语长难句/生词', circuit: '电路手算生疏', focus: '精力/分心断节奏', none: '节奏正常' };
+        return [
+          '---',
+          `week: "${stats.weekKey}"`,
+          'tags:',
+          '  - 周复盘',
+          '---',
+          '',
+          `# 📊 ${todayIso()} 周复盘（${stats.weekKey}）`,
+          '',
+          '## 1. 本周数据',
+          `- **保底完成/护盾不断链天数**：${stats.protectedDays} / 7 天（含护盾 ${stats.shieldDays} 天）`,
+          `- **估算总投入**：${stats.estHours.toFixed(1)} h`,
+          `- **数一 494 公式已掌握**：${stats.mastered} / 494`,
+          `- **英语一 58 篇进度**：${stats.p58Done} / ${stats.p58Total}（累计斩词 ${stats.slainVocab}）`,
+          `- **本周体感**：${moodMap[cur.mood] || cur.mood} ｜ **最大阻力**：${blockerMap[cur.blocker] || cur.blocker}`,
+          '',
+          '## 2. 本周闯关推进',
+          '- **新通关讲次**：',
+          '- **当前卡住/推进中讲次**：',
+          '',
+          '## 3. 错因分布',
+          '- **概念**： 题',
+          '- **计算**： 题',
+          '- **思路**： 题',
+          '- **审题**： 题',
+          '',
+          '## 4. 下周调整（最多 3 条）',
+          ...rx.bullets.map((b, i) => `${i + 1}. ${b}`),
+          '',
+          '## 5. 一句话夸夸自己',
+          `- 本周守住了 ${stats.protectedDays} 天不掉队，哪怕低电量也在往前走！`,
+          '',
+        ].join('\n');
+      }
+
+      document.getElementById('btnCopyWeeklyMd').addEventListener('click', () => {
+        const md = generateWeeklyReviewMd();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(() => showToast('已复制周复盘 Markdown，可粘贴进 Obsidian')).catch(() => showToast('复制失败，请点右侧导出 .md'));
+        } else {
+          showToast('当前环境不支持剪贴板，请点右侧导出 .md');
+        }
+      });
+      document.getElementById('btnDownloadWeeklyMd').addEventListener('click', () => {
+        const wk = getIsoWeekKey(todayIso());
+        exportTextFile(`${wk}.md`, generateWeeklyReviewMd(), `已导出 ${wk}.md`);
+      });
+
+      // ---- 4-Subject Exam Panorama & 2020 Sample Drawer ----
+      function resolveDocUrl(relPath) {
+        if (isOfflineApk) return `https://yuxiao-z.github.io/kaoyan-cockpit-app/${relPath.replace(/^\.\//, '')}`;
+        return relPath;
+      }
+      document.querySelectorAll('[data-doc-pdf]').forEach((a) => {
+        a.href = resolveDocUrl(a.dataset.docPdf);
+      });
+
+      const EXAM_PANORAMA = {
+        math: {
+          target: '120–130 / 150',
+          daily: '保底 45m ｜ 常规 4h ｜ 满血 5h',
+          redline: '选填 45–55m 止损',
+          rows: [
+            ['选择题', '10 题 × 5 分 = 50 分', '偏概念/反例/逻辑（占半壁江山）'],
+            ['填空题', '6 题 × 5 分 = 30 分', '纯计算稳度，目标最多错 1 道'],
+            ['解答题', '6 题共 70 分', '高数 4 题 + 线代 1 + 概率 1（线概压舱）'],
+          ],
+          warn: '⚠️ 2020 样卷差异：2020 年是旧题型（8选+6填+9大题=选填56分）；2021 起已改为 10选+6填=80分选填！用 2020 样卷练计算，别被分值分布误导。',
+          actions: [
+            { label: '📐 2020 数一 PDF', href: './docs/2020_301_math1.pdf' },
+            { label: '∑ 打开 494 公式台', fn: 'handbook' },
+          ],
+        },
+        circuit: {
+          target: '130–140 / 150',
+          daily: '阶段一 2次×1h ｜ 4月起 2.5–3h',
+          redline: '早年 ≤2h · 近年 ≤2.5h',
+          rows: [
+            ['全卷大题', '约 15 道计算题 = 150 分', '无选择/填空！全靠过程分与计算准度'],
+            ['五大核心块', '电阻→正弦/耦合/三相→暂态→图论→二端口', '必须补学邱关源第 15 章（图论与状态方程）'],
+            ['复试衔接', 'F009 电力系统分析', '初试后立刻启动（笔试 <30 一票否决）'],
+          ],
+          warn: '⚠️ 考规红线：上海电力大学 080800 学硕自 2025 届起正式彻底禁用计算器！强化期起请 100% 纯手算并熟记 1±j、√3±j、3-4-5 特殊角。',
+          actions: [
+            { label: '⚡ 2020 810 卷面视频 ↗', href: 'https://www.bilibili.com/video/BV1k94y1y7kN/', ext: true },
+            { label: '🎬 14/15题讲解合集 ↗', href: 'https://www.bilibili.com/zh-Hans/video/BV1sd4y1d7so/?p=100', ext: true },
+          ],
+        },
+        english: {
+          target: '70–75 / 100（上海旱区）',
+          daily: '保底 35m ｜ 常规/满血 1.5h',
+          redline: '作文→阅读A→新题型→翻译→完形',
+          rows: [
+            ['完形填空', '20 题 × 0.5 = 10 分', '15m 内收尾，重搭配与熟词生义'],
+            ['阅读 Part A', '4 篇 20 题 × 2 = 40 分', '绝对核心！15–20m/篇'],
+            ['新题型 Part B', '5 题 × 2 = 10 分', '7选5/排序，稳拿 8–10 分'],
+            ['翻译 Part C', '5 句 × 2 = 10 分', '拆主干调定语序，意群给分'],
+            ['大小作文', '10 + 20 = 30 分', '上海旱区反死模板，控在 45–50m'],
+          ],
+          warn: '⚠️ 2020 样卷差异：2020 大作文为「习惯」漫画；2026–2027 起双图表及多任务书信常态化，且上海旱区严查烂大街模板，请用内置「作文排雷台」训练！',
+          actions: [
+            { label: '🎯 内置直刷 2020 英一', fn: 'eng2020' },
+            { label: '📖 2020 纯卷 PDF', href: './docs/2020_201_english1.pdf' },
+            { label: '✅ 2020 简明解析', href: './docs/2020_201_english1_ans.pdf' },
+          ],
+        },
+        politics: {
+          target: '65–72 / 100（上海旱区）',
+          daily: '8月前 0h ｜ 8月后 1–1.5h',
+          redline: '选择 45–50m · 主观题写满要点',
+          rows: [
+            ['单项选择题', '16 题 × 1 = 16 分', '基础送分，马原/史纲核心词'],
+            ['多项选择题', '17 题 × 2 = 34 分', '上海旱区胜负手！目标选择合计 38–44/50'],
+            ['材料分析题', '5 题 × 10 = 50 分', '12 月背肖四大题至少 3 遍'],
+          ],
+          warn: '⚠️ 铁律：上海属于主观题旱区，别在 7 月前抢跑政治挤占数一和 810！8 月底前启动即可，肖八只刷选择，12 月集中攻克肖四。',
+          actions: [
+            { label: '🏛️ 2020 政治 PDF（含解析）', href: './docs/2020_101_politics.pdf' },
+          ],
+        },
+      };
+
+      function renderExamPanorama() {
+        const d = EXAM_PANORAMA[currentPanSubj] || EXAM_PANORAMA.math;
+        document.querySelectorAll('.pan-tab').forEach((b) => b.classList.toggle('active', b.dataset.pan === currentPanSubj));
+        const body = document.getElementById('examPanoramaBody');
+        if (!body) return;
+        body.innerHTML = `
+          <div class="pan-kpi-row">
+            <div class="pan-kpi"><span>稳妥目标</span><b>${escapeHtml(d.target)}</b></div>
+            <div class="pan-kpi"><span>每日投入参考</span><b>${escapeHtml(d.daily)}</b></div>
+            <div class="pan-kpi"><span>考场控时红线</span><b>${escapeHtml(d.redline)}</b></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>题型模块</th><th>题量与分值</th><th>打法要点</th></tr></thead>
+              <tbody>${d.rows.map((r) => `<tr><td><strong>${escapeHtml(r[0])}</strong></td><td>${escapeHtml(r[1])}</td><td>${escapeHtml(r[2])}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <div class="pan-warn">${escapeHtml(d.warn)}</div>
+          <div class="pan-actions">
+            ${d.actions.map((a) => a.fn
+              ? `<button type="button" class="btn btn-primary btn-sm" data-pan-fn="${a.fn}">${escapeHtml(a.label)}</button>`
+              : `<a class="btn btn-soft btn-sm" href="${escapeHtml(a.ext ? a.href : resolveDocUrl(a.href))}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.label)}</a>`
+            ).join('')}
+          </div>
+        `;
+        body.querySelectorAll('[data-pan-fn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.panFn === 'handbook') openHandbookWithPayload({ view: 'cards' });
+            else if (btn.dataset.panFn === 'eng2020') openEnglishWithPayload({ subtab: 'exams', year: 2020 });
+          });
+        });
+      }
+      document.querySelectorAll('.pan-tab').forEach((b) => {
+        b.addEventListener('click', () => {
+          currentPanSubj = b.dataset.pan;
+          renderExamPanorama();
+        });
+      });
+      document.getElementById('btnJumpEng2020FromDocs').addEventListener('click', () => {
+        openEnglishWithPayload({ subtab: 'exams', year: 2020 });
+      });
+
+      // Boot Overview State
+      loadLocalCheckins();
+      rebuildMergedCheckins();
+      loadDateIntoForm(dateInput.value);
+      renderCheckinHistory();
+      renderReviewRadar();
+      renderExamPanorama();
+
+      // Save Check-in
       document.getElementById('btnSaveCheckin').addEventListener('click', async () => {
         showErr('checkinError', '');
         const dateKey = dateInput.value || todayIso();
@@ -2493,13 +3262,42 @@
           showErr('checkinError', '请选择有效的日期（YYYY-MM-DD）');
           return;
         }
+        const def = GEAR_DEFS[currentGear] || GEAR_DEFS.normal;
+        const doneCount = def.tasks.filter((t) => activeTaskChecks[t.field]).length;
+        const allDone = !activeShieldFlag && doneCount === def.tasks.length;
+        const shieldUsed = Boolean(activeShieldFlag);
+
+        // Deduct/refund rest shield balance cleanly
+        const prevRec = localCheckins[dateKey];
+        const wasShield = Boolean(prevRec && prevRec.shieldUsed);
+        const st = getShieldState();
+        if (shieldUsed && !wasShield) {
+          if (st.balance <= 0) {
+            showErr('checkinError', '休整护盾已用完（每完成 5 天保底自动 +1 枚，上限 3 枚）');
+            return;
+          }
+          st.balance -= 1;
+          if (!st.usedDates.includes(dateKey)) st.usedDates.push(dateKey);
+          saveShieldState(st);
+        } else if (!shieldUsed && wasShield) {
+          st.balance = Math.min(3, st.balance + 1);
+          st.usedDates = st.usedDates.filter((d) => d !== dateKey);
+          saveShieldState(st);
+        }
+
+        const estHours = shieldUsed ? 0 : Math.round((def.hours * (doneCount / Math.max(1, def.tasks.length))) * 10) / 10;
         const entry = {
           dateKey,
-          mathDone: document.getElementById('chkMath').checked,
-          circuitDone: document.getElementById('chkCircuit').checked,
-          engPolDone: document.getElementById('chkEngPol').checked,
-          reviewDone: document.getElementById('chkReview').checked,
-          weeklyRate: Number(weeklyRateEl.value) || 0,
+          gear: currentGear,
+          shieldUsed,
+          baselineMet: shieldUsed || allDone || (currentGear === 'full' && Boolean(activeTaskChecks.mathDone && activeTaskChecks.engPolDone)),
+          fullDone: currentGear === 'full' && allDone,
+          estHours,
+          mathDone: Boolean(activeTaskChecks.mathDone),
+          circuitDone: Boolean(activeTaskChecks.circuitDone),
+          engPolDone: Boolean(activeTaskChecks.engPolDone),
+          reviewDone: Boolean(activeTaskChecks.reviewDone),
+          weeklyRate: Math.round((doneCount / Math.max(1, def.tasks.length)) * 100),
           note: noteEl.value.trim().slice(0, 1000),
           updatedAtLocal: Date.now(),
         };
@@ -2507,8 +3305,21 @@
         persistLocalCheckins();
         pendingSyncQueue.add(dateKey);
         persistSyncQueue();
+
+        // Auto-earn +1 shield every 5 baseline-met days (cap 3)
+        const totalProtected = Object.values(localCheckins).filter((r) => r && !r.shieldUsed && isStreakProtected(r)).length;
+        const milestone = Math.floor(totalProtected / 5);
+        const st2 = getShieldState();
+        if (milestone > st2.lastEarnedMilestone && st2.balance < 3) {
+          st2.balance = Math.min(3, st2.balance + 1);
+          st2.lastEarnedMilestone = milestone;
+          saveShieldState(st2);
+          showToast('🎁 累计 5 天保底，获赠 +1 枚休整护盾！');
+        }
+
         setPrefillHint(false);
         rebuildMergedCheckins();
+        refreshShieldButton(shieldUsed);
         renderStreakStrip();
         renderStreakDayDetail(dateKey);
         renderCheckinHistory();
@@ -2522,28 +3333,26 @@
             persistSyncQueue();
             rebuildMergedCheckins();
             renderStreakStrip();
-            renderStreakDayDetail(dateKey);
             renderCheckinHistory();
-            showToast(`${dateKey} 打卡已同步到云端`);
+            showToast(`${dateKey} 打卡已同步云端`);
           } catch (err) {
-            showToast(`${dateKey} 本机已存，待联网自动补传`);
-            showErr('checkinError', `云同步暂不可用，已加入离线补传队列：${err.message || err}`);
+            showToast(`${dateKey} 本机已存，待联网补传`);
           } finally {
             btn.disabled = false;
           }
-        } else if (!isOfflineApk && currentUser) {
-          showToast(`${dateKey} 本机已保存，联网后自动补传`);
         } else {
-          showToast(isOfflineApk ? `${dateKey} 已保存在本机` : `${dateKey} 已保存在本机（登录云同步可跨设备备份）`);
+          showToast(shieldUsed ? `${dateKey} 已启用休整护盾，安心休息！` : `${dateKey} 已保存在本机`);
         }
       });
 
       document.getElementById('checkinAuthBadge').addEventListener('click', () => {
         if (isOfflineApk) {
-          showToast('离线客户端仅支持本机记录');
+          switchTab('more');
+          openMoreSubpane('settings');
           return;
         }
-        switchTab('install');
+        switchTab('more');
+        openMoreSubpane('settings');
       });
 
       // ---- PWA & Offline / Android OTA / file:// Mode ----
@@ -2749,8 +3558,8 @@
         const cfg = gh.getConfig();
         const meta = gh.getLastSyncMeta();
         if (cfg) {
-          badge.textContent = '已连接';
-          badge.className = 'badge badge-green';
+          badge.textContent = '已配置凭证';
+          badge.className = 'badge badge-accent';
           const lastText = meta ? ` · 上次${meta.action === 'pull' ? '拉取' : '上传'} ${formatSyncTime(meta.time)}` : '';
           line.textContent = `${cfg.owner}/${cfg.repo} (${cfg.branch})${lastText}`;
           if (clearBtn) clearBtn.style.display = 'inline-flex';
@@ -2791,6 +3600,8 @@
             const info = await gh.testConnection(draft);
             gh.saveConfig(draft);
             refreshGhSyncUI(true);
+            const verifiedBadge = document.getElementById('ghSyncTopBadge');
+            if (verifiedBadge) { verifiedBadge.textContent = '已验证连接'; verifiedBadge.className = 'badge badge-green'; }
             showGhAlert(`连接成功：${info.fullName}${info.private ? '（私有库）' : '（公开库）'}`, '');
             showToast('GitHub 私有云已连接');
           } catch (err) {
@@ -2956,6 +3767,11 @@
             if (hf && hf.contentWindow && typeof hf.contentWindow.__kaoyanHandleBack === 'function' && hf.contentWindow.__kaoyanHandleBack()) {
               return true;
             }
+          } else if (currentTab === 'english') {
+            const ef = document.getElementById('englishFrame');
+            if (ef && ef.contentWindow && typeof ef.contentWindow.__kaoyanHandleBack === 'function' && ef.contentWindow.__kaoyanHandleBack()) {
+              return true;
+            }
           } else if (currentTab === 'quest') {
             const qf = document.getElementById('questFrame');
             if (qf && qf.contentWindow && typeof qf.contentWindow.__kaoyanHandleBack === 'function' && qf.contentWindow.__kaoyanHandleBack()) {
@@ -2968,8 +3784,8 @@
           switchTab(prev, { fromBack: true });
           return true;
         }
-        if (currentTab !== 'quest') {
-          switchTab('quest', { fromBack: true });
+        if (currentTab !== 'exec') {
+          switchTab('exec', { fromBack: true });
           return true;
         }
         return false;
@@ -2977,7 +3793,7 @@
 
       window.addEventListener('popstate', () => {
         if (window.__kaoyanHandleBack && window.__kaoyanHandleBack()) {
-          if (currentTab !== 'quest') {
+          if (currentTab !== 'exec') {
             try { history.pushState({ kaoyanGuard: true }, ''); } catch (_) {}
           }
         }
@@ -2987,7 +3803,8 @@
       window.addEventListener('message', (event) => {
         const qf = document.getElementById('questFrame');
         const hf = document.getElementById('handbookFrame');
-        const allowed = [qf && qf.contentWindow, hf && hf.contentWindow].filter(Boolean);
+        const ef = document.getElementById('englishFrame');
+        const allowed = [qf && qf.contentWindow, hf && hf.contentWindow, ef && ef.contentWindow].filter(Boolean);
         const trusted = S ? S.isTrustedMessage(event, allowed) : Boolean(event && event.data && typeof event.data === 'object');
         if (!trusted) return;
         const data = event.data;
@@ -2996,6 +3813,15 @@
           if (hf && hf.getAttribute('src') && hf.contentWindow) {
             try { hf.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin()); } catch (_) {}
           }
+          if (ef && ef.getAttribute('src') && ef.contentWindow) {
+            try { ef.contentWindow.postMessage({ type: 'KAOYAN_SET_THEME', theme: currentTheme }, getPostMessageOrigin()); } catch (_) {}
+          }
+          return;
+        }
+        if (data.type === 'KAOYAN_E1_SUMMARY') {
+          liveE1Summary = data;
+          renderReviewRadar();
+          renderWeeklyFeedback();
           return;
         }
         if (data.type === 'KAOYAN_QUEST_READY') {
@@ -3007,6 +3833,7 @@
             pendingQuestNav = null;
             try { qf.contentWindow.postMessage({ type: 'KAOYAN_QUEST_NAV', tab: tabToNav }, getPostMessageOrigin()); } catch (_) {}
           }
+          if (questReadyResolve) { const r = questReadyResolve; questReadyResolve = null; r(qf); }
           pingQuestDue();
           return;
         }
@@ -3056,14 +3883,17 @@
         }
       });
 
-      function callQuestBridge(type, extra) {
+      async function callQuestBridge(type, extra) {
+        const frame = await Promise.race([
+          ensureQuestLoaded(),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('载入闯关页面超时')), 6000)),
+        ]);
         return new Promise((resolve, reject) => {
-          const frame = document.getElementById('questFrame');
           if (!frame || !frame.contentWindow) return reject(new Error('闯关页面未就绪'));
           const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
           const timer = setTimeout(() => {
             delete pendingQuestRequests[requestId];
-            reject(new Error('读取闯关状态超时，请先切到「闯关」标签页加载一次'));
+            reject(new Error('读取闯关状态超时，请切到「闯关」重试'));
           }, 5000);
           pendingQuestRequests[requestId] = (res) => {
             clearTimeout(timer);
@@ -3105,7 +3935,8 @@
               navigateQuestTab('map');
               showToast('请在闯关页顶部打开「☁️ GitHub 云同步」');
             } else {
-              switchTab('install');
+              switchTab('more');
+              openMoreSubpane('settings');
               const card = document.getElementById('cardLocalBackup');
               if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
@@ -3176,20 +4007,24 @@
       }
 
       // ---- Backup Schema v3, Diff Preview & 1-Click Undo ----
-      function collectHandbookStorage() {
-        const handbookStorage = {};
-        HANDBOOK_KEYS.forEach((k) => {
+      function collectKeys(keyList) {
+        const out = {};
+        keyList.forEach((k) => {
           const v = S ? S.storage.get(k, null) : localStorage.getItem(k);
-          if (typeof v === 'string') handbookStorage[k] = v;
+          if (typeof v === 'string') out[k] = v;
         });
-        return handbookStorage;
+        return out;
       }
+      function collectHandbookStorage() { return collectKeys(HANDBOOK_KEYS); }
+      function collectEnglishStorage() { return collectKeys(ENGLISH_KEYS); }
 
       function computePayloadChecksum(payload) {
         const core = JSON.stringify({
           questSnapshot: payload.questSnapshot || null,
           handbookStorage: payload.handbookStorage || {},
+          englishStorage: payload.englishStorage || {},
           localCheckins: payload.localCheckins || {},
+          weeklyFeedback: payload.weeklyFeedback || {},
         });
         return S ? S.fnv1aHex(core) : '';
       }
@@ -3203,6 +4038,9 @@
           exportedAt: new Date().toISOString(),
           questSnapshot: bridgeRes.snapshot,
           handbookStorage: collectHandbookStorage(),
+          englishStorage: collectEnglishStorage(),
+          weeklyFeedback: getWeeklyFeedbackStore(),
+          execShields: getShieldState(),
           localCheckins,
           exportedFrom: navigator.userAgent.slice(0, 80),
         };
@@ -3265,9 +4103,33 @@
             }, getPostMessageOrigin());
           } catch (_) {}
         }
+        if (payload.englishStorage && typeof payload.englishStorage === 'object') {
+          ENGLISH_KEYS.forEach((k) => {
+            if (typeof payload.englishStorage[k] === 'string') {
+              if (S) S.storage.set(k, payload.englishStorage[k]);
+              else try { localStorage.setItem(k, payload.englishStorage[k]); } catch (_) {}
+            } else {
+              if (S) S.storage.remove(k);
+              else try { localStorage.removeItem(k); } catch (_) {}
+            }
+          });
+          const ef = document.getElementById('englishFrame');
+          if (ef && ef.getAttribute('src') && ef.contentWindow) {
+            try { ef.contentWindow.postMessage({ type: 'KAOYAN_RELOAD_ENGLISH_STORAGE' }, getPostMessageOrigin()); } catch (_) {}
+          }
+        }
+        if (payload.weeklyFeedback && typeof payload.weeklyFeedback === 'object' && S) {
+          S.storage.setJson(WEEKLY_FEEDBACK_KEY, payload.weeklyFeedback);
+        }
+        if (payload.execShields && typeof payload.execShields === 'object' && S) {
+          saveShieldState(payload.execShields);
+        }
         liveQuestDue = null;
         liveHbDue = null;
+        liveE1Summary = null;
+        refreshShieldButton(activeShieldFlag);
         renderReviewRadar();
+        renderWeeklyFeedback();
         setTimeout(pingQuestDue, 250);
         updateUndoButton();
       }
@@ -3307,6 +4169,7 @@
           <div class="diff-row"><span>闯关数据项</span><strong>${Object.keys(curLs).length} → ${Object.keys(nextLs).length}（变动 ${lsDiff}）</strong></div>
           <div class="diff-row"><span>公式已掌握</span><strong>${countMastered(curHb.math1_mastery_v1)} → ${countMastered(nextHb.math1_mastery_v1)}</strong></div>
           <div class="diff-row"><span>公式收藏数</span><strong>${countFavs(curHb.math1_favorites_v1)} → ${countFavs(nextHb.math1_favorites_v1)}</strong></div>
+          <div class="diff-row"><span>英语一记录项</span><strong>${Object.keys(collectEnglishStorage()).length} → ${Object.keys(payload.englishStorage || {}).length}</strong></div>
           <div class="diff-row"><span>本地打卡天数</span><strong>${curChkKeys.length} → ${nextChkKeys.length}（新增/变更 ${chkDiff}）</strong></div>
         `;
         modal.classList.add('open');

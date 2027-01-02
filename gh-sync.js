@@ -313,7 +313,7 @@
     } catch (err) {
       throw new Error('云端快照 JSON 解析失败：' + ((err && err.message) || err));
     }
-    if (!parsed || typeof parsed !== 'object' || (!parsed.questSnapshot && !parsed.handbookStorage && !parsed.localCheckins)) {
+    if (!parsed || typeof parsed !== 'object' || (!parsed.questSnapshot && !parsed.handbookStorage && !parsed.localCheckins && !parsed.englishStorage && !parsed.weeklyFeedback)) {
       throw new Error('云端快照格式不兼容，缺少有效进度数据');
     }
     return {

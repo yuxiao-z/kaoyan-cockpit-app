@@ -12,6 +12,10 @@ const EXCLUDED_FILES = new Set([
   'ota-manifest.json',
   '28kaoyan-cockpit.apk',
   'docs/05_shiep_2027_catalog.pdf',
+  'docs/2020_101_politics.pdf',
+  'docs/2020_201_english1.pdf',
+  'docs/2020_201_english1_ans.pdf',
+  'docs/2020_301_math1.pdf',
 ]);
 
 function readVersionInfo() {

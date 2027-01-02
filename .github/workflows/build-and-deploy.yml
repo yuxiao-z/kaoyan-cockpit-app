@@ -36,7 +36,7 @@ jobs:
           mkdir -p _site
           cp .nojekyll manifest.webmanifest icon-192.png icon-512.png _site/
           cp *.html *.js _site/
-          cp -r docs handbook _site/
+          cp -r docs handbook english _site/
 
       - name: Read app version and generate OTA manifest
         id: version
@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           TITLE="28考研驾驶舱 v${{ steps.version.outputs.version_name }} (Build ${{ steps.version.outputs.version_code }})"
-          NOTES="自动构建于 commit ${GITHUB_SHA::7}。内置全量 494 张数一公式 + MathJax + FSRS-6 + GitHub 私有云同步 + 应用内 3 秒增量热更新（OTA）。"
+          NOTES="自动构建于 commit ${GITHUB_SHA::7}。v3.3.0 融合总览三档保底、防弃周反馈、2020四科样卷全景、数一494公式+MathJax 与 201 英语一全离线私教舱，支持 GitHub 私有云同步与 3 秒增量热更新（OTA）。"
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest _site/28kaoyan-cockpit.apk _site/ota-manifest.json --clobber
             gh release edit latest --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"

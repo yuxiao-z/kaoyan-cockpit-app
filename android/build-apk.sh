@@ -65,7 +65,7 @@ CLASS_FILES="$(find "$WORK/classes" -name '*.class')"
 cp "$WORK/dex/classes.dex" "$WORK/classes.dex"
 
 cp -r "$SITE_DIR/." "$WORK/assets/"
-rm -f "$WORK/assets/.nojekyll" "$WORK/assets/28kaoyan-cockpit.apk" "$WORK/assets/docs/05_shiep_2027_catalog.pdf"
+rm -f "$WORK/assets/.nojekyll" "$WORK/assets/28kaoyan-cockpit.apk" "$WORK/assets/docs/"*.pdf
 rmdir "$WORK/assets/docs" 2>/dev/null || true
 
 (

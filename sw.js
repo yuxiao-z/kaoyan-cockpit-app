@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaoyan28-cockpit-v6';
+const CACHE_NAME = 'kaoyan28-cockpit-v7';
 const NETWORK_TIMEOUT_MS = 3500;
 const CORE_ASSETS = [
   './',
@@ -14,6 +14,11 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './manifest.webmanifest',
+  './english/index.html',
+  './english/styles.css',
+  './english/app.js',
+  './english/data-meta.js',
+  './english/data-p58.js',
   './handbook/index.html',
   './handbook/styles.css',
   './handbook/formula-data.js',
@@ -84,6 +89,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (
     url.pathname.endsWith('.apk') ||
+    url.pathname.endsWith('.pdf') ||
     url.pathname.endsWith('/ota-manifest.json') ||
     url.pathname.startsWith('/api/') ||
     url.pathname === '/robots.txt' ||
@@ -93,8 +99,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for immutable vendored MathJax SVG engine
-  if (url.pathname.includes('/handbook/vendor/')) {
+  // Cache-first for immutable vendored MathJax SVG engine & large offline English bundles
+  if (url.pathname.includes('/handbook/vendor/') || url.pathname.includes('/english/data-')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(req).then((hit) => {
